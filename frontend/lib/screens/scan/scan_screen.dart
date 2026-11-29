@@ -21,6 +21,7 @@ import '../../services/settings/braille_mode_settings.dart';
 import '../../services/settings/settings_service.dart';
 import '../../styles/screens/scan/scan_screen_styles.dart';
 import '../../utils/session_manager.dart';
+import '../../widgets/scan/scan_camera_frame.dart';
 import '../../widgets/scan/scan_camera_preview.dart';
 import '../../widgets/scan/scan_mode_widgets.dart';
 import '../../widgets/scan/scan_preview.dart';
@@ -38,9 +39,9 @@ abstract final class _ScanText {
 
   static const String imageReadyLabel = 'Adjust crop area';
 
-  static const String cameraInstruction = 'Position the document in the frame';
+  static const String cameraInstruction = 'Fit the whole page inside the frame';
 
-  static const String imageInstruction = 'Drag the corners to fit the document';
+  static const String imageInstruction = 'Drag the corners to fit the page';
 
   static const String uploadLabel = 'Upload';
 
@@ -1231,10 +1232,7 @@ class _ScanScreenState extends State<ScanScreen> {
               onSelectionCleared: _clearSelectedRegion,
             ),
 
-          if (!_hasSelectedImage)
-            const IgnorePointer(
-              child: CustomPaint(painter: _ScanFramePainter()),
-            ),
+          if (!_hasSelectedImage) const ScanCameraFrame(),
           Padding(
             padding: ScanScreenStyles.cameraOverlayPadding,
             child: AnimatedAlign(
@@ -1382,28 +1380,44 @@ class _CameraMessagePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The status is a light bubble with its icon in a navy dot; the
+    // instruction a soft navy bubble, so the two read as a pair.
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ScanScreenStyles.overlayHorizontalPadding,
-        vertical: ScanScreenStyles.overlayVerticalPadding,
-      ),
-      decoration: const BoxDecoration(
-        color: ScanScreenStyles.translucentSurfaceColor,
+      padding: isStatus
+          ? ScanScreenStyles.statusPillPadding
+          : ScanScreenStyles.instructionPillPadding,
+      decoration: BoxDecoration(
+        color: isStatus
+            ? ScanScreenStyles.statusPillColor
+            : ScanScreenStyles.instructionPillColor,
         borderRadius: ScanScreenStyles.overlayRadius,
+        border: isStatus ? null : ScanScreenStyles.instructionPillBorder,
         boxShadow: ScanScreenStyles.overlayShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(
-            icon,
-            size: isStatus
-                ? ScanScreenStyles.statusIconSize
-                : ScanScreenStyles.instructionIconSize,
-            color: isStatus
-                ? ScanScreenStyles.primarySoftColor
-                : ScanScreenStyles.primaryTextColor,
-          ),
+          if (isStatus)
+            Container(
+              width: ScanScreenStyles.statusIconDotSize,
+              height: ScanScreenStyles.statusIconDotSize,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: ScanScreenStyles.primaryColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: ScanScreenStyles.statusIconSize,
+                color: ScanScreenStyles.onPrimaryColor,
+              ),
+            )
+          else
+            Icon(
+              icon,
+              size: ScanScreenStyles.instructionIconSize,
+              color: ScanScreenStyles.instructionIconColor,
+            ),
           const SizedBox(width: ScanScreenStyles.overlaySpacing),
           Flexible(
             child: Text(
@@ -1648,77 +1662,5 @@ class _ScanningTip extends StatelessWidget {
         Expanded(child: Text(text, style: ScanScreenStyles.helpTipStyle)),
       ],
     );
-  }
-}
-
-class _ScanFramePainter extends CustomPainter {
-  const _ScanFramePainter();
-
-  Rect _createFrame(Size size) {
-    final double maximumVerticalInset =
-        (size.height - ScanScreenStyles.frameCornerLength * 2) / 2;
-
-    final double verticalInset = ScanScreenStyles.frameVerticalInset.clamp(
-      0.0,
-      maximumVerticalInset < 0 ? 0.0 : maximumVerticalInset,
-    );
-
-    return Rect.fromLTRB(
-      ScanScreenStyles.frameHorizontalInset,
-      verticalInset,
-      size.width - ScanScreenStyles.frameHorizontalInset,
-      size.height - verticalInset,
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Rect frame = _createFrame(size);
-
-    final Path overlayPath = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(Offset.zero & size)
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          frame,
-          const Radius.circular(ScanScreenStyles.frameCornerRadius),
-        ),
-      );
-
-    final Paint overlayPaint = Paint()
-      ..color = ScanScreenStyles.outsideFrameOverlayColor
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(overlayPath, overlayPaint);
-
-    final Paint cornerPaint = Paint()
-      ..color = ScanScreenStyles.activeControlBorderColor
-      ..strokeWidth = ScanScreenStyles.frameCornerWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    final double length = ScanScreenStyles.frameCornerLength;
-
-    final Path cornerPath = Path()
-      ..moveTo(frame.left, frame.top + length)
-      ..lineTo(frame.left, frame.top)
-      ..lineTo(frame.left + length, frame.top)
-      ..moveTo(frame.right - length, frame.top)
-      ..lineTo(frame.right, frame.top)
-      ..lineTo(frame.right, frame.top + length)
-      ..moveTo(frame.left, frame.bottom - length)
-      ..lineTo(frame.left, frame.bottom)
-      ..lineTo(frame.left + length, frame.bottom)
-      ..moveTo(frame.right - length, frame.bottom)
-      ..lineTo(frame.right, frame.bottom)
-      ..lineTo(frame.right, frame.bottom - length);
-
-    canvas.drawPath(cornerPath, cornerPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ScanFramePainter oldDelegate) {
-    return false;
   }
 }

@@ -23,15 +23,14 @@ abstract final class ScanScreenStyles {
 
   static const Color mutedTextColor = Color(0xFF9EABC0);
 
-  static const Color translucentSurfaceColor = Color(0xC910151C);
-
   static const Color controlBackgroundColor = Color(0xFF17202A);
 
   static const Color controlBorderColor = Color(0xFF728094);
 
   static const Color activeControlBorderColor = Color(0xFF165CC4);
 
-  static const Color outsideFrameOverlayColor = Color(0x30000000);
+  /// Soft navy tint outside the camera frame, so the frame stands out.
+  static const Color outsideFrameOverlayColor = Color(0x47020B16);
 
   static const Color dialogBackgroundColor = Color(0xFFF8FBFF);
 
@@ -69,11 +68,10 @@ abstract final class ScanScreenStyles {
   // CAMERA PREVIEW
   // ==========================================================
 
+  // Where the camera frame sits; its look is in ScanFrameStyles.
   static const double frameHorizontalInset = 23;
   static const double frameVerticalInset = 66;
   static const double frameCornerLength = 47;
-  static const double frameCornerWidth = 5;
-  static const double frameCornerRadius = 12;
 
   static const EdgeInsets cameraOverlayPadding = EdgeInsets.fromLTRB(
     12,
@@ -88,19 +86,33 @@ abstract final class ScanScreenStyles {
 
   static const Curve orientationAnimationCurve = Curves.easeInOutCubic;
 
-  static const double statusIconSize = 20;
-  static const double instructionIconSize = 21;
+  static const double statusIconSize = 15;
+  static const double statusIconDotSize = 26;
+  static const double instructionIconSize = 20;
 
-  static const double overlayHorizontalPadding = 18;
-  static const double overlayVerticalPadding = 12;
-  static const double overlaySpacing = 10;
+  static const EdgeInsets statusPillPadding = EdgeInsets.fromLTRB(7, 7, 18, 7);
+  static const EdgeInsets instructionPillPadding = EdgeInsets.symmetric(
+    horizontal: 18,
+    vertical: 11,
+  );
+  static const double overlaySpacing = 9;
+
+  /// The status bubble: light, with navy text.
+  static const Color statusPillColor = Color(0xF2FFFFFF);
+
+  /// The instruction bubble: soft navy, with white text.
+  static const Color instructionPillColor = Color(0xD90B2552);
+  static const Border instructionPillBorder = Border.fromBorderSide(
+    BorderSide(color: Color(0x2EFFFFFF)),
+  );
+  static const Color instructionIconColor = Color(0xFFA9D2FF);
 
   static const BorderRadius overlayRadius = BorderRadius.all(
     Radius.circular(28),
   );
 
   static const TextStyle statusTextStyle = TextStyle(
-    color: primarySoftColor,
+    color: primaryColor,
     fontSize: 14,
     fontWeight: FontWeight.w700,
   );
@@ -112,7 +124,7 @@ abstract final class ScanScreenStyles {
   );
 
   static const List<BoxShadow> overlayShadow = <BoxShadow>[
-    BoxShadow(color: Color(0x42000000), blurRadius: 14, offset: Offset(0, 6)),
+    BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6)),
   ];
 
   // ==========================================================

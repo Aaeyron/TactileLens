@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../services/scan/image_crop_service.dart';
+import '../../styles/widgets/scan/scan_frame_styles.dart';
 import '../../styles/widgets/scan/scan_selection_overlay_styles.dart';
+import 'scan_frame_painting.dart';
 
 abstract final class _ScanSelectionOverlayText {
   static const String semanticLabel = 'Adjust the document crop area';
@@ -562,21 +564,12 @@ class _SelectionPainter extends CustomPainter {
   }
 
   void _drawOutsideMask(Canvas canvas, Size size, Rect region) {
-    final Path maskPath = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(Offset.zero & size)
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          region,
-          const Radius.circular(ScanSelectionOverlayStyles.cropCornerRadius),
-        ),
-      );
-
-    final Paint maskPaint = Paint()
-      ..color = ScanSelectionOverlayStyles.outsideMaskColor
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(maskPath, maskPaint);
+    paintOutsideMask(
+      canvas,
+      size,
+      region,
+      ScanSelectionOverlayStyles.outsideMaskColor,
+    );
   }
 
   void _drawCropBorder(Canvas canvas, Rect region) {
@@ -588,7 +581,7 @@ class _SelectionPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         region,
-        const Radius.circular(ScanSelectionOverlayStyles.cropCornerRadius),
+        const Radius.circular(ScanFrameStyles.cornerRadius),
       ),
       borderPaint,
     );
@@ -624,60 +617,55 @@ class _SelectionPainter extends CustomPainter {
   }
 
   void _drawCorners(Canvas canvas, Rect region) {
-    final Paint cornerPaint = Paint()
-      ..color = ScanSelectionOverlayStyles.primaryColor
-      ..strokeWidth = ScanSelectionOverlayStyles.cornerStrokeWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    final double length = ScanSelectionOverlayStyles.cornerLength;
-
-    final Path path = Path()
-      ..moveTo(region.left, region.top + length)
-      ..lineTo(region.left, region.top)
-      ..lineTo(region.left + length, region.top)
-      ..moveTo(region.right - length, region.top)
-      ..lineTo(region.right, region.top)
-      ..lineTo(region.right, region.top + length)
-      ..moveTo(region.left, region.bottom - length)
-      ..lineTo(region.left, region.bottom)
-      ..lineTo(region.left + length, region.bottom)
-      ..moveTo(region.right - length, region.bottom)
-      ..lineTo(region.right, region.bottom)
-      ..lineTo(region.right, region.bottom - length);
-
-    canvas.drawPath(path, cornerPaint);
+    // The glow brightens while the teacher drags.
+    paintFriendlyCorners(canvas, region, active: isAdjusting);
   }
 
+  /// Bubble handles on the rounded corners: white with a sky blue ring
+  /// and a small navy centre.
   void _drawHandles(Canvas canvas, Rect region) {
+    final Paint shadowPaint = Paint()
+      ..color = ScanSelectionOverlayStyles.handleShadowColor
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+
     final Paint fillPaint = Paint()
       ..color = ScanSelectionOverlayStyles.handleFillColor
       ..style = PaintingStyle.fill;
 
-    final Paint borderPaint = Paint()
+    final Paint ringPaint = Paint()
       ..color = ScanSelectionOverlayStyles.handleBorderColor
       ..strokeWidth = ScanSelectionOverlayStyles.handleBorderWidth
       ..style = PaintingStyle.stroke;
 
+    final Paint centrePaint = Paint()
+      ..color = ScanSelectionOverlayStyles.handleCentreColor
+      ..style = PaintingStyle.fill;
+
+    final double radius = isAdjusting
+        ? ScanSelectionOverlayStyles.handleActiveRadius
+        : ScanSelectionOverlayStyles.handleRadius;
+
+    // The handles sit on the rounded corner itself, not the box's corner
+    // point, so they touch the drawn line.
+    final double pull =
+        ScanFrameStyles.cornerRadius.clamp(0, region.shortestSide / 2) *
+        (1 - 1 / math.sqrt2);
+
     final List<Offset> handles = <Offset>[
-      region.topLeft,
-      region.topRight,
-      region.bottomLeft,
-      region.bottomRight,
+      region.topLeft + Offset(pull, pull),
+      region.topRight + Offset(-pull, pull),
+      region.bottomLeft + Offset(pull, -pull),
+      region.bottomRight + Offset(-pull, -pull),
     ];
 
     for (final Offset handle in handles) {
+      canvas.drawCircle(handle + const Offset(0, 1.5), radius, shadowPaint);
+      canvas.drawCircle(handle, radius, fillPaint);
+      canvas.drawCircle(handle, radius, ringPaint);
       canvas.drawCircle(
         handle,
-        ScanSelectionOverlayStyles.handleRadius,
-        fillPaint,
-      );
-
-      canvas.drawCircle(
-        handle,
-        ScanSelectionOverlayStyles.handleRadius,
-        borderPaint,
+        ScanSelectionOverlayStyles.handleCentreRadius,
+        centrePaint,
       );
     }
   }
