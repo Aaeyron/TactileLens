@@ -18,6 +18,7 @@ import '../../styles/screens/materials/material_preview_screen_styles.dart';
 import '../../utils/session_manager.dart';
 import '../../widgets/materials/material_file_image.dart';
 import '../../widgets/common/header_braille_dots.dart';
+import '../../widgets/export/text_braille_pdf_button.dart';
 
 class MaterialDetailScreen extends StatefulWidget {
   const MaterialDetailScreen({super.key, required this.material});
@@ -207,6 +208,14 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                         ),
                         _buildBrailleContent(),
                       ],
+                      const SizedBox(
+                        height: MaterialDetailScreenStyles.sectionSpacing,
+                      ),
+                      TextBraillePdfButton(
+                        title: _material.title,
+                        createdAt: _material.uploadDate,
+                        content: _pdfContent,
+                      ),
                     ] else ...<Widget>[
                       const SizedBox(
                         height: MaterialDetailScreenStyles.sectionSpacing,
@@ -500,6 +509,35 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     );
   }
 
+  /// The Braille mode on screen in the Text and Braille section; null while
+  /// it is being prepared.
+  BrailleModeView? _shownBraille;
+
+  /// What Save as PDF shows: the Text and Braille section as on screen, or
+  /// the saved text and Braille for records shown in two sections.
+  TextBraillePdfContent? _pdfContent() {
+    final bool showsTextAndBraille =
+        TextBrailleLayoutView.canDisplay(_documentPages) &&
+        !_showsSavedBraille1AsSaved;
+
+    if (!showsTextAndBraille) {
+      return TextBraillePdfContent(
+        pages: const <DocumentPage>[],
+        mode: _savedBrailleMode,
+        fallbackText: _material.recognizedContent,
+        fallbackBraille: _material.brailleContent,
+      );
+    }
+
+    final BrailleModeView? view = _shownBraille;
+
+    if (view == null) {
+      return null;
+    }
+
+    return TextBraillePdfContent(pages: view.pages, mode: view.mode);
+  }
+
   /// Text with its Braille beneath each word, in one section, opened in the
   /// mode the material was saved in.
   Widget _buildTextAndBrailleContent() {
@@ -512,6 +550,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       selectorLayout: BrailleModeSelectorLayout.buttons,
       savedMode: _savedBrailleMode,
       builder: (BuildContext context, BrailleModeView? view, Widget selector) {
+        // Read by Save as PDF; the section rebuilds itself.
+        _shownBraille = view;
+
         // In the saved mode, copy exactly what was saved.
         final String braille = view == null
             ? ''
