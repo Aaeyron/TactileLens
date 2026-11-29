@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// The crop frame. Its corners and the shared look are in ScanFrameStyles.
 abstract final class ScanSelectionOverlayStyles {
   // Colors
   static const Color primaryColor = Color(0xFF003797);
   static const Color surfaceColor = Colors.white;
 
-  static const Color outsideMaskColor = Color(0x8A000000);
-  static const Color cropBorderColor = Color(0xE6FFFFFF);
-  static const Color gridColor = Color(0x8FFFFFFF);
+  /// Soft navy tint outside the crop, so the page stands out.
+  static const Color outsideMaskColor = Color(0x8C020B16);
+  static const Color cropBorderColor = Color(0xD9FFFFFF);
+  static const Color gridColor = Color(0x4DFFFFFF);
 
   static const Color handleFillColor = Colors.white;
-  static const Color handleBorderColor = primaryColor;
+  static const Color handleBorderColor = Color(0xFF7DB8FF);
+  static const Color handleCentreColor = primaryColor;
+  static const Color handleShadowColor = Color(0x59000000);
 
-  static const Color resetBackgroundColor = Color(0xD9141B25);
-  static const Color resetForegroundColor = Colors.white;
+  /// The Reset bubble: light, with navy text, like the status bubble.
+  static const Color resetBackgroundColor = Color(0xF2FFFFFF);
+  static const Color resetForegroundColor = primaryColor;
 
   // Default frame
   static const double defaultHorizontalInset = 23;
@@ -23,23 +28,23 @@ abstract final class ScanSelectionOverlayStyles {
   static const double minimumSelectionHeight = 96;
 
   // Crop border
-  static const double cropBorderWidth = 1.4;
-  static const double cropCornerRadius = 8;
-
-  static const double cornerLength = 36;
-  static const double cornerStrokeWidth = 5;
+  static const double cropBorderWidth = 1.2;
 
   // Handles
-  static const double handleRadius = 9;
+  static const double handleRadius = 10;
+  static const double handleActiveRadius = 12;
+  static const double handleCentreRadius = 3.2;
   static const double handleBorderWidth = 3;
   static const double handleTouchRadius = 30;
 
   // Grid
-  static const double gridStrokeWidth = 1;
+  static const double gridStrokeWidth = 0.8;
   static const int gridDivisionCount = 3;
 
   // Reset button
-  static const double resetRight = 16;
+  // Left of the bottom right corner bracket (frame inset 23 + bracket
+  // 44 + a small gap), so it never covers the corner the teacher drags.
+  static const double resetRight = 76;
   static const double resetBottom = 84;
 
   static const double resetIconSize = 18;
