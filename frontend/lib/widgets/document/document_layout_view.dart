@@ -205,6 +205,183 @@ List<List<WordBraillePair>>? pairWordsWithBraille(String text, String braille) {
   ];
 }
 
+/// How the Text and Braille view shows a block.
+enum TextBrailleBlockKind {
+  /// No Braille was produced: readable text with a "Needs review" note.
+  heldForReview,
+
+  /// A table with its Braille beneath.
+  table,
+
+  /// Plain UEB text: each word with its Braille directly beneath.
+  wordPairs,
+
+  /// A display formula, rendered, with its Braille beneath.
+  formula,
+
+  /// Text, possibly with inline math, as one unit with its Braille beneath.
+  mixedText,
+}
+
+/// The layout of one block in the Text and Braille view. The screen and
+/// the PDF export both use it, so a block is laid out the same way in both.
+class TextBrailleBlockLayout {
+  const TextBrailleBlockLayout._({
+    required this.block,
+    required this.kind,
+    required this.content,
+    required this.braille,
+    this.wordLines = const <List<WordBraillePair>>[],
+  });
+
+  factory TextBrailleBlockLayout.of(DocumentBlock block) {
+    final String braille = block.hasBraille ? block.brailleContent.trim() : '';
+
+    if (block.isHeldForReview) {
+      final String original = block.rawContent.trim();
+      final String readable = block.normalizedContent.trim().isNotEmpty
+          ? block.normalizedContent.trim()
+          : original;
+
+      return TextBrailleBlockLayout._(
+        block: block,
+        kind: TextBrailleBlockKind.heldForReview,
+        content: readable,
+        braille: '',
+      );
+    }
+
+    final String content = _ReadableDocumentPage.readableBlockContent(block);
+
+    if (block.hasTableData) {
+      return TextBrailleBlockLayout._(
+        block: block,
+        kind: TextBrailleBlockKind.table,
+        content: content,
+        braille: braille,
+      );
+    }
+
+    // Word pairs only for plain UEB text. Text with math markup keeps its
+    // rendered math, so it is shown as one unit.
+    final bool isPlainUebText =
+        braille.isNotEmpty &&
+        block.isUebBraille &&
+        !block.isFormula &&
+        !RegExp(r'\\[A-Za-z]+').hasMatch(content) &&
+        !_ReadableMixedMathContent.inlineMathPattern.hasMatch(content);
+
+    if (isPlainUebText) {
+      // The Braille was translated from the normalized content.
+      final List<List<WordBraillePair>>? lines = pairWordsWithBraille(
+        block.normalizedContent,
+        braille,
+      );
+
+      if (lines != null) {
+        return TextBrailleBlockLayout._(
+          block: block,
+          kind: TextBrailleBlockKind.wordPairs,
+          content: content,
+          braille: braille,
+          wordLines: lines,
+        );
+      }
+    }
+
+    return TextBrailleBlockLayout._(
+      block: block,
+      kind: _ReadableDocumentPage.isStandaloneFormula(block)
+          ? TextBrailleBlockKind.formula
+          : TextBrailleBlockKind.mixedText,
+      content: content,
+      braille: braille,
+    );
+  }
+
+  final DocumentBlock block;
+  final TextBrailleBlockKind kind;
+
+  /// Readable text. For [TextBrailleBlockKind.formula] and
+  /// [TextBrailleBlockKind.mixedText] it can hold LaTeX to render.
+  final String content;
+
+  /// The block's Braille; empty when it has none.
+  final String braille;
+
+  /// For [TextBrailleBlockKind.wordPairs]: the lines of word pairs.
+  final List<List<WordBraillePair>> wordLines;
+
+  /// Shown as usual, with a "Needs review" note under it.
+  bool get isFlaggedForReview => block.isFlaggedForReview;
+
+  /// For [TextBrailleBlockKind.formula]: the LaTeX without delimiters.
+  String get formula => prepareDisplayFormula(content);
+}
+
+/// The pages the Text and Braille view shows: those with any content.
+List<DocumentPage> textBrailleVisiblePages(List<DocumentPage> pages) {
+  return pages
+      .where((DocumentPage page) {
+        return page.blocks.any((DocumentBlock block) => block.hasContent);
+      })
+      .toList(growable: false);
+}
+
+/// One piece of a line of mixed content: readable text, or LaTeX to render
+/// inline.
+typedef MixedMathSegment = ({String text, bool isFormula});
+
+/// The lines of mixed [content], each split into text and inline formulas,
+/// as the Text and Braille view draws them. Text pieces are already
+/// readable; empty formulas are dropped.
+List<List<MixedMathSegment>> splitMixedMathContent(String content) {
+  final String cleaned = content
+      .replaceAll('```latex', '')
+      .replaceAll('```math', '')
+      .replaceAll('```', '')
+      .trim();
+
+  if (cleaned.isEmpty) {
+    return const <List<MixedMathSegment>>[];
+  }
+
+  return cleaned
+      .split('\n')
+      .map(_ReadableMixedMathContent.splitLine)
+      .toList(growable: false);
+}
+
+/// A display formula without code fences or math delimiters.
+String prepareDisplayFormula(String value) {
+  String formula = value.trim();
+
+  formula = formula
+      .replaceAll('```latex', '')
+      .replaceAll('```math', '')
+      .replaceAll('```', '')
+      .trim();
+
+  if (formula.startsWith(r'\[') && formula.endsWith(r'\]')) {
+    formula = formula.substring(2, formula.length - 2).trim();
+  }
+
+  if (formula.startsWith(r'\(') && formula.endsWith(r'\)')) {
+    formula = formula.substring(2, formula.length - 2).trim();
+  }
+
+  if (formula.startsWith(r'$$') && formula.endsWith(r'$$')) {
+    formula = formula.substring(2, formula.length - 2).trim();
+  } else if (formula.startsWith(r'$') && formula.endsWith(r'$')) {
+    formula = formula.substring(1, formula.length - 1).trim();
+  }
+
+  return formula;
+}
+
+/// A formula as readable symbols, for when it cannot be drawn.
+String readableFormulaText(String formula) => _formulaToReadable(formula);
+
 /// Text and its Braille in one preview.
 ///
 /// UEB text blocks show each word in its own column with its Braille
@@ -234,11 +411,7 @@ class TextBrailleLayoutView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<DocumentPage> visiblePages = pages
-        .where((DocumentPage page) {
-          return page.blocks.any((DocumentBlock block) => block.hasContent);
-        })
-        .toList(growable: false);
+    final List<DocumentPage> visiblePages = textBrailleVisiblePages(pages);
 
     return Semantics(
       container: true,
@@ -316,43 +489,30 @@ class _TextBrailleBlock extends StatelessWidget {
   }
 
   Widget _buildContent() {
-    final String content = _ReadableDocumentPage.readableBlockContent(block);
-    final String braille = block.hasBraille ? block.brailleContent.trim() : '';
+    final TextBrailleBlockLayout layout = TextBrailleBlockLayout.of(block);
 
-    if (block.hasTableData) {
-      return _BlockWithBraille(
-        braille: braille,
-        child: _ReadableDocumentTable(block: block, fallbackContent: content),
-      );
-    }
-
-    // Word pairs only for plain UEB text. Text with math markup keeps its
-    // rendered math, so it is shown as one unit.
-    final bool isPlainUebText =
-        braille.isNotEmpty &&
-        block.isUebBraille &&
-        !block.isFormula &&
-        !RegExp(r'\\[A-Za-z]+').hasMatch(content) &&
-        !_ReadableMixedMathContent.inlineMathPattern.hasMatch(content);
-
-    if (isPlainUebText) {
-      // The Braille was translated from the normalized content.
-      final List<List<WordBraillePair>>? lines = pairWordsWithBraille(
-        block.normalizedContent,
-        braille,
-      );
-
-      if (lines != null) {
-        return _WordBrailleLines(lines: lines);
-      }
-    }
-
-    return _BlockWithBraille(
-      braille: braille,
-      child: _ReadableDocumentPage.isStandaloneFormula(block)
-          ? _ReadableFormula(content: content)
-          : _ReadableMixedMathContent(content: content),
-    );
+    return switch (layout.kind) {
+      // build shows held blocks before reaching here.
+      TextBrailleBlockKind.heldForReview => _HeldForReviewBlock(block: block),
+      TextBrailleBlockKind.table => _BlockWithBraille(
+        braille: layout.braille,
+        child: _ReadableDocumentTable(
+          block: block,
+          fallbackContent: layout.content,
+        ),
+      ),
+      TextBrailleBlockKind.wordPairs => _WordBrailleLines(
+        lines: layout.wordLines,
+      ),
+      TextBrailleBlockKind.formula => _BlockWithBraille(
+        braille: layout.braille,
+        child: _ReadableFormula(content: layout.content),
+      ),
+      TextBrailleBlockKind.mixedText => _BlockWithBraille(
+        braille: layout.braille,
+        child: _ReadableMixedMathContent(content: layout.content),
+      ),
+    };
   }
 }
 
@@ -414,7 +574,6 @@ class _WordBrailleColumn extends StatelessWidget {
 /// A block the AI service held for review: readable text, with a note that
 /// no Braille was produced and a toggle for the original LaTeX. Screen
 /// readers read the readable text and the note.
-@visibleForTesting
 const String heldForReviewNote =
     'Needs review: no Braille was produced for this part. '
     'Compare it with the printed page.';
@@ -422,7 +581,6 @@ const String heldForReviewNote =
 /// A block that has Braille but should be checked against the page (for
 /// example low OCR confidence offline). It is shown as usual, Braille
 /// included, with this note under it.
-@visibleForTesting
 const String flaggedForReviewNote =
     'Needs review: check this part against the printed page.';
 
@@ -928,7 +1086,7 @@ class _ReadableMixedMathContent extends StatelessWidget {
     return formula;
   }
 
-  static TextSpan _textSpan(String value) {
+  static String _readableText(String value) {
     final String readable = _toReadableMathText(value);
 
     final bool hasLeadingSpace =
@@ -937,21 +1095,51 @@ class _ReadableMixedMathContent extends StatelessWidget {
     final bool hasTrailingSpace =
         value.isNotEmpty && RegExp(r'\s$').hasMatch(value);
 
-    return TextSpan(
-      text:
-          '${hasLeadingSpace ? ' ' : ''}'
-          '$readable'
-          '${hasTrailingSpace ? ' ' : ''}',
-    );
+    return '${hasLeadingSpace ? ' ' : ''}'
+        '$readable'
+        '${hasTrailingSpace ? ' ' : ''}';
   }
 
-  static InlineSpan _formulaSpan(String value) {
-    final String formula = _cleanFormula(value);
+  /// [line] as readable text pieces and inline formulas (LaTeX without
+  /// delimiters). Empty formulas are dropped.
+  static List<MixedMathSegment> splitLine(String line) {
+    final List<MixedMathSegment> segments = <MixedMathSegment>[];
+    int currentIndex = 0;
 
-    if (formula.isEmpty) {
-      return const TextSpan(text: '');
+    for (final RegExpMatch match in inlineMathPattern.allMatches(line)) {
+      if (match.start > currentIndex) {
+        segments.add((
+          text: _readableText(line.substring(currentIndex, match.start)),
+          isFormula: false,
+        ));
+      }
+
+      final String formula = _cleanFormula(
+        match.group(1) ??
+            match.group(2) ??
+            match.group(3) ??
+            match.group(4) ??
+            '',
+      );
+
+      if (formula.isNotEmpty) {
+        segments.add((text: formula, isFormula: true));
+      }
+
+      currentIndex = match.end;
     }
 
+    if (currentIndex < line.length) {
+      segments.add((
+        text: _readableText(line.substring(currentIndex)),
+        isFormula: false,
+      ));
+    }
+
+    return segments;
+  }
+
+  static InlineSpan _formulaSpan(String formula) {
     return WidgetSpan(
       alignment: PlaceholderAlignment.middle,
       child: Math.tex(
@@ -968,56 +1156,28 @@ class _ReadableMixedMathContent extends StatelessWidget {
     );
   }
 
-  static List<InlineSpan> _parseLine(String line) {
-    final List<InlineSpan> spans = <InlineSpan>[];
-    int currentIndex = 0;
-
-    for (final RegExpMatch match in inlineMathPattern.allMatches(line)) {
-      if (match.start > currentIndex) {
-        spans.add(_textSpan(line.substring(currentIndex, match.start)));
-      }
-
-      final String formula =
-          match.group(1) ??
-          match.group(2) ??
-          match.group(3) ??
-          match.group(4) ??
-          '';
-
-      spans.add(_formulaSpan(formula));
-
-      currentIndex = match.end;
-    }
-
-    if (currentIndex < line.length) {
-      spans.add(_textSpan(line.substring(currentIndex)));
-    }
-
-    return spans;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final String normalizedContent = content
-        .replaceAll('```latex', '')
-        .replaceAll('```math', '')
-        .replaceAll('```', '')
-        .trim();
+    final List<List<MixedMathSegment>> lines = splitMixedMathContent(content);
 
-    if (normalizedContent.isEmpty) {
+    if (lines.isEmpty) {
       return const SizedBox.shrink();
     }
 
     final List<InlineSpan> spans = <InlineSpan>[];
-
-    final List<String> lines = normalizedContent.split('\n');
 
     for (int index = 0; index < lines.length; index++) {
       if (index > 0) {
         spans.add(const TextSpan(text: '\n'));
       }
 
-      spans.addAll(_parseLine(lines[index]));
+      for (final MixedMathSegment segment in lines[index]) {
+        spans.add(
+          segment.isFormula
+              ? _formulaSpan(segment.text)
+              : TextSpan(text: segment.text),
+        );
+      }
     }
 
     return SelectableText.rich(
@@ -1037,7 +1197,7 @@ class _ReadableFormula extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String formula = _prepareFormula(content);
+    final String formula = prepareDisplayFormula(content);
 
     if (formula.isEmpty) {
       return const SizedBox.shrink();
@@ -1064,32 +1224,6 @@ class _ReadableFormula extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _prepareFormula(String value) {
-    String formula = value.trim();
-
-    formula = formula
-        .replaceAll('```latex', '')
-        .replaceAll('```math', '')
-        .replaceAll('```', '')
-        .trim();
-
-    if (formula.startsWith(r'\[') && formula.endsWith(r'\]')) {
-      formula = formula.substring(2, formula.length - 2).trim();
-    }
-
-    if (formula.startsWith(r'\(') && formula.endsWith(r'\)')) {
-      formula = formula.substring(2, formula.length - 2).trim();
-    }
-
-    if (formula.startsWith(r'$$') && formula.endsWith(r'$$')) {
-      formula = formula.substring(2, formula.length - 2).trim();
-    } else if (formula.startsWith(r'$') && formula.endsWith(r'$')) {
-      formula = formula.substring(1, formula.length - 1).trim();
-    }
-
-    return formula;
   }
 }
 

@@ -20,6 +20,7 @@ import '../../widgets/scan/scan_mode_widgets.dart';
 import '../../styles/screens/scan/scan_result_screen_styles.dart';
 import '../../utils/form_keyboard.dart';
 import '../../widgets/common/header_braille_dots.dart';
+import '../../widgets/export/text_braille_pdf_button.dart';
 
 abstract final class _ScanResultText {
   static const String appBarTitle = 'Scan Result';
@@ -114,6 +115,8 @@ abstract final class _ScanResultText {
 
   static const String textAndBrailleSectionTitle = 'Text and Braille';
 
+  static const String pdfTitle = 'TactileLens Scan';
+
   static const String textAndBrailleSemanticLabel =
       'Recognized text with Braille beneath each word';
 }
@@ -141,6 +144,8 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
   File get scannedImage => widget.scannedImage;
 
   late final List<DocumentPage> _documentPages = result.displayPages;
+
+  final DateTime _scannedAt = DateTime.now();
 
   /// The Braille mode on screen; Save to Materials follows it. Older
   /// results without per-block Braille stay Braille 2.
@@ -225,6 +230,20 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                   if (result.hasContent) ...<Widget>[
                     const SizedBox(
                       height: ScanResultScreenStyles.sectionSpacing,
+                    ),
+                    TextBraillePdfButton(
+                      title: _ScanResultText.pdfTitle,
+                      createdAt: _scannedAt,
+                      // The Braille mode on screen.
+                      content: () => TextBraillePdfContent(
+                        pages: _shownBraille.pages,
+                        mode: _shownBraille.mode,
+                        fallbackText: result.combinedContent,
+                        fallbackBraille: result.combinedBraille,
+                      ),
+                    ),
+                    const SizedBox(
+                      height: ScanResultScreenStyles.compactSpacing,
                     ),
                     _SaveMaterialButton(
                       result: result,
