@@ -42,7 +42,11 @@ DEFAULT_AUTH_SCHEME = "bearer"
 # Provisional until the remaining timing runs; see the Phase 2 plan.
 DEFAULT_DEADLINE_SECONDS = 150.0
 DEFAULT_POLL_SECONDS = 2.0
-REQUEST_TIMEOUT_SECONDS = 30.0
+# One HTTP request to Baidu (submit, one poll, the result download). Render's
+# Singapore servers can take longer than 30 s to submit a small image, so it
+# is set per deployment (PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS); a request
+# never runs past the overall deadline.
+DEFAULT_REQUEST_TIMEOUT_SECONDS = 30.0
 
 BAIDU_DAILY_PAGE_LIMIT = 3000
 DEFAULT_DAILY_PAGE_CAP = 2500
@@ -260,6 +264,7 @@ class OfficialApiClient:
         auth_scheme: str = DEFAULT_AUTH_SCHEME,
         deadline_seconds: float = DEFAULT_DEADLINE_SECONDS,
         poll_seconds: float = DEFAULT_POLL_SECONDS,
+        request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
         transport: Transport = urllib_transport,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
@@ -274,6 +279,7 @@ class OfficialApiClient:
         self.auth_scheme = auth_scheme
         self.deadline_seconds = deadline_seconds
         self.poll_seconds = poll_seconds
+        self.request_timeout_seconds = request_timeout_seconds
         self._transport = transport
         self._clock = clock
         self._sleep = sleep
@@ -302,6 +308,12 @@ class OfficialApiClient:
                     "PADDLEOCR_API_DEADLINE_SECONDS", str(DEFAULT_DEADLINE_SECONDS)
                 )
             ),
+            request_timeout_seconds=float(
+                os.getenv(
+                    "PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS",
+                    str(DEFAULT_REQUEST_TIMEOUT_SECONDS),
+                )
+            ),
         )
 
     def parse_document(self, image_bytes: bytes, file_name: str) -> list[dict[str, Any]]:
@@ -311,9 +323,15 @@ class OfficialApiClient:
         started = self._clock()
         self.page_counter.reserve(1)
 
-        job_id = self._submit(image_bytes, file_name)
+        job_id = self._submit(image_bytes, file_name, started)
+        logger.info(
+            "Hosted OCR job %s submitted in %.1f s (%d bytes).",
+            job_id,
+            self._clock() - started,
+            len(image_bytes),
+        )
         json_url = self._wait_for_result(job_id, started)
-        pages = self._download_pages(job_id, json_url)
+        pages = self._download_pages(job_id, json_url, started)
 
         logger.info(
             "Hosted OCR job %s finished in %.1f s (%d page(s), %d of %d pages today).",
@@ -328,7 +346,12 @@ class OfficialApiClient:
 
     # ---------- submit ----------
 
-    def _submit(self, image_bytes: bytes, file_name: str) -> str:
+    def _timeout(self, started: float) -> float:
+        """The request timeout, cut so a request ends by the overall deadline."""
+        left = self.deadline_seconds - (self._clock() - started)
+        return max(1.0, min(self.request_timeout_seconds, left))
+
+    def _submit(self, image_bytes: bytes, file_name: str, started: float) -> str:
         body, content_type = _multipart(
             {"model": self.model, "optionalPayload": json.dumps(OPTIONAL_PAYLOAD)},
             file_name,
@@ -339,11 +362,14 @@ class OfficialApiClient:
 
         try:
             response = self._transport(
-                "POST", self.job_url, headers, body, REQUEST_TIMEOUT_SECONDS
+                "POST", self.job_url, headers, body, self._timeout(started)
             )
         except TransportError as error:
             # The request may have reached Baidu. It is never resent.
-            raise HostedOcrUnavailable(f"Submit failed ({error}); not retried.") from None
+            raise HostedOcrUnavailable(
+                f"Submit failed ({error}) after {self._clock() - started:.1f} s "
+                f"({len(image_bytes)} bytes); not retried."
+            ) from None
 
         payload = response.json()
 
@@ -370,7 +396,7 @@ class OfficialApiClient:
 
             try:
                 response = self._transport(
-                    "GET", url, self._headers(), None, REQUEST_TIMEOUT_SECONDS
+                    "GET", url, self._headers(), None, self._timeout(started)
                 )
             except TransportError:
                 # Asking about the same job again is safe; keep polling.
@@ -405,10 +431,12 @@ class OfficialApiClient:
 
     # ---------- result ----------
 
-    def _download_pages(self, job_id: str, json_url: str) -> list[dict[str, Any]]:
+    def _download_pages(
+        self, job_id: str, json_url: str, started: float
+    ) -> list[dict[str, Any]]:
         # The official sample downloads the result without the token.
         try:
-            response = self._transport("GET", json_url, {}, None, REQUEST_TIMEOUT_SECONDS)
+            response = self._transport("GET", json_url, {}, None, self._timeout(started))
         except TransportError:
             raise HostedOcrUnavailable(
                 f"Result of job {job_id} could not be downloaded."

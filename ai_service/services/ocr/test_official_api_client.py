@@ -49,9 +49,11 @@ class FakeTransport:
         self.polls = list(polls)
         self.download = download or HttpResponse(200, fixture("official_api_02_algebra.jsonl"))
         self.calls: list[tuple[str, str, dict]] = []
+        self.timeouts: list[float] = []
 
     def __call__(self, method, url, headers, body, timeout):
         self.calls.append((method, url, dict(headers)))
+        self.timeouts.append(timeout)
 
         if method == "POST":
             if isinstance(self.submit, Exception):
@@ -100,6 +102,44 @@ def _client(transport, cap=100, deadline=150.0, counter=None):
 
 def _parse(client):
     return client.parse_document(b"\xff\xd8\xff fake jpeg", "page.jpg")
+
+
+class RequestTimeoutTests(unittest.TestCase):
+    def test_requests_use_the_configured_timeout(self):
+        transport = FakeTransport(polls=(_state("running"), DONE))
+        client = _client(transport)
+        client.request_timeout_seconds = 60.0
+
+        _parse(client)
+
+        self.assertEqual(transport.timeouts, [60.0, 60.0, 60.0, 60.0])
+
+    def test_a_request_never_runs_past_the_deadline(self):
+        transport = FakeTransport(polls=(_state("running"),) * 3 + (DONE,))
+        client = _client(transport, deadline=10.0)
+        client.request_timeout_seconds = 60.0
+
+        _parse(client)
+
+        # Submit at 0 s gets the 10 s left; each 2 s poll wait shortens the rest.
+        self.assertEqual(transport.timeouts[0], 10.0)
+        self.assertEqual(transport.timeouts[1:], [10.0, 8.0, 6.0, 4.0, 4.0])
+
+    def test_the_timeout_comes_from_the_environment(self):
+        with mock.patch.dict(
+            os.environ,
+            {"PADDLEOCR_ACCESS_TOKEN": TOKEN, "PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS": "60"},
+        ):
+            client = OfficialApiClient.from_environment()
+
+        self.assertEqual(client.request_timeout_seconds, 60.0)
+
+    def test_the_default_timeout_is_30_seconds(self):
+        with mock.patch.dict(os.environ, {"PADDLEOCR_ACCESS_TOKEN": TOKEN}):
+            os.environ.pop("PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS", None)
+            client = OfficialApiClient.from_environment()
+
+        self.assertEqual(client.request_timeout_seconds, 30.0)
 
 
 class ReplayTests(unittest.TestCase):
