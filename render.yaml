@@ -37,10 +37,14 @@ services:
         value: "60"
       - key: AI_SERVICE_SECRET
         generateValue: true
+      # Order: hosted-OCR deadline 150 s < Node 170 s < app 180 s.
       - key: AI_SCAN_TIMEOUT_MS
-        value: "92000"
+        value: "170000"
       - key: PADDLEOCR_API_DEADLINE_SECONDS
-        value: "85"
+        value: "150"
+      # One request to Baidu; from Singapore a submit took over 30 s.
+      - key: PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS
+        value: "60"
       - key: PADDLEOCR_DAILY_PAGE_CAP
         value: "2500"
       - key: SMTP_HOST
