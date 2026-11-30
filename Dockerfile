@@ -20,7 +20,6 @@ ARG LIBLOUIS_SHA256=afb26096b18b17f43e6055e6a79ce0058eb9dbdcdcc4597522dcd7f11915
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
-    help2man \
     curl \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
