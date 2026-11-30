@@ -62,9 +62,11 @@ class FakeTransport:
             self.on_poll()
 
         if method == "POST":
-            if isinstance(self.submit, Exception):
-                raise self.submit
-            return self.submit
+            # A list scripts several submits in turn.
+            answer = self.submit.pop(0) if isinstance(self.submit, list) else self.submit
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
 
         if url == RESULT_URL:
             if isinstance(self.download, Exception):
@@ -487,15 +489,62 @@ class SubmitByLinkTests(unittest.TestCase):
         self.assertEqual(seen[0], IMAGE)
         self.assertEqual(len(client.source_store), 0)
 
-    def test_the_image_is_dropped_when_the_submit_fails_and_not_resent(self):
+    def test_the_image_is_dropped_when_both_submits_fail(self):
         transport = FakeTransport(submit=TransportError("TimeoutError"))
         client = self._link_client(transport)
 
         with self.assertRaises(HostedOcrUnavailable):
             _parse(client)
 
-        self.assertEqual(transport.count("POST"), 1)
+        self.assertEqual(transport.count("POST"), 2)
         self.assertEqual(len(client.source_store), 0)
+
+    def test_a_stuck_submit_by_link_is_cut_at_15_s_and_sent_once_more(self):
+        transport = FakeTransport(submit=[TransportError("TimeoutError"), SUBMITTED])
+        client = self._link_client(transport)
+        client.request_timeout_seconds = 60.0
+
+        pages = _parse(client)
+
+        self.assertTrue(pages)
+        self.assertEqual(transport.count("POST"), 2)
+        self.assertEqual(transport.timeouts[:2], [15.0, 15.0])
+        # Both submits use the same link and count as pages.
+        self.assertEqual(transport.bodies[0], transport.bodies[1])
+        self.assertEqual(client.page_counter.pages_today, 2)
+
+    def test_a_submit_that_answers_is_never_sent_again(self):
+        transport = FakeTransport(submit=_json(503, {"code": 503}))
+        client = self._link_client(transport)
+
+        with self.assertRaises(HostedOcrUnavailable):
+            _parse(client)
+
+        self.assertEqual(transport.count("POST"), 1)
+
+    def test_no_second_submit_when_the_deadline_is_near(self):
+        transport = FakeTransport(submit=TransportError("TimeoutError"))
+        client = _client(transport, deadline=20.0)
+        client.source_base_url = SOURCE_BASE
+
+        def slow(method, url, headers, body, timeout):
+            client._clock.now += timeout
+            return transport(method, url, headers, body, timeout)
+
+        client._transport = slow
+
+        with self.assertRaises(HostedOcrUnavailable):
+            _parse(client)
+
+        self.assertEqual(transport.count("POST"), 1)
+
+    def test_an_upload_is_never_resent(self):
+        transport = FakeTransport(submit=TransportError("TimeoutError"))
+
+        with self.assertRaises(HostedOcrUnavailable):
+            _parse(_client(transport))
+
+        self.assertEqual(transport.count("POST"), 1)
 
     def test_without_a_base_url_the_image_is_uploaded(self):
         transport = FakeTransport()
