@@ -74,8 +74,7 @@ void main() {
     });
   }
 
-  // The quick check before an online scan (GET /) answers; only scans
-  // (POST) are recorded.
+  // Only scans (POST) are recorded.
   AIService service(http.Response Function() respond) {
     return AIService(
       client: MockClient((http.Request request) async {
@@ -93,7 +92,7 @@ void main() {
 
   Future<AIServiceException> scanError(AIService ai) async {
     try {
-      await ai.scanDocument(image, mode: ScanProcessingMode.online);
+      await ai.scanDocument(image);
     } on AIServiceException catch (error) {
       return error;
     }
@@ -113,23 +112,20 @@ void main() {
   });
 
   group('choosing where to scan', () {
-    test(
-      'guests always scan on the device, even if Online is asked for',
-      () async {
-        SharedPreferences.setMockInitialValues(<String, Object>{
-          SessionManager.guestModeKey: true,
-        });
-        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    test('guests always scan on the device', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        SessionManager.guestModeKey: true,
+      });
+      FlutterSecureStorage.setMockInitialValues(<String, String>{});
 
-        final ScanDocumentResult result = await service(
-          () => _success,
-        ).scanDocument(image, mode: ScanProcessingMode.online);
+      final ScanDocumentResult result = await service(
+        () => _success,
+      ).scanDocument(image);
 
-        expect(requests, isEmpty);
-        expect(offline.scans, 1);
-        expect(result.processingMode, ScanProcessingMode.onDevice);
-      },
-    );
+      expect(requests, isEmpty);
+      expect(offline.scans, 1);
+      expect(result.processingMode, ScanProcessingMode.onDevice);
+    });
 
     for (final String buildMode in <String>[
       AIService.remoteMode,
@@ -156,42 +152,21 @@ void main() {
             scanMode: buildMode,
           );
 
-          for (final ScanProcessingMode? mode in <ScanProcessingMode?>[
-            null,
-            ScanProcessingMode.online,
-            ScanProcessingMode.onDevice,
-          ]) {
-            final ScanDocumentResult result = await ai.scanDocument(
-              image,
-              mode: mode,
-            );
-            expect(result.processingMode, ScanProcessingMode.onDevice);
-          }
+          final ScanDocumentResult result = await ai.scanDocument(image);
 
+          expect(result.processingMode, ScanProcessingMode.onDevice);
           expect(requests, isEmpty);
-          expect(offline.scans, 3);
+          expect(offline.scans, 1);
         },
       );
     }
 
-    test('a signed-in teacher can choose On-device', () async {
+    test('a signed-in scan is online and marked online', () async {
       signedIn();
 
       final ScanDocumentResult result = await service(
         () => _success,
-      ).scanDocument(image, mode: ScanProcessingMode.onDevice);
-
-      expect(requests, isEmpty);
-      expect(result.processingMode, ScanProcessingMode.onDevice);
-      expect(result.fellBackFromOnline, isFalse);
-    });
-
-    test('an online scan is marked online', () async {
-      signedIn();
-
-      final ScanDocumentResult result = await service(
-        () => _success,
-      ).scanDocument(image, mode: ScanProcessingMode.online);
+      ).scanDocument(image);
 
       expect(requests, hasLength(1));
       expect(offline.scans, 0);
@@ -204,8 +179,8 @@ void main() {
       signedIn();
       final AIService ai = service(() => _success);
 
-      await ai.scanDocument(image, mode: ScanProcessingMode.online);
-      await ai.scanDocument(image, mode: ScanProcessingMode.online);
+      await ai.scanDocument(image);
+      await ai.scanDocument(image);
 
       final List<String?> keys = requests
           .map((http.Request request) => request.headers['Idempotency-Key'])
@@ -274,8 +249,7 @@ void main() {
         ),
       );
 
-      // A refusal with a reason is shown (with its own offer), not
-      // switched silently.
+      // A refusal with a reason is shown, never moved to the device.
       expect(quota, isA<AIServiceConnectionException>());
       expect(quota.code, 'hosted_ocr_quota');
       expect(quota.fallbackRecommended, isTrue);
@@ -314,82 +288,56 @@ void main() {
     });
   });
 
-  group('automatic scan mode: no connection means on this device', () {
+  group('signed in: online only, never on this device', () {
     setUp(signedIn);
 
     AIService withClient(
       Future<http.Response> Function(http.Request request) handler, {
       Duration requestTimeout = const Duration(minutes: 3),
-      Duration reachabilityTimeout = const Duration(seconds: 8),
     }) {
       return AIService(
         client: MockClient((http.Request request) {
-          if (request.method == 'POST') {
-            requests.add(request);
-          }
+          requests.add(request);
           return handler(request);
         }),
         offlineOcrService: offline,
         baseUrl: 'http://backend.example.invalid',
         scanMode: AIService.sessionMode,
         requestTimeout: requestTimeout,
-        reachabilityTimeout: reachabilityTimeout,
       );
     }
 
-    Future<void> expectScannedOnDevice(
+    Future<AIServiceException> failsWithoutDevice(
       AIService ai, {
       required int onlineRequests,
     }) async {
-      int switched = 0;
-      final ScanDocumentResult result = await ai.scanDocument(
-        image,
-        onFallbackToDevice: () => switched++,
-      );
+      final AIServiceException error = await scanError(ai);
 
-      expect(result.processingMode, ScanProcessingMode.onDevice);
-      expect(result.noConnection, isTrue);
-      expect(result.fellBackFromOnline, isTrue);
-      expect(offline.scans, 1);
-      expect(switched, 1);
+      expect(offline.scans, 0);
       expect(requests, hasLength(onlineRequests));
+      return error;
     }
 
-    test('signed in with a connection: scanned online', () async {
+    test('with a connection: scanned online, nothing else asked', () async {
       final ScanDocumentResult result = await withClient(
         (http.Request request) async => _success,
       ).scanDocument(image);
 
       expect(result.processingMode, ScanProcessingMode.online);
       expect(result.noConnection, isFalse);
-      expect(requests, hasLength(1));
+      expect(result.fellBackFromOnline, isFalse);
+      expect(requests.map((http.Request r) => r.method), <String>['POST']);
       expect(offline.scans, 0);
     });
 
-    test('reports the real steps of an online scan, in order', () async {
+    test('reports the online step', () async {
       final AIService ai = withClient((http.Request request) async => _success);
       final List<ScanStage?> steps = <ScanStage?>[];
       ai.stage.addListener(() => steps.add(ai.stage.value));
 
       await ai.scanDocument(image);
 
-      expect(steps, <ScanStage?>[
-        ScanStage.checkingConnection,
-        ScanStage.readingOnline,
-      ]);
-    });
-
-    test('no connection: the online steps stop at the check', () async {
-      final AIService ai = withClient((http.Request request) async {
-        throw const SocketException('Network is unreachable');
-      });
-      final List<ScanStage?> steps = <ScanStage?>[];
-      ai.stage.addListener(() => steps.add(ai.stage.value));
-
-      await ai.scanDocument(image);
-
-      // The device steps come from the on-device scanner (a fake here).
-      expect(steps, <ScanStage?>[ScanStage.checkingConnection]);
+      expect(steps, <ScanStage?>[ScanStage.readingOnline]);
     });
 
     test('guest: on this device, nothing is sent', () async {
@@ -397,133 +345,105 @@ void main() {
         SessionManager.guestModeKey: true,
       });
       FlutterSecureStorage.setMockInitialValues(<String, String>{});
-      int calls = 0;
 
-      final ScanDocumentResult result = await withClient((
-        http.Request request,
-      ) async {
-        calls++;
-        return _success;
-      }).scanDocument(image);
+      final ScanDocumentResult result = await withClient(
+        (http.Request request) async => _success,
+      ).scanDocument(image);
 
       expect(result.processingMode, ScanProcessingMode.onDevice);
       expect(result.noConnection, isFalse);
-      expect(calls, 0);
+      expect(requests, isEmpty);
     });
 
-    test(
-      'no internet: scanned on this device, the image is not sent',
-      () async {
-        await expectScannedOnDevice(
-          withClient((http.Request request) async {
-            throw const SocketException('Network is unreachable');
-          }),
-          onlineRequests: 0,
-        );
-      },
-    );
+    test('no internet: reported, not scanned on this device', () async {
+      final AIServiceException error = await failsWithoutDevice(
+        withClient((http.Request request) async {
+          throw const SocketException('Network is unreachable');
+        }),
+        onlineRequests: 1,
+      );
 
-    test('the server does not answer the quick check in time', () async {
-      await expectScannedOnDevice(
+      expect(error, isA<AIServiceConnectionException>());
+    });
+
+    test('a server that is slow to wake up is waited for', () async {
+      final ScanDocumentResult result = await withClient((
+        http.Request request,
+      ) async {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        return _success;
+      }).scanDocument(image);
+
+      expect(result.processingMode, ScanProcessingMode.online);
+      expect(offline.scans, 0);
+    });
+
+    test('the online scan times out: reported, sent only once', () async {
+      final AIServiceException error = await failsWithoutDevice(
         withClient((http.Request request) async {
           await Future<void>.delayed(const Duration(milliseconds: 200));
           return _success;
-        }, reachabilityTimeout: const Duration(milliseconds: 20)),
-        onlineRequests: 0,
+        }, requestTimeout: const Duration(milliseconds: 20)),
+        onlineRequests: 1,
       );
+
+      expect(error.code, 'app_timeout');
     });
 
-    test('the online scan times out: scanned on this device', () async {
-      await expectScannedOnDevice(
+    test('the connection drops during the scan: reported', () async {
+      await failsWithoutDevice(
         withClient((http.Request request) async {
-          if (request.method == 'POST') {
-            await Future<void>.delayed(const Duration(milliseconds: 200));
-          }
-          return _success;
-        }, requestTimeout: const Duration(milliseconds: 20)),
-        // Sent once and never again.
+          throw http.ClientException('Connection reset');
+        }),
         onlineRequests: 1,
       );
     });
-
-    test(
-      'the connection drops during the scan: scanned on this device',
-      () async {
-        await expectScannedOnDevice(
-          withClient((http.Request request) async {
-            if (request.method == 'POST') {
-              throw http.ClientException('Connection reset');
-            }
-            return _success;
-          }),
-          onlineRequests: 1,
-        );
-      },
-    );
 
     for (final int status in <int>[502, 503, 504]) {
       test(
         'the AI server behind the backend does not answer ($status)',
         () async {
-          await expectScannedOnDevice(
+          final AIServiceException error = await failsWithoutDevice(
             withClient((http.Request request) async {
-              return request.method == 'POST'
-                  ? _json(status, <String, Object?>{'success': false})
-                  : _success;
+              return _json(status, <String, Object?>{'success': false});
             }),
             onlineRequests: 1,
           );
+
+          expect(error.statusCode, status);
         },
       );
     }
 
     test('the hosted OCR times out (504 with its code)', () async {
-      await expectScannedOnDevice(
+      final AIServiceException error = await failsWithoutDevice(
         withClient((http.Request request) async {
-          return request.method == 'POST'
-              ? _json(504, <String, Object?>{
-                  'success': false,
-                  'code': 'hosted_ocr_timeout',
-                  'fallback_recommended': true,
-                })
-              : _success;
+          return _json(504, <String, Object?>{
+            'success': false,
+            'code': 'hosted_ocr_timeout',
+            'fallback_recommended': true,
+          });
         }),
         onlineRequests: 1,
       );
+
+      expect(error.code, 'hosted_ocr_timeout');
     });
 
-    test('a scan limit is reported, not switched to the device', () async {
-      final AIServiceException error = await scanError(
+    test('a scan limit is reported', () async {
+      final AIServiceException error = await failsWithoutDevice(
         withClient((http.Request request) async {
-          return request.method == 'POST'
-              ? _json(429, <String, Object?>{
-                  'success': false,
-                  'message': 'Limit reached.',
-                  'code': 'scan_hourly_limit',
-                  'fallback_recommended': true,
-                })
-              : _success;
+          return _json(429, <String, Object?>{
+            'success': false,
+            'message': 'Limit reached.',
+            'code': 'scan_hourly_limit',
+            'fallback_recommended': true,
+          });
         }),
+        onlineRequests: 1,
       );
 
       expect(error.isScanLimit, isTrue);
-      expect(offline.scans, 0);
-    });
-
-    test('the server can turn the automatic switch off', () async {
-      final AIServiceException error = await scanError(
-        withClient((http.Request request) async {
-          return request.method == 'POST'
-              ? _json(503, <String, Object?>{
-                  'success': false,
-                  'fallback_recommended': false,
-                })
-              : _success;
-        }),
-      );
-
-      expect(error.fallbackRecommended, isFalse);
-      expect(offline.scans, 0);
     });
   });
 }

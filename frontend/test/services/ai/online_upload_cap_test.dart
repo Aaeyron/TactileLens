@@ -8,7 +8,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
 import 'package:mobile/models/ai/scan_document_result.dart';
-import 'package:mobile/models/ai/scan_processing_mode.dart';
 import 'package:mobile/services/ai/ai_service.dart';
 import 'package:mobile/services/ai/offline_ocr_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -169,7 +168,7 @@ void main() {
     );
     final File photo = writePng('photo.png', 4000, 3000);
 
-    await service.scanDocument(photo, mode: ScanProcessingMode.onDevice);
+    await service.scanDocument(photo);
 
     expect(offline.scannedPath, photo.path);
   });
