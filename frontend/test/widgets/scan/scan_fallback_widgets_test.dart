@@ -31,7 +31,7 @@ const AIServiceException _unavailable = AIServiceConnectionException(
 
 void main() {
   group('which mode processed the scan', () {
-    // The fallback label remains for scans saved by earlier versions.
+    // The fallback label is only reachable with the `hybrid` build mode.
     test('online, on the device, and on the device after a failure', () {
       expect(processedByLabel(_result), ScanModeText.processedOnline);
 

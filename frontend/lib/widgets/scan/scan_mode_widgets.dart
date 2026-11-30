@@ -58,8 +58,9 @@ abstract final class ScanModeText {
       'then try again.';
 }
 
-/// Which mode produced [result], shown on every result. The on-device
-/// fallback labels remain for scans saved by earlier versions.
+/// Which mode produced [result], shown on every result. The two fallback
+/// labels only appear with AIService's `hybrid` build mode; the Scan screen
+/// uses `session`, where a signed-in scan never falls back to the device.
 String processedByLabel(ScanDocumentResult result) {
   if (result.processingMode == ScanProcessingMode.online) {
     return ScanModeText.processedOnline;

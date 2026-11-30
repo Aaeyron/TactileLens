@@ -3,9 +3,6 @@
 /// scan is one request to the server, and the on-device reader finds and
 /// reads text and math in one native call, so those are one step each.
 enum ScanStage {
-  /// Online: the quick check that the server answers (up to 8 s).
-  checkingConnection('Checking the connection…'),
-
   /// Online: the page is uploaded and read on the server.
   readingOnline('Reading the page online…'),
 

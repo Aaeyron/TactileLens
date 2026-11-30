@@ -339,18 +339,18 @@ void main() {
       await tester.pumpWidget(host.build(supportsAnnounce: true));
       await tester.pump();
 
-      host.stage.value = ScanStage.checkingConnection;
+      host.stage.value = ScanStage.preparingScanner;
       await tester.pump();
       // The same step again is not repeated.
-      host.stage.value = ScanStage.checkingConnection;
+      host.stage.value = ScanStage.preparingScanner;
       await tester.pump();
-      host.stage.value = ScanStage.readingOnline;
+      host.stage.value = ScanStage.readingOnDevice;
       await tester.pump(const Duration(seconds: 3));
 
       expect(tester.takeAnnouncements().map((a) => a.message), <String>[
         _startAnnouncement,
-        ScanStage.checkingConnection.label,
-        ScanStage.readingOnline.label,
+        ScanStage.preparingScanner.label,
+        ScanStage.readingOnDevice.label,
       ]);
       semantics.dispose();
     });
