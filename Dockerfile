@@ -17,22 +17,28 @@ FROM debian:bookworm-slim AS liblouis
 ARG LIBLOUIS_VERSION=3.38.0
 ARG LIBLOUIS_SHA256=afb26096b18b17f43e6055e6a79ce0058eb9dbdcdcc4597522dcd7f11915ec16
 
+# m4 is needed by the tables step: make regenerates nl-chardefs.uti and
+# nl-NL-g0.utb with m4 (they depend on the Makefile configure writes), and
+# build-essential does not include it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
+    m4 \
     curl \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+# One step per RUN, so a failed build names the step that failed.
 WORKDIR /build
 RUN curl -fsSL -o liblouis.tar.gz \
       "https://github.com/liblouis/liblouis/releases/download/v${LIBLOUIS_VERSION}/liblouis-${LIBLOUIS_VERSION}.tar.gz" \
     && echo "${LIBLOUIS_SHA256}  liblouis.tar.gz" | sha256sum -c - \
-    && tar -xzf liblouis.tar.gz \
-    && cd "liblouis-${LIBLOUIS_VERSION}" \
-    && ./configure --prefix=/opt/liblouis --without-yaml --disable-static \
-    && make -j"$(nproc)" \
-    && make install
+    && tar -xzf liblouis.tar.gz
+
+WORKDIR /build/liblouis-${LIBLOUIS_VERSION}
+RUN ./configure --prefix=/opt/liblouis --without-yaml --disable-static
+RUN make -j2
+RUN make install
 
 # ------------------------------------------------------------------------------
 # Application image
