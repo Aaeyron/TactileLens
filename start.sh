@@ -5,8 +5,8 @@ set -e
 export AI_SERVICE_SECRET="${AI_SERVICE_SECRET:-tactilelens-internal-shared-key}"
 export AI_SERVICE_URL="http://127.0.0.1:8000"
 export PADDLEOCR_ENGINE="${PADDLEOCR_ENGINE:-official_api}"
-export LIBLOUIS_ROOT="${LIBLOUIS_ROOT:-/usr}"
-export LIBLOUIS_TRANSLATE="${LIBLOUIS_TRANSLATE:-/usr/bin/lou_translate}"
+export LIBLOUIS_ROOT="${LIBLOUIS_ROOT:-/opt/liblouis}"
+export LIBLOUIS_TRANSLATE="${LIBLOUIS_TRANSLATE:-/opt/liblouis/bin/lou_translate}"
 export PORT="${PORT:-5000}"
 
 echo "================================================="

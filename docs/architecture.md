@@ -46,6 +46,14 @@ From `render.yaml`, `Dockerfile` and `start.sh`:
   public one (port 5000); the AI service listens only on
   `127.0.0.1:8000` inside the container.
 - The database is an external PostgreSQL over SSL (`DB_*` settings).
+- Liblouis 3.38.0, the version the AI service is tested with and the app
+  bundles, is built from the official release into `/opt/liblouis` (the
+  download is checked against a pinned SHA-256). The build ends with
+  `python -m services.braille.runtime_check`, which translates a sample
+  sentence (UEB) and formula (Nemeth) and fails the build unless the cells
+  match, so an image that would return scans without Braille is never
+  deployed. (Debian's own `liblouis-bin` is older; its `lou_translate` has
+  no `--display-table`.)
 - The AI service uses the hosted engine (`PADDLEOCR_ENGINE=official_api`)
   with `PADDLEOCR_ACCESS_TOKEN`, a server-side secret.
 - On the free plan the service sleeps when idle; the first request after
