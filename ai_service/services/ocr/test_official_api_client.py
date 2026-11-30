@@ -120,7 +120,8 @@ class RequestTimeoutTests(unittest.TestCase):
 
         _parse(client)
 
-        self.assertEqual(transport.timeouts, [60.0, 60.0, 60.0, 60.0])
+        # Submit (upload) 60 s; status checks are cut to 10 s, the download to 30 s.
+        self.assertEqual(transport.timeouts, [60.0, 10.0, 10.0, 30.0])
 
     def test_a_request_never_runs_past_the_deadline(self):
         transport = FakeTransport(polls=(_state("running"),) * 3 + (DONE,))
@@ -489,29 +490,66 @@ class SubmitByLinkTests(unittest.TestCase):
         self.assertEqual(seen[0], IMAGE)
         self.assertEqual(len(client.source_store), 0)
 
-    def test_the_image_is_dropped_when_both_submits_fail(self):
+    def test_the_image_is_dropped_when_every_submit_fails(self):
         transport = FakeTransport(submit=TransportError("TimeoutError"))
         client = self._link_client(transport)
 
         with self.assertRaises(HostedOcrUnavailable):
             _parse(client)
 
-        self.assertEqual(transport.count("POST"), 2)
+        self.assertEqual(transport.count("POST"), 4)
         self.assertEqual(len(client.source_store), 0)
 
-    def test_a_stuck_submit_by_link_is_cut_at_15_s_and_sent_once_more(self):
-        transport = FakeTransport(submit=[TransportError("TimeoutError"), SUBMITTED])
+    def test_a_stuck_submit_by_link_is_cut_at_12_s_and_sent_again(self):
+        stuck = TransportError("TimeoutError")
+        transport = FakeTransport(submit=[stuck, stuck, SUBMITTED])
         client = self._link_client(transport)
         client.request_timeout_seconds = 60.0
 
         pages = _parse(client)
 
         self.assertTrue(pages)
-        self.assertEqual(transport.count("POST"), 2)
-        self.assertEqual(transport.timeouts[:2], [15.0, 15.0])
-        # Both submits use the same link and count as pages.
-        self.assertEqual(transport.bodies[0], transport.bodies[1])
-        self.assertEqual(client.page_counter.pages_today, 2)
+        self.assertEqual(transport.count("POST"), 3)
+        self.assertEqual(transport.timeouts[:3], [12.0, 12.0, 12.0])
+        # Every submit uses the same link and counts as a page.
+        self.assertEqual(transport.bodies[0], transport.bodies[2])
+        self.assertEqual(client.page_counter.pages_today, 3)
+
+    def test_a_stalled_status_check_is_cut_at_10_s_and_asked_again(self):
+        stalled = TransportError("TimeoutError")
+        transport = FakeTransport(polls=(stalled, stalled, DONE, DONE))
+        client = self._link_client(transport)
+        client.request_timeout_seconds = 60.0
+
+        self.assertTrue(_parse(client))
+        self.assertEqual(transport.timeouts[1:4], [10.0, 10.0, 10.0])
+
+    def test_a_stalled_result_download_is_tried_again(self):
+        transport = FakeTransport()
+        answers = [TransportError("TimeoutError"), transport.download]
+
+        def download(method, url, headers, body, timeout):
+            if url == RESULT_URL:
+                transport.calls.append((method, url, dict(headers)))
+                answer = answers.pop(0)
+                if isinstance(answer, Exception):
+                    raise answer
+                return answer
+            return transport(method, url, headers, body, timeout)
+
+        client = self._link_client(transport)
+        client._transport = download
+
+        self.assertTrue(_parse(client))
+        self.assertEqual(sum(call[1] == RESULT_URL for call in transport.calls), 2)
+
+    def test_a_download_that_stalls_every_time_fails(self):
+        transport = FakeTransport(download=TransportError("TimeoutError"))
+
+        with self.assertRaises(HostedOcrUnavailable):
+            _parse(self._link_client(transport))
+
+        self.assertEqual(sum(call[1] == RESULT_URL for call in transport.calls), 3)
 
     def test_a_submit_that_answers_is_never_sent_again(self):
         transport = FakeTransport(submit=_json(503, {"code": 503}))

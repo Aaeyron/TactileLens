@@ -11,8 +11,8 @@ Rules:
   It is only placed in the Authorization header; it is never logged,
   returned or included in an error.
 - An uploaded image is submitted at most once. A submit by link (about
-  200 bytes) that is stuck for 15 s is sent once more on a new connection,
-  and counted as a second page; nothing else is resubmitted. Polling the
+  200 bytes) that is stuck for 12 s is sent again on a new connection, up
+  to 4 times, each counted as a page; nothing else is resubmitted. Polling the
   same job again is not a resubmission.
 - A daily page cap, kept below Baidu's 3,000 pages per day, stops
   submissions before Baidu's own limit is reached.
@@ -64,10 +64,16 @@ SOURCE_PATH = "/api/ocr-source"
 SUBMIT_BY_LINK = "link"
 SUBMIT_BY_UPLOAD = "upload"
 
-# A submit by link that has not answered in this time is stuck; it is sent
-# once more (see _submit).
-DEFAULT_SUBMIT_TIMEOUT_SECONDS = 15.0
-SUBMIT_BY_LINK_ATTEMPTS = 2
+# The route from Render (Singapore) to Baidu (Beijing) sometimes stalls a
+# connection for good. Small requests normally answer in 1-2 s, so they are
+# cut short and tried again on a new connection while the deadline allows:
+# a submit by link up to 4 times (see _submit), each status check after
+# 10 s, and the result download up to 3 times.
+DEFAULT_SUBMIT_TIMEOUT_SECONDS = 12.0
+SUBMIT_BY_LINK_ATTEMPTS = 4
+DEFAULT_POLL_TIMEOUT_SECONDS = 10.0
+DOWNLOAD_TIMEOUT_SECONDS = 30.0
+DOWNLOAD_ATTEMPTS = 3
 
 BAIDU_DAILY_PAGE_LIMIT = 3000
 DEFAULT_DAILY_PAGE_CAP = 2500
@@ -287,6 +293,7 @@ class OfficialApiClient:
         poll_seconds: float = DEFAULT_POLL_SECONDS,
         request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
         submit_timeout_seconds: float = DEFAULT_SUBMIT_TIMEOUT_SECONDS,
+        poll_timeout_seconds: float = DEFAULT_POLL_TIMEOUT_SECONDS,
         source_base_url: str = "",
         source_store: Optional[SourceImageStore] = None,
         transport: Transport = urllib_transport,
@@ -305,6 +312,7 @@ class OfficialApiClient:
         self.poll_seconds = poll_seconds
         self.request_timeout_seconds = request_timeout_seconds
         self.submit_timeout_seconds = submit_timeout_seconds
+        self.poll_timeout_seconds = poll_timeout_seconds
         # Submit by link when a public base URL is known; else upload.
         self.source_base_url = source_base_url.rstrip("/")
         self.source_store = source_store or SourceImageStore(
@@ -453,7 +461,7 @@ class OfficialApiClient:
 
                 if attempt < attempts and left > self.submit_timeout_seconds:
                     logger.warning(
-                        "Submit by link stuck (%s) after %.1f s; sending it once more.",
+                        "Submit by link stuck (%s) after %.1f s; sending it again.",
                         error,
                         elapsed,
                     )
@@ -490,7 +498,11 @@ class OfficialApiClient:
 
             try:
                 response = self._transport(
-                    "GET", url, self._headers(), None, self._timeout(started)
+                    "GET",
+                    url,
+                    self._headers(),
+                    None,
+                    min(self._timeout(started), self.poll_timeout_seconds),
                 )
             except TransportError:
                 # Asking about the same job again is safe; keep polling.
@@ -528,13 +540,30 @@ class OfficialApiClient:
     def _download_pages(
         self, job_id: str, json_url: str, started: float
     ) -> list[dict[str, Any]]:
-        # The official sample downloads the result without the token.
-        try:
-            response = self._transport("GET", json_url, {}, None, self._timeout(started))
-        except TransportError:
-            raise HostedOcrUnavailable(
-                f"Result of job {job_id} could not be downloaded."
-            ) from None
+        # The official sample downloads the result without the token. A
+        # download is safe to repeat; a stalled one is tried again.
+        response = None
+
+        for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+            timeout = min(self._timeout(started), DOWNLOAD_TIMEOUT_SECONDS)
+
+            try:
+                response = self._transport("GET", json_url, {}, None, timeout)
+                break
+            except TransportError as error:
+                left = self.deadline_seconds - (self._clock() - started)
+
+                if attempt < DOWNLOAD_ATTEMPTS and left > 1.0:
+                    logger.warning(
+                        "Result download of job %s stalled (%s); trying again.",
+                        job_id,
+                        error,
+                    )
+                    continue
+
+                raise HostedOcrUnavailable(
+                    f"Result of job {job_id} could not be downloaded."
+                ) from None
 
         if response.status != 200:
             raise HostedOcrUnavailable(
