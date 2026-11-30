@@ -14,9 +14,11 @@ from fastapi import (
     status,
 )
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import Response
 
 from services.ocr.official_api_client import HostedOcrError
 from services.ocr.paddleocr_vl_service import PaddleOcrVlService
+from services.ocr.source_store import is_valid_name as is_valid_source_name
 from services.security.service_key import ServiceKeyMiddleware
 
 
@@ -139,6 +141,37 @@ async def health_check() -> dict:
         "engine": service.engine,
         "ready": True,
     }
+
+
+@app.get("/api/ocr-source/{name}")
+async def ocr_source(name: str) -> Response:
+    """An image waiting for Baidu to download it (hosted OCR by link).
+
+    Behind the service key like every route: the backend relays Baidu's
+    download. Unknown, finished and expired names all look the same.
+    """
+
+    service = getattr(app.state, "ocr_service", None)
+    client = getattr(service, "_api_client", None)
+    store = getattr(client, "source_store", None)
+
+    image_bytes = (
+        store.get(name)
+        if store is not None and is_valid_source_name(name)
+        else None
+    )
+
+    if image_bytes is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found.",
+        )
+
+    return Response(
+        content=image_bytes,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.post("/api/scan-document")

@@ -19,6 +19,8 @@ const historyRoutes = require("./routes/history/history_routes");
 
 const scanRoutes = require("./routes/scan/scan_routes");
 
+const ocrSourceRoutes = require("./routes/scan/ocr_source_routes");
+
 const app = express();
 
 // ==========================
@@ -56,6 +58,9 @@ app.use("/api/history", historyRoutes);
 
 // Scan Routes (PaddleOCR-VL through the backend)
 app.use("/api/scan-document", scanRoutes);
+
+// Images the hosted OCR downloads during a scan (no login; see the route)
+app.use("/api/ocr-source", ocrSourceRoutes);
 
 // ==========================
 // Default Route

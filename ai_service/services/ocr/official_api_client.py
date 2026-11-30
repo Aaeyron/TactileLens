@@ -15,6 +15,11 @@ Rules:
   again is not a resubmission.
 - A daily page cap, kept below Baidu's 3,000 pages per day, stops
   submissions before Baidu's own limit is reached.
+- With a public base URL (PADDLEOCR_SOURCE_BASE_URL, or Render's
+  RENDER_EXTERNAL_URL), the image is not uploaded: the job is submitted
+  with a fileUrl and Baidu downloads the image from that link, which stays
+  valid only while the job runs. PADDLEOCR_SUBMIT_MODE=upload turns this
+  off.
 
 Uses only the standard library.
 """
@@ -31,7 +36,9 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Optional
+
+from services.ocr.source_store import SourceImageStore
 
 logger = logging.getLogger("tactilelens.ai")
 
@@ -47,6 +54,11 @@ DEFAULT_POLL_SECONDS = 2.0
 # is set per deployment (PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS); a request
 # never runs past the overall deadline.
 DEFAULT_REQUEST_TIMEOUT_SECONDS = 30.0
+
+# Where the backend serves images for Baidu to download (see source_store).
+SOURCE_PATH = "/api/ocr-source"
+SUBMIT_BY_LINK = "link"
+SUBMIT_BY_UPLOAD = "upload"
 
 BAIDU_DAILY_PAGE_LIMIT = 3000
 DEFAULT_DAILY_PAGE_CAP = 2500
@@ -265,6 +277,8 @@ class OfficialApiClient:
         deadline_seconds: float = DEFAULT_DEADLINE_SECONDS,
         poll_seconds: float = DEFAULT_POLL_SECONDS,
         request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
+        source_base_url: str = "",
+        source_store: Optional[SourceImageStore] = None,
         transport: Transport = urllib_transport,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
@@ -280,6 +294,11 @@ class OfficialApiClient:
         self.deadline_seconds = deadline_seconds
         self.poll_seconds = poll_seconds
         self.request_timeout_seconds = request_timeout_seconds
+        # Submit by link when a public base URL is known; else upload.
+        self.source_base_url = source_base_url.rstrip("/")
+        self.source_store = source_store or SourceImageStore(
+            ttl_seconds=deadline_seconds + 30.0
+        )
         self._transport = transport
         self._clock = clock
         self._sleep = sleep
@@ -314,7 +333,12 @@ class OfficialApiClient:
                     str(DEFAULT_REQUEST_TIMEOUT_SECONDS),
                 )
             ),
+            source_base_url=_source_base_url_from_environment(),
         )
+
+    @property
+    def submits_by_link(self) -> bool:
+        return bool(self.source_base_url)
 
     def parse_document(self, image_bytes: bytes, file_name: str) -> list[dict[str, Any]]:
         """Run one image through the hosted pipeline. Returns page dicts
@@ -323,15 +347,25 @@ class OfficialApiClient:
         started = self._clock()
         self.page_counter.reserve(1)
 
-        job_id = self._submit(image_bytes, file_name, started)
-        logger.info(
-            "Hosted OCR job %s submitted in %.1f s (%d bytes).",
-            job_id,
-            self._clock() - started,
-            len(image_bytes),
+        # The link stays valid only while this job runs.
+        source_name = (
+            self.source_store.put(image_bytes) if self.submits_by_link else None
         )
-        json_url = self._wait_for_result(job_id, started)
-        pages = self._download_pages(job_id, json_url, started)
+
+        try:
+            job_id = self._submit(image_bytes, file_name, started, source_name)
+            logger.info(
+                "Hosted OCR job %s submitted in %.1f s (%d bytes, by %s).",
+                job_id,
+                self._clock() - started,
+                len(image_bytes),
+                SUBMIT_BY_LINK if source_name else SUBMIT_BY_UPLOAD,
+            )
+            json_url = self._wait_for_result(job_id, started)
+            pages = self._download_pages(job_id, json_url, started)
+        finally:
+            if source_name:
+                self.source_store.discard(source_name)
 
         logger.info(
             "Hosted OCR job %s finished in %.1f s (%d page(s), %d of %d pages today).",
@@ -351,12 +385,31 @@ class OfficialApiClient:
         left = self.deadline_seconds - (self._clock() - started)
         return max(1.0, min(self.request_timeout_seconds, left))
 
-    def _submit(self, image_bytes: bytes, file_name: str, started: float) -> str:
-        body, content_type = _multipart(
-            {"model": self.model, "optionalPayload": json.dumps(OPTIONAL_PAYLOAD)},
-            file_name,
-            image_bytes,
-        )
+    def _submit(
+        self,
+        image_bytes: bytes,
+        file_name: str,
+        started: float,
+        source_name: Optional[str] = None,
+    ) -> str:
+        if source_name:
+            # Baidu downloads the image itself (JSON body, as the official
+            # sample's URL mode).
+            body = json.dumps(
+                {
+                    "fileUrl": f"{self.source_base_url}/{source_name}",
+                    "model": self.model,
+                    "optionalPayload": OPTIONAL_PAYLOAD,
+                }
+            ).encode("utf-8")
+            content_type = "application/json"
+        else:
+            body, content_type = _multipart(
+                {"model": self.model, "optionalPayload": json.dumps(OPTIONAL_PAYLOAD)},
+                file_name,
+                image_bytes,
+            )
+
         headers = self._headers()
         headers["Content-Type"] = content_type
 
@@ -461,6 +514,27 @@ class OfficialApiClient:
 # ==========================
 # Helpers
 # ==========================
+
+
+def _source_base_url_from_environment() -> str:
+    """Public URL Baidu downloads images from, or "" to upload them.
+
+    PADDLEOCR_SOURCE_BASE_URL is the full base (…/api/ocr-source); on Render
+    it defaults to RENDER_EXTERNAL_URL + /api/ocr-source, which Render sets
+    for every web service. PADDLEOCR_SUBMIT_MODE=upload always uploads.
+    """
+
+    if os.getenv("PADDLEOCR_SUBMIT_MODE", "").strip().lower() == SUBMIT_BY_UPLOAD:
+        return ""
+
+    explicit = os.getenv("PADDLEOCR_SOURCE_BASE_URL", "").strip()
+
+    if explicit:
+        return explicit.rstrip("/")
+
+    render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+
+    return f"{render_url}{SOURCE_PATH}" if render_url else ""
 
 
 def _error_for(status: int, payload: Any, context: str) -> HostedOcrError:
