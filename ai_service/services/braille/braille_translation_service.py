@@ -18,8 +18,9 @@ def translator_executable(
     """Path of the lou_translate program.
 
     LIBLOUIS_TRANSLATE (passed as configured_path) wins. Otherwise Windows
-    uses the bundled bin/lou_translate.exe and Linux, for example Debian's
-    liblouis-bin with LIBLOUIS_ROOT=/usr, uses bin/lou_translate.
+    uses the bundled bin/lou_translate.exe and Linux, for example the
+    Docker image's Liblouis 3.38.0 with LIBLOUIS_ROOT=/opt/liblouis, uses
+    bin/lou_translate.
     """
 
     if configured_path:
