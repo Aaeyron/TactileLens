@@ -10,9 +10,10 @@ Rules:
 - The access token is a server-side secret from PADDLEOCR_ACCESS_TOKEN.
   It is only placed in the Authorization header; it is never logged,
   returned or included in an error.
-- A job is submitted at most once. Nothing is resubmitted after a
-  failure, including a network error during submit. Polling the same job
-  again is not a resubmission.
+- An uploaded image is submitted at most once. A submit by link (about
+  200 bytes) that is stuck for 15 s is sent once more on a new connection,
+  and counted as a second page; nothing else is resubmitted. Polling the
+  same job again is not a resubmission.
 - A daily page cap, kept below Baidu's 3,000 pages per day, stops
   submissions before Baidu's own limit is reached.
 - With a public base URL (PADDLEOCR_SOURCE_BASE_URL, or Render's
@@ -62,6 +63,11 @@ DEFAULT_REQUEST_TIMEOUT_SECONDS = 30.0
 SOURCE_PATH = "/api/ocr-source"
 SUBMIT_BY_LINK = "link"
 SUBMIT_BY_UPLOAD = "upload"
+
+# A submit by link that has not answered in this time is stuck; it is sent
+# once more (see _submit).
+DEFAULT_SUBMIT_TIMEOUT_SECONDS = 15.0
+SUBMIT_BY_LINK_ATTEMPTS = 2
 
 BAIDU_DAILY_PAGE_LIMIT = 3000
 DEFAULT_DAILY_PAGE_CAP = 2500
@@ -280,6 +286,7 @@ class OfficialApiClient:
         deadline_seconds: float = DEFAULT_DEADLINE_SECONDS,
         poll_seconds: float = DEFAULT_POLL_SECONDS,
         request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
+        submit_timeout_seconds: float = DEFAULT_SUBMIT_TIMEOUT_SECONDS,
         source_base_url: str = "",
         source_store: Optional[SourceImageStore] = None,
         transport: Transport = urllib_transport,
@@ -297,6 +304,7 @@ class OfficialApiClient:
         self.deadline_seconds = deadline_seconds
         self.poll_seconds = poll_seconds
         self.request_timeout_seconds = request_timeout_seconds
+        self.submit_timeout_seconds = submit_timeout_seconds
         # Submit by link when a public base URL is known; else upload.
         self.source_base_url = source_base_url.rstrip("/")
         self.source_store = source_store or SourceImageStore(
@@ -422,16 +430,40 @@ class OfficialApiClient:
         headers = self._headers()
         headers["Content-Type"] = content_type
 
-        try:
-            response = self._transport(
-                "POST", self.job_url, headers, body, self._timeout(started)
-            )
-        except TransportError as error:
-            # The request may have reached Baidu. It is never resent.
-            raise HostedOcrUnavailable(
-                f"Submit failed ({error}) after {self._clock() - started:.1f} s "
-                f"({len(image_bytes)} bytes); not retried."
-            ) from None
+        # A submit by link is about 200 bytes and normally answers in 1-2 s;
+        # a longer wait means the connection is stuck, so it is cut short and
+        # sent once more on a new connection. If the first one did reach
+        # Baidu, the cost is one extra page on the daily count. An upload is
+        # never resent.
+        attempts = SUBMIT_BY_LINK_ATTEMPTS if source_name else 1
+        response = None
+
+        for attempt in range(1, attempts + 1):
+            timeout = self._timeout(started)
+
+            if source_name:
+                timeout = min(timeout, self.submit_timeout_seconds)
+
+            try:
+                response = self._transport("POST", self.job_url, headers, body, timeout)
+                break
+            except TransportError as error:
+                elapsed = self._clock() - started
+                left = self.deadline_seconds - elapsed
+
+                if attempt < attempts and left > self.submit_timeout_seconds:
+                    logger.warning(
+                        "Submit by link stuck (%s) after %.1f s; sending it once more.",
+                        error,
+                        elapsed,
+                    )
+                    self.page_counter.reserve(1)
+                    continue
+
+                raise HostedOcrUnavailable(
+                    f"Submit failed ({error}) after {elapsed:.1f} s "
+                    f"({len(image_bytes)} bytes, {attempt} attempt(s))."
+                ) from None
 
         payload = response.json()
 
