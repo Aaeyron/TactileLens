@@ -45,6 +45,9 @@ services:
       # One request to Baidu; from Singapore a submit took over 30 s.
       - key: PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS
         value: "60"
+      # How often a running job is checked (default 1 s).
+      - key: PADDLEOCR_API_POLL_SECONDS
+        value: "1"
       - key: PADDLEOCR_DAILY_PAGE_CAP
         value: "2500"
       - key: SMTP_HOST

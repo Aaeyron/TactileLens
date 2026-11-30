@@ -140,6 +140,20 @@ class RequestTimeoutTests(unittest.TestCase):
 
         self.assertEqual(client.request_timeout_seconds, 60.0)
 
+    def test_the_poll_wait_comes_from_the_environment(self):
+        with mock.patch.dict(
+            os.environ,
+            {"PADDLEOCR_ACCESS_TOKEN": TOKEN, "PADDLEOCR_API_POLL_SECONDS": "1.5"},
+        ):
+            self.assertEqual(OfficialApiClient.from_environment().poll_seconds, 1.5)
+
+    def test_the_poll_wait_defaults_to_1_second_and_never_below_half(self):
+        with mock.patch.dict(os.environ, {"PADDLEOCR_ACCESS_TOKEN": TOKEN}):
+            os.environ.pop("PADDLEOCR_API_POLL_SECONDS", None)
+            self.assertEqual(OfficialApiClient.from_environment().poll_seconds, 1.0)
+            os.environ["PADDLEOCR_API_POLL_SECONDS"] = "0.1"
+            self.assertEqual(OfficialApiClient.from_environment().poll_seconds, 0.5)
+
     def test_the_default_timeout_is_30_seconds(self):
         with mock.patch.dict(os.environ, {"PADDLEOCR_ACCESS_TOKEN": TOKEN}):
             os.environ.pop("PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS", None)

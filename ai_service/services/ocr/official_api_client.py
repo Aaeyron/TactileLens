@@ -48,7 +48,10 @@ DEFAULT_AUTH_SCHEME = "bearer"
 
 # Provisional until the remaining timing runs; see the Phase 2 plan.
 DEFAULT_DEADLINE_SECONDS = 150.0
-DEFAULT_POLL_SECONDS = 2.0
+# How often a running job is checked. Each check is a small request; a
+# shorter wait returns a finished page sooner (set per deployment with
+# PADDLEOCR_API_POLL_SECONDS).
+DEFAULT_POLL_SECONDS = 1.0
 # One HTTP request to Baidu (submit, one poll, the result download). Render's
 # Singapore servers can take longer than 30 s to submit a small image, so it
 # is set per deployment (PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS); a request
@@ -332,6 +335,12 @@ class OfficialApiClient:
                     "PADDLEOCR_API_REQUEST_TIMEOUT_SECONDS",
                     str(DEFAULT_REQUEST_TIMEOUT_SECONDS),
                 )
+            ),
+            poll_seconds=max(
+                0.5,
+                float(
+                    os.getenv("PADDLEOCR_API_POLL_SECONDS", str(DEFAULT_POLL_SECONDS))
+                ),
             ),
             source_base_url=_source_base_url_from_environment(),
         )
