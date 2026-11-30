@@ -30,28 +30,23 @@ From `frontend/lib/screens/scan/scan_screen.dart`,
 - **The mode is automatic**: there are no Online / On-device buttons.
   The confirmation sheet shows a read-only label (`ScanModeLabel`):
   "Scanning online" for a signed-in user, "Scanning on this device" for a
-  guest, each with one screen-reader label. The old choice
-  (`ScanModeSelector`, remembered with `SettingsService.setScanMode`) is
-  kept behind a build flag that is off by default:
-  `--dart-define=SCAN_MODE_CHOICE=true`.
-- **Guests** always scan on the device with the offline models, and
-  `AIService` routes a guest to the device even if Online were requested.
-  There is no online option.
-- **Signed-in users** scan online. Before the upload, `AIService` checks
-  that the backend answers at all (`GET /`, 8-second
-  `reachabilityTimeout`). No answer, a dropped connection, a 502/503/504
-  without a server reason, `hosted_ocr_timeout`, or no answer within the
-  3-minute `requestTimeout`: the page is scanned on the device instead,
-  automatically, and the result says "No connection: scanned on-device."
-  The scanning overlay switches to on-device when that happens. If the
+  guest, each with one screen-reader label. There is no way to switch.
+- **Guests (Continue without an account)** scan on the device only, with
+  the offline models. A guest scan never uses the network.
+- **Signed-in users (Sign in with Google)** scan online only. There is no
+  on-device backup: no internet, a dropped connection, a server error or
+  no answer within the 3-minute `requestTimeout` is reported ("Online scan
+  did not finish" with the reason and "Check your internet connection and
+  try again.", and only an **OK** button), and the page is never scanned on
+  the device instead. There is no quick reachability check before the
+  upload, so a free Render instance that is waking up is waited for. If an
   online scan timed out, the server may still finish it and save it to
-  History, so the page can appear twice.
+  History.
 - **Privacy notice**: before a signed-in user's first online scan the app
   shows "Online scanning: Online scans are processed by a third-party
-  service. For sensitive documents, scan on this device." with **Continue
-  online** or **Scan on this device** (that scan only; the notice comes
-  back next time); closing it cancels the scan. Once Online is accepted it
-  is not shown again, until the settings are reset.
+  service." with **Continue online** or **Not now**; Not now or closing it
+  cancels the scan. Once Continue online is chosen it is not shown again,
+  until the settings are reset.
 - **Online path**: every online scan goes through the backend, which
   requires login and allows **one scan at a time per user** (a second one
   gets "A scan is already running…") and **30 scans per hour and 100 per
@@ -59,7 +54,7 @@ From `frontend/lib/screens/scan/scan_screen.dart`,
   memory, reset when the backend restarts).
 - **When the server refuses an online scan with a reason** (hosted daily
   cap, the user's scan limit, another hosted API error), the app shows why
-  and offers **Scan on this device** or **Not now**. Each scan is sent
+  (with when online scanning returns, for a scan limit). Each scan is sent
   online at most once, with its own `Idempotency-Key`; there is no
   automatic online retry. A running scan or an invalid image gets only a
   message.
@@ -98,9 +93,7 @@ From `frontend/lib/screens/scan/scan_screen.dart`,
   It is read from the saved `pipeline_version`: on-device scans save
   `offline-onnx-v1` (`OfflineOcrService.pipelineVersion`), anything else
   came from the server (`ScanProcessingMode.fromPipelineVersion`). No
-  database change; records saved without a version show no label. Whether
-  an on-device scan was a fallback after a failed online scan is not
-  saved, so History does not say so.
+  database change; records saved without a version show no label.
 - **Saving without a connection (signed in).** The app saves on-device
   results to History itself (online scans are saved by the server). When
   that save does not reach the server (no connection, a server error, an

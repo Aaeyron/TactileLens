@@ -31,6 +31,7 @@ const AIServiceException _unavailable = AIServiceConnectionException(
 
 void main() {
   group('which mode processed the scan', () {
+    // The fallback label remains for scans saved by earlier versions.
     test('online, on the device, and on the device after a failure', () {
       expect(processedByLabel(_result), ScanModeText.processedOnline);
 
@@ -53,7 +54,7 @@ void main() {
     });
   });
 
-  group('offer after a failed online scan', () {
+  group('message after a failed online scan', () {
     test('a scan limit says when online scanning returns', () {
       final ({String title, String message}) text = onlineFailureText(
         _hourlyLimit,
@@ -63,8 +64,7 @@ void main() {
       expect(
         text.message,
         'You have reached the online scan limit for this hour. Online '
-        'scanning is available again in about 30 minutes.\n\n'
-        '${ScanModeText.offerOnDevice}',
+        'scanning is available again in about 30 minutes.',
       );
     });
 
@@ -74,10 +74,13 @@ void main() {
         code: 'hosted_ocr_quota',
       );
 
-      expect(onlineFailureText(quota).title, ScanModeText.hostedQuotaTitle);
+      final ({String title, String message}) text = onlineFailureText(quota);
+
+      expect(text.title, ScanModeText.hostedQuotaTitle);
+      expect(text.message, 'The online OCR limit for today has been reached.');
     });
 
-    test('other failures keep the server message and offer the device', () {
+    test('other failures keep the server message and ask to try again', () {
       final ({String title, String message}) text = onlineFailureText(
         _unavailable,
       );
@@ -85,82 +88,38 @@ void main() {
       expect(text.title, ScanModeText.onlineFailedTitle);
       expect(
         text.message,
-        startsWith('The online OCR service is unavailable.'),
-      );
-      expect(text.message, endsWith(ScanModeText.offerOnDevice));
-    });
-
-    Future<bool> openAndChoose(
-      WidgetTester tester,
-      Future<void> Function() choose,
-    ) async {
-      late Future<bool> result;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (BuildContext context) => TextButton(
-                onPressed: () =>
-                    result = showOnlineFailedDialog(context, _unavailable),
-                child: const Text('open'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      expect(find.text(ScanModeText.onlineFailedTitle), findsOneWidget);
-
-      await choose();
-      await tester.pumpAndSettle();
-
-      return result;
-    }
-
-    testWidgets('Scan on this device is the only way to say yes', (
-      WidgetTester tester,
-    ) async {
-      expect(
-        await openAndChoose(
-          tester,
-          () => tester.tap(find.text(ScanModeText.scanOnDevice)),
-        ),
-        isTrue,
+        'The online OCR service is unavailable. '
+        '${ScanModeText.tryAgainLater}',
       );
     });
 
-    testWidgets('Not now says no', (WidgetTester tester) async {
-      expect(
-        await openAndChoose(
-          tester,
-          () => tester.tap(find.text(ScanModeText.notNow)),
-        ),
-        isFalse,
-      );
+    test('nothing offers to scan on this device', () {
+      for (final AIServiceException error in <AIServiceException>[
+        _hourlyLimit,
+        _unavailable,
+      ]) {
+        expect(
+          onlineFailureText(error).message,
+          isNot(contains('this device')),
+        );
+      }
     });
 
-    testWidgets('closing the dialog says no', (WidgetTester tester) async {
-      expect(
-        await openAndChoose(tester, () => tester.tapAt(const Offset(4, 4))),
-        isFalse,
-      );
-    });
-
-    testWidgets('TalkBack reads the title, message and both buttons', (
+    testWidgets('the dialog has only OK, and TalkBack reads it', (
       WidgetTester tester,
     ) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
+      bool closed = false;
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: Builder(
               builder: (BuildContext context) => TextButton(
-                onPressed: () => showOnlineFailedDialog(context, _hourlyLimit),
+                onPressed: () async {
+                  await showOnlineFailedDialog(context, _hourlyLimit);
+                  closed = true;
+                },
                 child: const Text('open'),
               ),
             ),
@@ -178,14 +137,17 @@ void main() {
         find.bySemanticsLabel(onlineFailureText(_hourlyLimit).message),
         findsOneWidget,
       );
+      expect(find.byType(TextButton), findsOneWidget); // only 'open'
       expect(
-        tester.getSemantics(find.text(ScanModeText.scanOnDevice)),
-        isSemantics(isButton: true, label: ScanModeText.scanOnDevice),
+        tester.getSemantics(find.text(ScanModeText.ok)),
+        isSemantics(isButton: true, label: ScanModeText.ok),
       );
-      expect(
-        tester.getSemantics(find.text(ScanModeText.notNow)),
-        isSemantics(isButton: true, label: ScanModeText.notNow),
-      );
+
+      await tester.tap(find.text(ScanModeText.ok));
+      await tester.pumpAndSettle();
+
+      expect(closed, isTrue);
+      expect(find.text(ScanModeText.scanLimitTitle), findsNothing);
 
       semantics.dispose();
     });

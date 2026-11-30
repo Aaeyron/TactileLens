@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/models/ai/scan_processing_mode.dart';
 import 'package:mobile/widgets/scan/scan_mode_widgets.dart';
 
 Widget _host(Widget child) {
@@ -10,78 +9,12 @@ Widget _host(Widget child) {
 }
 
 void main() {
-  group('Online / On-device selector', () {
-    testWidgets('shows both choices and the hint for the selected one', (
-      WidgetTester tester,
-    ) async {
-      ScanProcessingMode? chosen;
-
-      await tester.pumpWidget(
-        _host(
-          ScanModeSelector(
-            mode: ScanProcessingMode.online,
-            onChanged: (ScanProcessingMode mode) => chosen = mode,
-          ),
-        ),
-      );
-
-      expect(find.text(ScanModeText.onlineLabel), findsOneWidget);
-      expect(find.text(ScanModeText.onDeviceLabel), findsOneWidget);
-      expect(find.text(ScanModeText.onlineHint), findsOneWidget);
-
-      await tester.tap(find.text(ScanModeText.onDeviceLabel));
-      expect(chosen, ScanProcessingMode.onDevice);
-    });
-
-    testWidgets('TalkBack hears which choice is selected', (
-      WidgetTester tester,
-    ) async {
-      final SemanticsHandle semantics = tester.ensureSemantics();
-
-      await tester.pumpWidget(
-        _host(
-          ScanModeSelector(
-            mode: ScanProcessingMode.onDevice,
-            onChanged: (_) {},
-          ),
-        ),
-      );
-
-      expect(find.text(ScanModeText.onDeviceHint), findsOneWidget);
-      expect(
-        tester.getSemantics(find.text(ScanModeText.onDeviceLabel)),
-        isSemantics(isSelected: true, hasSelectedState: true, isButton: true),
-      );
-      expect(
-        tester.getSemantics(find.text(ScanModeText.onlineLabel)),
-        isSemantics(isSelected: false, hasSelectedState: true, isButton: true),
-      );
-
-      semantics.dispose();
-    });
-
-    testWidgets('each choice is at least 48 dp tall', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          ScanModeSelector(mode: ScanProcessingMode.online, onChanged: (_) {}),
-        ),
-      );
-
-      expect(
-        tester.getSize(find.byType(SegmentedButton<ScanProcessingMode>)).height,
-        greaterThanOrEqualTo(48),
-      );
-    });
-  });
-
   group('privacy notice', () {
-    Future<ScanProcessingMode?> openAndChoose(
+    Future<bool> openAndChoose(
       WidgetTester tester,
       Future<void> Function() choose,
     ) async {
-      late Future<ScanProcessingMode?> result;
+      late Future<bool> result;
 
       await tester.pumpWidget(
         _host(
@@ -98,10 +31,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text(
-          'Online scans are processed by a third-party service. For '
-          'sensitive documents, scan on this device.',
-        ),
+        find.text('Online scans are processed by a third-party service.'),
         findsOneWidget,
       );
 
@@ -111,33 +41,31 @@ void main() {
       return result;
     }
 
-    testWidgets('Continue online returns Online', (WidgetTester tester) async {
+    testWidgets('Continue online accepts', (WidgetTester tester) async {
       expect(
         await openAndChoose(
           tester,
           () => tester.tap(find.text(ScanModeText.continueOnline)),
         ),
-        ScanProcessingMode.online,
+        isTrue,
       );
     });
 
-    testWidgets('Scan on this device returns On-device', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('Not now cancels the scan', (WidgetTester tester) async {
       expect(
         await openAndChoose(
           tester,
-          () => tester.tap(find.text(ScanModeText.useOnDevice)),
+          () => tester.tap(find.text(ScanModeText.notNow)),
         ),
-        ScanProcessingMode.onDevice,
+        isFalse,
       );
     });
 
-    testWidgets('closing it chooses nothing', (WidgetTester tester) async {
+    testWidgets('closing it cancels the scan', (WidgetTester tester) async {
       // A tap outside the dialog, on the barrier.
       expect(
         await openAndChoose(tester, () => tester.tapAt(const Offset(4, 4))),
-        isNull,
+        isFalse,
       );
     });
 
@@ -169,8 +97,8 @@ void main() {
         isSemantics(isButton: true, label: ScanModeText.continueOnline),
       );
       expect(
-        tester.getSemantics(find.text(ScanModeText.useOnDevice)),
-        isSemantics(isButton: true, label: ScanModeText.useOnDevice),
+        tester.getSemantics(find.text(ScanModeText.notNow)),
+        isSemantics(isButton: true, label: ScanModeText.notNow),
       );
 
       semantics.dispose();
@@ -192,7 +120,6 @@ void main() {
         findsOneWidget,
       );
       // Read-only: nothing to tap.
-      expect(find.byType(SegmentedButton<ScanProcessingMode>), findsNothing);
       expect(find.byType(InkWell), findsNothing);
 
       semantics.dispose();
@@ -211,10 +138,6 @@ void main() {
       );
 
       semantics.dispose();
-    });
-
-    test('the Online / On-device choice is hidden by default', () {
-      expect(showScanModeChoice, isFalse);
     });
   });
 }

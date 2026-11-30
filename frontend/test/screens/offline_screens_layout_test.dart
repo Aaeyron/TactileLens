@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/ai/scan_document_result.dart';
-import 'package:mobile/models/ai/scan_processing_mode.dart';
 import 'package:mobile/screens/auth/guest_setup_screen.dart';
 import 'package:mobile/screens/history/history_screen.dart';
 import 'package:mobile/screens/home/home_screen.dart';
@@ -139,14 +138,8 @@ void main() {
     'Result': () =>
         ScanResultScreen(result: _result(), scannedImage: File('none.jpg')),
     'Guest setup': () => const GuestSetupScreen(),
-    'Scan mode choice': () => Scaffold(
-      body: Center(
-        child: ScanModeSelector(
-          mode: ScanProcessingMode.onDevice,
-          onChanged: (_) {},
-        ),
-      ),
-    ),
+    'Scan mode label': () =>
+        const Scaffold(body: Center(child: ScanModeLabel(isGuest: false))),
   };
 
   for (final double scale in <double>[1, 2]) {
@@ -187,13 +180,12 @@ void main() {
   });
 
   test('scan modes are named Online and On this device everywhere', () {
-    expect(ScanModeText.onlineLabel, 'Online');
-    expect(ScanModeText.onDeviceLabel, 'On this device');
+    expect(ScanModeText.modeOnDevice, 'Scanning on this device');
     for (final String text in <String>[
       ScanModeText.privacyMessage,
-      ScanModeText.useOnDevice,
-      ScanModeText.offerOnDevice,
-      ScanModeText.onDeviceHint,
+      ScanModeText.guestHint,
+      ScanModeText.modeOnlineDetail,
+      ScanModeText.processedOnDevice,
     ]) {
       expect(text, isNot(contains('On-device')), reason: text);
     }

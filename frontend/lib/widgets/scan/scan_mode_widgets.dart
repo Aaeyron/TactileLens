@@ -5,36 +5,18 @@ import '../../models/ai/scan_processing_mode.dart';
 import '../../services/ai/ai_service.dart';
 import '../../styles/screens/scan/scan_screen_styles.dart';
 
-/// Shows the Online / On-device choice on the scan sheet (and remembers it).
-/// Off by default: signed-in teachers scan online, guests on the device.
-/// Kept for testing: flutter run --dart-define=SCAN_MODE_CHOICE=true
-const bool showScanModeChoice = bool.fromEnvironment('SCAN_MODE_CHOICE');
-
+/// Signed-in teachers scan online only and guests on this phone only; there
+/// is no choice and no switching between the two.
 abstract final class ScanModeText {
-  static const String onlineLabel = 'Online';
-  static const String onDeviceLabel = 'On this device';
-
-  static const String selectorLabel = 'Where to scan';
-
-  static const String onlineHint =
-      'Scanned on the TactileLens server. Needs internet; can take up to '
-      '3 minutes.';
-
-  static const String onDeviceHint =
-      'Scanned on this phone. Works without internet; results may differ '
-      'from online scans.';
-
   static const String guestHint =
       'Guest scans are always processed on this phone.';
 
   static const String privacyTitle = 'Online scanning';
 
   static const String privacyMessage =
-      'Online scans are processed by a third-party service. For sensitive '
-      'documents, scan on this device.';
+      'Online scans are processed by a third-party service.';
 
   static const String continueOnline = 'Continue online';
-  static const String useOnDevice = 'Scan on this device';
 
   static const String processedOnline = 'Processed online (PaddleOCR-VL).';
 
@@ -48,11 +30,11 @@ abstract final class ScanModeText {
   static const String modeOnDevice = 'Scanning on this device';
 
   static const String modeOnlineDetail =
-      'Signed in. Without a connection, this phone scans the page instead.';
+      'Signed in. Online scanning needs an internet connection.';
 
   static const String modeOnlineSemantics =
-      'Scan mode: online, because you are signed in. Without a connection, '
-      'this phone scans the page instead.';
+      'Scan mode: online, because you are signed in. Online scanning needs '
+      'an internet connection.';
 
   static const String modeGuestSemantics =
       'Scan mode: on this device. Guest scans are always processed on this '
@@ -65,11 +47,10 @@ abstract final class ScanModeText {
   static const String scanLimitTitle = 'Online scan limit reached';
   static const String hostedQuotaTitle = 'Online scanning is unavailable today';
 
-  static const String offerOnDevice =
-      'You can scan this page on this device instead. Results from this '
-      'device may differ from online scans.';
+  static const String tryAgainLater =
+      'Check your internet connection and try again.';
 
-  static const String scanOnDevice = 'Scan on this device';
+  static const String ok = 'OK';
   static const String notNow = 'Not now';
 
   static const String scanInProgress =
@@ -77,7 +58,8 @@ abstract final class ScanModeText {
       'then try again.';
 }
 
-/// Which mode produced [result], shown on every result.
+/// Which mode produced [result], shown on every result. The on-device
+/// fallback labels remain for scans saved by earlier versions.
 String processedByLabel(ScanDocumentResult result) {
   if (result.processingMode == ScanProcessingMode.online) {
     return ScanModeText.processedOnline;
@@ -92,7 +74,7 @@ String processedByLabel(ScanDocumentResult result) {
       : ScanModeText.processedOnDevice;
 }
 
-/// Title and message offering to scan on the device after [error].
+/// Title and message shown after an online scan failed with [error].
 ({String title, String message}) onlineFailureText(AIServiceException error) {
   final String title = error.isScanLimit
       ? ScanModeText.scanLimitTitle
@@ -101,14 +83,15 @@ String processedByLabel(ScanDocumentResult result) {
       : ScanModeText.onlineFailedTitle;
 
   final Duration? wait = error.retryAfter;
-  final String waitText = error.isScanLimit && wait != null
-      ? ' Online scanning is available again in about '
-            '${_minutes(wait)}.'
-      : '';
+  final String after = error.isScanLimit && wait != null
+      ? 'Online scanning is available again in about ${_minutes(wait)}.'
+      : error.isScanLimit || error.code == 'hosted_ocr_quota'
+      ? ''
+      : ScanModeText.tryAgainLater;
 
   return (
     title: title,
-    message: '${error.message}$waitText\n\n${ScanModeText.offerOnDevice}',
+    message: after.isEmpty ? error.message : '${error.message} $after',
   );
 }
 
@@ -117,15 +100,15 @@ String _minutes(Duration wait) {
   return minutes == 1 ? '1 minute' : '$minutes minutes';
 }
 
-/// Asks whether to scan on the device after an online scan failed with a
-/// fallback recommended. True only if the teacher chose it.
-Future<bool> showOnlineFailedDialog(
+/// Says why an online scan failed. The page is never scanned on the device
+/// instead: signed-in teachers scan online only.
+Future<void> showOnlineFailedDialog(
   BuildContext context,
   AIServiceException error,
-) async {
+) {
   final ({String title, String message}) text = onlineFailureText(error);
 
-  final bool? scanOnDevice = await showDialog<bool>(
+  return showDialog<void>(
     context: context,
     builder: (BuildContext dialogContext) {
       return AlertDialog(
@@ -137,22 +120,15 @@ Future<bool> showOnlineFailedDialog(
         title: Text(text.title, style: ScanScreenStyles.dialogTitleStyle),
         content: Text(text.message, style: ScanScreenStyles.dialogBodyStyle),
         actions: <Widget>[
-          TextButton(
-            style: ScanScreenStyles.dialogSecondaryButtonStyle,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(ScanModeText.notNow),
-          ),
           FilledButton(
             style: ScanScreenStyles.dialogPrimaryButtonStyle,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(ScanModeText.scanOnDevice),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(ScanModeText.ok),
           ),
         ],
       );
     },
   );
-
-  return scanOnDevice ?? false;
 }
 
 /// Where this scan will be processed, read-only: online when signed in, on
@@ -184,9 +160,15 @@ class ScanModeLabel extends StatelessWidget {
                   color: ScanScreenStyles.primaryColor,
                 ),
                 const SizedBox(width: ScanScreenStyles.scanModeLabelIconGap),
-                Text(
-                  isGuest ? ScanModeText.modeOnDevice : ScanModeText.modeOnline,
-                  style: ScanScreenStyles.scanModeLabelStyle,
+                // Wraps at large text sizes instead of running off a small
+                // screen.
+                Flexible(
+                  child: Text(
+                    isGuest
+                        ? ScanModeText.modeOnDevice
+                        : ScanModeText.modeOnline,
+                    style: ScanScreenStyles.scanModeLabelStyle,
+                  ),
                 ),
               ],
             ),
@@ -203,64 +185,10 @@ class ScanModeLabel extends StatelessWidget {
   }
 }
 
-/// Online / On-device choice for signed-in teachers; only shown with
-/// [showScanModeChoice].
-class ScanModeSelector extends StatelessWidget {
-  const ScanModeSelector({
-    super.key,
-    required this.mode,
-    required this.onChanged,
-  });
-
-  final ScanProcessingMode mode;
-  final ValueChanged<ScanProcessingMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Semantics(
-          label: ScanModeText.selectorLabel,
-          container: true,
-          child: SegmentedButton<ScanProcessingMode>(
-            style: ScanScreenStyles.scanModeButtonStyle,
-            showSelectedIcon: false,
-            segments: const <ButtonSegment<ScanProcessingMode>>[
-              ButtonSegment<ScanProcessingMode>(
-                value: ScanProcessingMode.online,
-                icon: Icon(ScanScreenStyles.onlineModeIcon),
-                label: Text(ScanModeText.onlineLabel),
-              ),
-              ButtonSegment<ScanProcessingMode>(
-                value: ScanProcessingMode.onDevice,
-                icon: Icon(ScanScreenStyles.onDeviceModeIcon),
-                label: Text(ScanModeText.onDeviceLabel),
-              ),
-            ],
-            selected: <ScanProcessingMode>{mode},
-            onSelectionChanged: (Set<ScanProcessingMode> selection) {
-              onChanged(selection.single);
-            },
-          ),
-        ),
-        const SizedBox(height: ScanScreenStyles.scanModeSpacing),
-        Text(
-          mode == ScanProcessingMode.online
-              ? ScanModeText.onlineHint
-              : ScanModeText.onDeviceHint,
-          textAlign: TextAlign.center,
-          style: ScanScreenStyles.scanModeHintStyle,
-        ),
-      ],
-    );
-  }
-}
-
-/// Shown before the first online scan. Returns the mode the teacher
-/// picked, or null if they closed the notice without choosing.
-Future<ScanProcessingMode?> showOnlinePrivacyNotice(BuildContext context) {
-  return showDialog<ScanProcessingMode>(
+/// Shown before the first online scan. True only if the teacher chose
+/// Continue online; Not now, or closing it, cancels this scan.
+Future<bool> showOnlinePrivacyNotice(BuildContext context) async {
+  final bool? accepted = await showDialog<bool>(
     context: context,
     builder: (BuildContext dialogContext) {
       return AlertDialog(
@@ -280,22 +208,20 @@ Future<ScanProcessingMode?> showOnlinePrivacyNotice(BuildContext context) {
         actions: <Widget>[
           TextButton(
             style: ScanScreenStyles.dialogSecondaryButtonStyle,
-            onPressed: () {
-              Navigator.of(dialogContext).pop(ScanProcessingMode.onDevice);
-            },
-            child: const Text(ScanModeText.useOnDevice),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(ScanModeText.notNow),
           ),
           FilledButton(
             style: ScanScreenStyles.dialogPrimaryButtonStyle,
-            onPressed: () {
-              Navigator.of(dialogContext).pop(ScanProcessingMode.online);
-            },
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text(ScanModeText.continueOnline),
           ),
         ],
       );
     },
   );
+
+  return accepted ?? false;
 }
 
 /// Shown under the Scan header when an on-device model is missing or

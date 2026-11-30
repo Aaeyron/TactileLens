@@ -75,8 +75,8 @@ abstract final class _ScanText {
       'Use clear printed text and equations whenever possible.';
 
   static const String scanModeTip =
-      'Signed in, pages are scanned online; as a guest, on this phone. '
-      'Without a connection, this phone scans the page instead.';
+      'Signed in, pages are scanned online and need an internet '
+      'connection; as a guest, pages are scanned on this phone.';
 
   static const String closeLabel = 'Got it';
 
@@ -168,7 +168,6 @@ class _ScanScreenState extends State<ScanScreen> {
   // Until the session is read, behave as a guest: never scan online by
   // mistake.
   bool _isGuest = true;
-  ScanProcessingMode _scanMode = ScanProcessingMode.onDevice;
 
   /// The on-device models, checked when the screen opens (null until then,
   /// or when the check could not run).
@@ -199,7 +198,6 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Future<void> _loadScanMode() async {
     final bool isGuest = await SessionManager.isGuest();
-    final ScanProcessingMode savedMode = await SettingsService.getScanMode();
 
     if (!mounted) {
       return;
@@ -207,62 +205,26 @@ class _ScanScreenState extends State<ScanScreen> {
 
     setState(() {
       _isGuest = isGuest;
-      _scanMode = isGuest
-          ? ScanProcessingMode.onDevice
-          : showScanModeChoice
-          ? savedMode
-          : ScanProcessingMode.online;
     });
   }
 
-  /// The mode to scan in, after the privacy notice if this is the first
-  /// online scan. Null when the teacher closed the notice.
-  Future<ScanProcessingMode?> _resolveScanMode(
-    ScanProcessingMode chosen,
-  ) async {
+  /// The mode to scan in: on the device for guests, online for signed-in
+  /// teachers once they accept the privacy notice. Null when the teacher
+  /// did not accept it (the scan is cancelled, never moved to the device).
+  Future<ScanProcessingMode?> _resolveScanMode() async {
     if (_isGuest) {
       return ScanProcessingMode.onDevice;
     }
 
-    ScanProcessingMode mode = chosen;
-
-    if (mode == ScanProcessingMode.online &&
-        !await SettingsService.getOnlinePrivacyAccepted()) {
-      if (!mounted) {
+    if (!await SettingsService.getOnlinePrivacyAccepted()) {
+      if (!mounted || !await showOnlinePrivacyNotice(context)) {
         return null;
       }
 
-      final ScanProcessingMode? decision = await showOnlinePrivacyNotice(
-        context,
-      );
-
-      if (decision == null) {
-        return null;
-      }
-
-      mode = decision;
-
-      if (mode == ScanProcessingMode.online) {
-        await SettingsService.setOnlinePrivacyAccepted(true);
-      }
+      await SettingsService.setOnlinePrivacyAccepted(true);
     }
 
-    // Without the (hidden) choice, the mode follows the sign-in; the
-    // privacy notice's "Scan on this device" applies to this scan only.
-    if (!showScanModeChoice) {
-      return mode;
-    }
-
-    // Remembered for the next scan.
-    await SettingsService.setScanMode(mode);
-
-    if (mounted) {
-      setState(() {
-        _scanMode = mode;
-      });
-    }
-
-    return mode;
+    return ScanProcessingMode.online;
   }
 
   void _handleCameraOrientationChanged(DeviceOrientation orientation) {
@@ -509,10 +471,8 @@ class _ScanScreenState extends State<ScanScreen> {
     ScanProcessingMode? mode;
 
     try {
-      final ScanProcessingMode? chosen = await _confirmDocumentScan();
-
-      if (chosen != null && mounted) {
-        mode = await _resolveScanMode(chosen);
+      if (await _confirmDocumentScan() && mounted) {
+        mode = await _resolveScanMode();
       }
     } finally {
       _isScanPending = false;
@@ -553,7 +513,7 @@ class _ScanScreenState extends State<ScanScreen> {
         _isProcessing = false;
       });
 
-      await _handleScanError(error, imageToScan, mode);
+      await _handleScanError(error, mode);
     } catch (error, stackTrace) {
       debugPrint('Document scan failed: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -573,12 +533,10 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  /// After a failed scan: a clear message, and for a failed online scan
-  /// where the server recommends it, an offer to scan on the device. The
-  /// device is never used without the teacher choosing it.
+  /// After a failed scan: a clear message. A failed online scan is never
+  /// scanned on the device instead.
   Future<void> _handleScanError(
     AIServiceException error,
-    File? imageToScan,
     ScanProcessingMode mode,
   ) async {
     if (error.isScanInProgress) {
@@ -586,78 +544,27 @@ class _ScanScreenState extends State<ScanScreen> {
       return;
     }
 
-    if (mode != ScanProcessingMode.online ||
-        !error.fallbackRecommended ||
-        imageToScan == null) {
+    if (mode != ScanProcessingMode.online) {
       _showScanError(error.message);
       return;
     }
 
-    final bool scanOnDevice = await showOnlineFailedDialog(context, error);
-
-    if (!scanOnDevice || !mounted) {
-      return;
-    }
-
-    final int run = _scanRun.start();
-
-    setState(() {
-      _isProcessing = true;
-      _processingMode = ScanProcessingMode.onDevice;
-    });
-
-    try {
-      await _scanAndShowResult(
-        imageToScan,
-        ScanProcessingMode.onDevice,
-        run: run,
-        fellBackFromOnline: true,
-      );
-    } on AIServiceException catch (deviceError) {
-      _showScanError(deviceError.message);
-    } catch (deviceError, stackTrace) {
-      debugPrint('On-device scan after online failure failed: $deviceError');
-      debugPrintStack(stackTrace: stackTrace);
-      _showScanError(_ScanText.scanFailureMessage);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-        });
-      }
-    }
+    await showOnlineFailedDialog(context, error);
   }
 
   Future<void> _scanAndShowResult(
     File imageToScan,
     ScanProcessingMode mode, {
     required int run,
-    bool fellBackFromOnline = false,
   }) async {
     debugPrint(
       'Sending image to configured OCR pipeline: '
       '${imageToScan.path}',
     );
 
-    ScanDocumentResult scanResult = await _aiService.scanDocument(
+    final ScanDocumentResult scanResult = await _aiService.scanDocument(
       imageToScan,
-      mode: mode,
-      // No connection: the page is scanned here instead, never lost.
-      onFallbackToDevice: () {
-        if (mounted && _scanRun.isCurrent(run)) {
-          setState(() {
-            _processingMode = ScanProcessingMode.onDevice;
-          });
-        }
-      },
     );
-
-    if (fellBackFromOnline) {
-      scanResult = scanResult.withProcessingMode(
-        ScanProcessingMode.onDevice,
-        fellBackFromOnline: true,
-      );
-    }
 
     // Cancelled while waiting: drop the result (the server has already
     // saved an online scan to History).
@@ -736,39 +643,19 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  /// The mode the teacher chose, or null to go back and adjust the crop.
-  Future<ScanProcessingMode?> _confirmDocumentScan() async {
-    ScanProcessingMode selectedMode = _isGuest
-        ? ScanProcessingMode.onDevice
-        : _scanMode;
-
-    return showModalBottomSheet<ScanProcessingMode>(
+  /// True to scan; false to go back and adjust the crop.
+  Future<bool> _confirmDocumentScan() async {
+    final bool? confirmed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (BuildContext sheetContext) {
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setSheetState) {
-            return _buildConfirmationSheet(
-              sheetContext,
-              selectedMode: selectedMode,
-              onModeChanged: (ScanProcessingMode mode) {
-                setSheetState(() {
-                  selectedMode = mode;
-                });
-              },
-            );
-          },
-        );
-      },
+      builder: _buildConfirmationSheet,
     );
+
+    return confirmed ?? false;
   }
 
-  Widget _buildConfirmationSheet(
-    BuildContext sheetContext, {
-    required ScanProcessingMode selectedMode,
-    required ValueChanged<ScanProcessingMode> onModeChanged,
-  }) {
+  Widget _buildConfirmationSheet(BuildContext sheetContext) {
     return Container(
       decoration: const BoxDecoration(
         color: ScanScreenStyles.confirmationSheetColor,
@@ -825,10 +712,7 @@ class _ScanScreenState extends State<ScanScreen> {
               const SizedBox(
                 height: ScanScreenStyles.confirmationDetailsSpacing,
               ),
-              if (showScanModeChoice && !_isGuest)
-                ScanModeSelector(mode: selectedMode, onChanged: onModeChanged)
-              else
-                ScanModeLabel(isGuest: _isGuest),
+              ScanModeLabel(isGuest: _isGuest),
               const SizedBox(
                 height: ScanScreenStyles.confirmationDetailsSpacing,
               ),
@@ -857,7 +741,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 icon: ScanScreenStyles.processingTimeIcon,
                 text: _ScanText.processingDetail,
               ),
-              if (selectedMode == ScanProcessingMode.onDevice &&
+              if (_isGuest &&
                   (_modelStatus?.needsInstall ?? false)) ...<Widget>[
                 const SizedBox(
                   height: ScanScreenStyles.confirmationDetailSpacing,
@@ -894,7 +778,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 height: ScanScreenStyles.confirmationButtonHeight,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.of(sheetContext).pop(selectedMode);
+                    Navigator.of(sheetContext).pop(true);
                   },
                   style: ScanScreenStyles.scanDocumentButtonStyle,
                   child: const Row(
