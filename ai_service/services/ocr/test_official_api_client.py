@@ -49,11 +49,17 @@ class FakeTransport:
         self.polls = list(polls)
         self.download = download or HttpResponse(200, fixture("official_api_02_algebra.jsonl"))
         self.calls: list[tuple[str, str, dict]] = []
+        self.bodies: list = []
         self.timeouts: list[float] = []
+        self.on_poll = None
 
     def __call__(self, method, url, headers, body, timeout):
         self.calls.append((method, url, dict(headers)))
+        self.bodies.append(body)
         self.timeouts.append(timeout)
+
+        if method == "GET" and url != RESULT_URL and self.on_poll:
+            self.on_poll()
 
         if method == "POST":
             if isinstance(self.submit, Exception):
@@ -422,6 +428,103 @@ class EnvironmentTests(unittest.TestCase):
                 with mock.patch.dict(os.environ, environment):
                     with self.assertRaises(ValueError):
                         OfficialApiClient.from_environment()
+
+
+SOURCE_BASE = "https://backend.example.invalid/api/ocr-source"
+IMAGE = b"\xff\xd8\xff fake jpeg"
+
+
+class SubmitByLinkTests(unittest.TestCase):
+    def _link_client(self, transport):
+        client = _client(transport)
+        client.source_base_url = SOURCE_BASE
+        return client
+
+    def test_the_job_is_submitted_with_a_file_url_and_no_image(self):
+        transport = FakeTransport()
+        client = self._link_client(transport)
+
+        _parse(client)
+
+        method, url, headers = transport.calls[0]
+        payload = json.loads(transport.bodies[0])
+
+        self.assertEqual((method, url), ("POST", JOB_URL))
+        self.assertEqual(headers["Content-Type"], "application/json")
+        self.assertRegex(payload["fileUrl"], "^" + SOURCE_BASE + r"/[A-Za-z0-9_-]{43}\.jpg$")
+        self.assertEqual(payload["model"], client.model)
+        self.assertEqual(payload["optionalPayload"]["useDocUnwarping"], False)
+        self.assertNotIn(b"fake jpeg", transport.bodies[0])
+        self.assertEqual(transport.count("POST"), 1)
+
+    def test_the_image_is_served_while_the_job_runs_and_dropped_after(self):
+        transport = FakeTransport(polls=(_state("running"), DONE))
+        client = self._link_client(transport)
+        seen = []
+
+        def baidu_downloads():
+            name = json.loads(transport.bodies[0])["fileUrl"].rsplit("/", 1)[1]
+            seen.append(client.source_store.get(name))
+
+        transport.on_poll = baidu_downloads
+
+        _parse(client)
+
+        self.assertEqual(seen[0], IMAGE)
+        self.assertEqual(len(client.source_store), 0)
+
+    def test_the_image_is_dropped_when_the_submit_fails_and_not_resent(self):
+        transport = FakeTransport(submit=TransportError("TimeoutError"))
+        client = self._link_client(transport)
+
+        with self.assertRaises(HostedOcrUnavailable):
+            _parse(client)
+
+        self.assertEqual(transport.count("POST"), 1)
+        self.assertEqual(len(client.source_store), 0)
+
+    def test_without_a_base_url_the_image_is_uploaded(self):
+        transport = FakeTransport()
+
+        _parse(_client(transport))
+
+        self.assertTrue(transport.calls[0][2]["Content-Type"].startswith("multipart/form-data"))
+        self.assertIn(b"fake jpeg", transport.bodies[0])
+
+    def _base_from(self, values):
+        names = ("PADDLEOCR_SOURCE_BASE_URL", "RENDER_EXTERNAL_URL", "PADDLEOCR_SUBMIT_MODE")
+
+        with mock.patch.dict(os.environ, {"PADDLEOCR_ACCESS_TOKEN": TOKEN}):
+            for name in names:
+                os.environ.pop(name, None)
+            os.environ.update(values)
+            return OfficialApiClient.from_environment().source_base_url
+
+    def test_render_turns_link_mode_on_by_itself(self):
+        self.assertEqual(
+            self._base_from({"RENDER_EXTERNAL_URL": "https://tl.onrender.com/"}),
+            "https://tl.onrender.com/api/ocr-source",
+        )
+
+    def test_an_explicit_base_url_wins(self):
+        self.assertEqual(
+            self._base_from(
+                {
+                    "RENDER_EXTERNAL_URL": "https://tl.onrender.com",
+                    "PADDLEOCR_SOURCE_BASE_URL": "https://other.example/api/ocr-source/",
+                }
+            ),
+            "https://other.example/api/ocr-source",
+        )
+
+    def test_upload_mode_and_local_runs_upload(self):
+        self.assertEqual(
+            self._base_from(
+                {"RENDER_EXTERNAL_URL": "https://tl.onrender.com", "PADDLEOCR_SUBMIT_MODE": "upload"}
+            ),
+            "",
+        )
+        self.assertEqual(self._base_from({}), "")
 
 
 if __name__ == "__main__":

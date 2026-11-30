@@ -6,6 +6,7 @@ and every scan goes to a scripted fake, so nothing can reach Baidu.
 """
 
 import importlib
+import json
 import io
 import os
 import tempfile
@@ -21,6 +22,7 @@ from services.ocr.official_api_client import (
     OfficialApiClient,
 )
 from services.ocr.test_official_api_client import (
+    DONE as DONE_STATE,
     TOKEN,
     FakeClock,
     FakeTransport,
@@ -204,6 +206,40 @@ class AppTests(unittest.TestCase):
 
         self.assertEqual(set(uploads.glob("*")), before)
         self.assertEqual(set(temporary.glob("tactilelens_ocr_*")), before_prepared)
+
+    def test_a_scan_by_link_serves_its_image_only_while_it_runs(self):
+        transport = FakeTransport(polls=(_state("running"), DONE_STATE))
+        self.use_baidu(transport)
+        client = self.app_module.app.state.ocr_service._api_client
+        client.source_base_url = "https://backend.example.invalid/api/ocr-source"
+        downloads = []
+
+        def baidu_downloads():
+            name = json.loads(transport.bodies[0])["fileUrl"].rsplit("/", 1)[1]
+            without_key = self.client.get(f"/api/ocr-source/{name}")
+            with_key = self.client.get(f"/api/ocr-source/{name}", headers=KEY)
+            downloads.append((name, without_key.status_code, with_key))
+
+        transport.on_poll = baidu_downloads
+
+        self.assertEqual(self.scan().status_code, 200)
+
+        name, without_key_status, with_key = downloads[0]
+        self.assertEqual(without_key_status, 403)
+        self.assertEqual(with_key.status_code, 200)
+        self.assertEqual(with_key.headers["content-type"], "image/jpeg")
+        self.assertTrue(with_key.content.startswith(b"\xff\xd8\xff"))
+        self.assertEqual(with_key.headers["cache-control"], "no-store")
+
+        finished = self.client.get(f"/api/ocr-source/{name}", headers=KEY)
+        self.assertEqual(finished.status_code, 404)
+
+    def test_unknown_or_malformed_source_names_are_404(self):
+        self.use_baidu(FakeTransport())
+
+        for name in ("A" * 43 + ".jpg", "..%2Fapp.py", "x.jpg"):
+            response = self.client.get(f"/api/ocr-source/{name}", headers=KEY)
+            self.assertEqual(response.status_code, 404, name)
 
 
 if __name__ == "__main__":
