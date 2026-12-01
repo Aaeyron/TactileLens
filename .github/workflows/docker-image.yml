@@ -34,10 +34,13 @@ jobs:
           docker run --rm --entrypoint /opt/liblouis/bin/lou_translate \
             tactilelens:ci --version | head -1
 
+      # httpx is only needed by FastAPI's test client, so the image does not
+      # ship it; it is added to this throwaway container (the version the
+      # local venv uses).
       - name: AI service tests inside the image (real Liblouis)
         run: |
-          docker run --rm --entrypoint python3 -w /app/ai_service \
-            tactilelens:ci -m unittest discover -s . -p "test_*.py" -t . -v \
+          docker run --rm --entrypoint sh -w /app/ai_service tactilelens:ci -c \
+            'pip install -q httpx==0.28.1 && python3 -m unittest discover -s . -p "test_*.py" -t . -v' \
             2>&1 | tee tests.log
           grep -E "^(OK|FAILED)" tests.log | tail -1 | grep -q "^OK"
 
