@@ -45,7 +45,11 @@ class PaddleImportTests(unittest.TestCase):
         except FileNotFoundError:
             self.skipTest("Liblouis runtime not installed")
 
-        with self.assertRaises(ImportError) as context:
+        # The Docker image sets PADDLEOCR_ENGINE=official_api; this test is
+        # about the local engine.
+        with mock.patch.dict(
+            os.environ, {"PADDLEOCR_ENGINE": PaddleOcrVlService.LOCAL_ENGINE}
+        ), self.assertRaises(ImportError) as context:
             PaddleOcrVlService()
 
         self.assertIn("paddleocr and paddlepaddle", str(context.exception))
