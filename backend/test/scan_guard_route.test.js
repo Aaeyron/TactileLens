@@ -112,6 +112,59 @@ test("the same Idempotency-Key gets the saved answer, not a second scan", async 
   assert.equal(calls, 1);
 });
 
+// The guard answers before the upload middleware reads the image. On Render
+// a replayed 50 KB answer arrived cut off (36,599 of 50,263 bytes): Node
+// closed the connection with the image still unread.
+test("a large saved answer is replayed whole while the image is uploaded", async () => {
+  const blocks = Array.from({ length: 200 }, (_, id) => ({
+    id,
+    content: `Block ${id} `.repeat(20),
+    braille_content: "⠃⠇⠕⠉⠅".repeat(20),
+  }));
+  nextScan = async () => ({ success: true, blocks });
+  const headers = { "Idempotency-Key": "scan-large-0001" };
+  const chunk = new Uint8Array(64 * 1024).fill(7);
+
+  // About 2 MB sent over half a second, like a phone uploading a photo.
+  const slowImage = () =>
+    new ReadableStream({
+      async start(controller) {
+        for (let index = 0; index < 32; index += 1) {
+          controller.enqueue(chunk);
+          await new Promise((resolve) => setTimeout(resolve, 15));
+        }
+        controller.close();
+      },
+    });
+
+  const send = () =>
+    fetch(`${baseUrl}/scan`, {
+      method: "POST",
+      headers,
+      body: slowImage(),
+      duplex: "half",
+    }).then(
+      async (response) => ({
+        status: response.status,
+        replay: response.headers.get("Idempotent-Replay"),
+        text: await response.text(),
+      }),
+    );
+
+  const first = await send();
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const again = await send();
+
+    assert.equal(again.status, 200);
+    assert.equal(again.replay, "true");
+    assert.equal(again.text.length, first.text.length);
+    assert.deepEqual(JSON.parse(again.text), JSON.parse(first.text));
+  }
+
+  assert.equal(calls, 1);
+});
+
 test("a failed scan is replayed too, so it is never resent", async () => {
   nextScan = async () => {
     throw new ScanServiceError("The online OCR service is unavailable.", 503, "hosted_ocr_unavailable", true);

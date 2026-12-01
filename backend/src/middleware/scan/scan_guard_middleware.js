@@ -18,6 +18,30 @@ const LIMIT_MESSAGES = {
   scan_daily_limit: "You have reached the online scan limit for today.",
 };
 
+// A saved answer can be 50 KB or more. Sent while the app was still
+// uploading the image, it reached the app cut off on Render (36,599 of
+// 50,263 bytes), so it is sent once the image has been read and dropped.
+const replyAfterUpload = (req, reply) => {
+  if (req.readableEnded) {
+    return reply();
+  }
+
+  let replied = false;
+  const replyOnce = () => {
+    if (replied) return;
+    replied = true;
+    reply();
+  };
+
+  req.once("end", replyOnce);
+  req.once("error", () => {
+    replied = true;
+  });
+  req.resume();
+
+  return undefined;
+};
+
 const createScanGuard = ({ store, now = Date.now }) =>
   async function scanGuard(req, res, next) {
     const userId = req.user.id;
@@ -36,7 +60,9 @@ const createScanGuard = ({ store, now = Date.now }) =>
 
     if (decision.outcome === "replay") {
       res.set("Idempotent-Replay", "true");
-      return res.status(decision.statusCode).json(decision.body);
+      return replyAfterUpload(req, () =>
+        res.status(decision.statusCode).json(decision.body),
+      );
     }
 
     if (decision.outcome === "in_progress") {
