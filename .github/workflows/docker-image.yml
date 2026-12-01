@@ -1,0 +1,78 @@
+# Builds the Render image for every pull request, so a Dockerfile change is
+# tested before it is merged and deployed. Nothing here reaches Baidu or the
+# database: the token and secrets are fake and no scan is sent.
+name: Docker image
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - start.sh
+      - ai_service/**
+      - backend/**
+      - .github/workflows/docker-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The build itself ends with services.braille.runtime_check, so it
+      # fails unless Liblouis gives the expected UEB and Nemeth cells.
+      - name: Build the image (as Render does)
+        run: docker build -t tactilelens:ci .
+
+      - name: Liblouis version in the image
+        run: |
+          docker run --rm --entrypoint /opt/liblouis/bin/lou_translate \
+            tactilelens:ci --version | head -1
+
+      - name: AI service tests inside the image (real Liblouis)
+        run: |
+          docker run --rm --entrypoint python3 -w /app/ai_service \
+            tactilelens:ci -m unittest discover -s . -p "test_*.py" -t . -v \
+            2>&1 | tee tests.log
+          grep -E "^(OK|FAILED)" tests.log | tail -1 | grep -q "^OK"
+
+      - name: Start the container
+        run: |
+          docker run -d --name app -p 5000:5000 \
+            -e AI_SERVICE_SECRET=ci-service-key-not-real \
+            -e PADDLEOCR_ACCESS_TOKEN=ci-fake-token-not-real \
+            -e PADDLEOCR_API_URL=http://127.0.0.1:9/never-baidu \
+            -e JWT_SECRET=ci-jwt-secret-not-real \
+            tactilelens:ci
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:5000/ > /dev/null; then
+              echo "Backend answered after ${i} s"; exit 0
+            fi
+            sleep 1
+          done
+          docker logs app
+          exit 1
+
+      - name: Both services answer inside the container
+        run: |
+          curl -sf http://127.0.0.1:5000/
+          echo
+          docker exec app curl -sf http://127.0.0.1:8000/health
+          echo
+          # An unknown image link is refused by the backend.
+          test "$(curl -s -o /dev/null -w '%{http_code}' \
+            http://127.0.0.1:5000/api/ocr-source/x.jpg)" = 404
+
+      - name: Braille from the running service's environment
+        run: |
+          docker exec -w /app/ai_service app \
+            python3 -m services.braille.runtime_check
+
+      - name: Container logs
+        if: always()
+        run: docker logs app 2>&1 | tail -50 || true
