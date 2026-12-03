@@ -10,10 +10,10 @@ Rules:
 - The access token is a server-side secret from PADDLEOCR_ACCESS_TOKEN.
   It is only placed in the Authorization header; it is never logged,
   returned or included in an error.
-- An uploaded image is submitted at most once. A submit by link (about
-  200 bytes) that is stuck for 12 s is sent again on a new connection, up
-  to 4 times, each counted as a page; nothing else is resubmitted. Polling the
-  same job again is not a resubmission.
+- Within one copy of a job (see the last rule), an uploaded image is
+  submitted at most once. A submit by link (about 200 bytes) that is stuck
+  for 12 s is sent again on a new connection, up to 4 times, each counted
+  as a page. Polling the same job again is not a resubmission.
 - A daily page cap, kept below Baidu's 3,000 pages per day, stops
   submissions before Baidu's own limit is reached.
 - With a public base URL (PADDLEOCR_SOURCE_BASE_URL, or Render's
@@ -24,6 +24,12 @@ Rules:
 
 - Status checks and result downloads reuse a kept-open connection
   (KeepAliveTransport); submits use a new connection each time.
+- A job that has not come back after PADDLEOCR_HEDGE_AFTER_SECONDS (15 s
+  on Render) gets a second copy of the same request, and after another
+  15 s a third (PADDLEOCR_MAX_JOBS, at most 3 in all). The first copy to
+  finish is used and the others are stopped. A copy that fails with an
+  outage or a stall is replaced the same way. Each copy is counted as a
+  page. Same model and same image, so the reading does not change.
 
 Uses only the standard library.
 """
@@ -39,6 +45,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -78,6 +85,15 @@ DEFAULT_SUBMIT_TIMEOUT_SECONDS = 12.0
 SUBMIT_BY_LINK_ATTEMPTS = 4
 DEFAULT_POLL_TIMEOUT_SECONDS = 10.0
 DOWNLOAD_TIMEOUT_SECONDS = 30.0
+
+# A normal job is back in 5-15 s; some sit for a minute or more on the
+# route to Beijing. After this long a second copy is sent and the first to
+# finish wins (0 turns it off). At most MAX_JOBS copies per scan, and a new
+# copy only while enough of the deadline is left for it to finish.
+DEFAULT_HEDGE_AFTER_SECONDS = 15.0
+DEFAULT_MAX_JOBS = 3
+MAX_JOBS_LIMIT = 3
+HEDGE_MIN_SECONDS_LEFT = 20.0
 DOWNLOAD_ATTEMPTS = 3
 
 BAIDU_DAILY_PAGE_LIMIT = 3000
@@ -141,6 +157,10 @@ class HostedOcrJobFailed(HostedOcrError):
     status_code = 502
     code = "hosted_ocr_failed"
     public_message = "The online OCR service could not read the image."
+
+
+class _Cancelled(Exception):
+    """Another copy of the job already finished; this one stops."""
 
 
 class HostedOcrTimeout(HostedOcrError):
@@ -416,6 +436,8 @@ class OfficialApiClient:
         transport: Transport = urllib_transport,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        hedge_after_seconds: float = 0.0,
+        max_jobs: int = 1,
     ) -> None:
         if not token:
             raise ValueError("PADDLEOCR_ACCESS_TOKEN is not set.")
@@ -438,6 +460,8 @@ class OfficialApiClient:
         self._transport = transport
         self._clock = clock
         self._sleep = sleep
+        self.hedge_after_seconds = max(0.0, hedge_after_seconds)
+        self.max_jobs = max(1, min(MAX_JOBS_LIMIT, max_jobs))
 
     def __repr__(self) -> str:
         # Never show the token.
@@ -477,6 +501,12 @@ class OfficialApiClient:
             ),
             source_base_url=_source_base_url_from_environment(),
             transport=KeepAliveTransport(),
+            hedge_after_seconds=float(
+                os.getenv(
+                    "PADDLEOCR_HEDGE_AFTER_SECONDS", str(DEFAULT_HEDGE_AFTER_SECONDS)
+                )
+            ),
+            max_jobs=int(os.getenv("PADDLEOCR_MAX_JOBS", str(DEFAULT_MAX_JOBS))),
         )
 
     @property
@@ -496,30 +526,149 @@ class OfficialApiClient:
         )
 
         try:
-            job_id = self._submit(image_bytes, file_name, started, source_name)
-            logger.info(
-                "Hosted OCR job %s submitted in %.1f s (%d bytes, by %s).",
-                job_id,
-                self._clock() - started,
-                len(image_bytes),
-                SUBMIT_BY_LINK if source_name else SUBMIT_BY_UPLOAD,
-            )
-            json_url = self._wait_for_result(job_id, started)
-            pages = self._download_pages(job_id, json_url, started)
+            if self.hedge_after_seconds > 0 and self.max_jobs > 1:
+                job_id, pages, copy = self._run_copies(
+                    image_bytes, file_name, started, source_name
+                )
+            else:
+                job_id, pages = self._run_job(
+                    image_bytes, file_name, started, source_name, None
+                )
+                copy = 1
         finally:
             if source_name:
                 self.source_store.discard(source_name)
 
         logger.info(
-            "Hosted OCR job %s finished in %.1f s (%d page(s), %d of %d pages today).",
+            "Hosted OCR job %s finished in %.1f s (copy %d, %d page(s), "
+            "%d of %d pages today).",
             job_id,
             self._clock() - started,
+            copy,
             len(pages),
             self.page_counter.pages_today,
             self.page_counter.daily_cap,
         )
 
         return pages
+
+    def _run_job(
+        self,
+        image_bytes: bytes,
+        file_name: str,
+        started: float,
+        source_name: Optional[str],
+        cancel: Optional[threading.Event],
+    ) -> tuple[str, list[dict[str, Any]]]:
+        """Submit, poll and download one job."""
+
+        job_id = self._submit(image_bytes, file_name, started, source_name, cancel)
+        logger.info(
+            "Hosted OCR job %s submitted in %.1f s (%d bytes, by %s).",
+            job_id,
+            self._clock() - started,
+            len(image_bytes),
+            SUBMIT_BY_LINK if source_name else SUBMIT_BY_UPLOAD,
+        )
+        json_url = self._wait_for_result(job_id, started, cancel)
+        _stop_if_cancelled(cancel)
+        return job_id, self._download_pages(job_id, json_url, started)
+
+    def _run_copies(
+        self,
+        image_bytes: bytes,
+        file_name: str,
+        started: float,
+        source_name: Optional[str],
+    ) -> tuple[str, list[dict[str, Any]], int]:
+        """Run the job, adding a copy each time hedge_after_seconds pass
+        without an answer or a copy fails with an outage or a stall. The
+        first copy to finish wins; the others are told to stop."""
+
+        cancel = threading.Event()
+        pool = ThreadPoolExecutor(
+            max_workers=self.max_jobs, thread_name_prefix="hosted-ocr"
+        )
+        copies: dict[Future, int] = {}
+        first_error: Optional[HostedOcrError] = None
+        cap_reached = False
+        checked: set[Future] = set()
+
+        def launch() -> None:
+            number = len(copies) + 1
+            copies[
+                pool.submit(
+                    self._run_job, image_bytes, file_name, started, source_name, cancel
+                )
+            ] = number
+
+        try:
+            launch()  # The first page is already counted.
+            next_copy_at = time.monotonic() + self.hedge_after_seconds
+
+            while True:
+                left = self.deadline_seconds - (self._clock() - started)
+                can_add = (
+                    not cap_reached
+                    and len(copies) < self.max_jobs
+                    and left > HEDGE_MIN_SECONDS_LEFT
+                )
+                # Copies not yet looked at, including any that just finished.
+                pending = [future for future in copies if future not in checked]
+                running = [future for future in pending if not future.done()]
+
+                if running and len(running) == len(pending):
+                    wait(
+                        running,
+                        timeout=max(0.0, next_copy_at - time.monotonic())
+                        if can_add
+                        else None,
+                        return_when=FIRST_COMPLETED,
+                    )
+
+                for future in [f for f in copies if f.done() and f not in checked]:
+                    checked.add(future)
+                    try:
+                        job_id, pages = future.result()
+                    except (HostedOcrUnavailable, HostedOcrTimeout) as error:
+                        # Worth another copy while time is left.
+                        first_error = first_error or error
+                        continue
+
+                    return job_id, pages, copies[future]
+
+                pending = [future for future in copies if future not in checked]
+                left = self.deadline_seconds - (self._clock() - started)
+                can_add = (
+                    not cap_reached
+                    and len(copies) < self.max_jobs
+                    and left > HEDGE_MIN_SECONDS_LEFT
+                )
+
+                if can_add and (not pending or time.monotonic() >= next_copy_at):
+                    try:
+                        self.page_counter.reserve(1)
+                    except HostedOcrQuotaExceeded as error:
+                        if not pending:
+                            raise first_error or error
+                        cap_reached = True
+                        continue
+
+                    logger.warning(
+                        "Hosted OCR %s after %.1f s; sending copy %d of %d.",
+                        "copy failed" if not pending else "job not back",
+                        self._clock() - started,
+                        len(copies) + 1,
+                        self.max_jobs,
+                    )
+                    launch()
+                    next_copy_at = time.monotonic() + self.hedge_after_seconds
+                elif not pending:
+                    assert first_error is not None
+                    raise first_error
+        finally:
+            cancel.set()
+            pool.shutdown(wait=False)
 
     # ---------- submit ----------
 
@@ -534,6 +683,7 @@ class OfficialApiClient:
         file_name: str,
         started: float,
         source_name: Optional[str] = None,
+        cancel: Optional[threading.Event] = None,
     ) -> str:
         if source_name:
             # Baidu downloads the image itself (JSON body, as the official
@@ -565,6 +715,7 @@ class OfficialApiClient:
         response = None
 
         for attempt in range(1, attempts + 1):
+            _stop_if_cancelled(cancel)
             timeout = self._timeout(started)
 
             if source_name:
@@ -605,10 +756,14 @@ class OfficialApiClient:
 
     # ---------- poll ----------
 
-    def _wait_for_result(self, job_id: str, started: float) -> str:
+    def _wait_for_result(
+        self, job_id: str, started: float, cancel: Optional[threading.Event] = None
+    ) -> str:
         url = f"{self.job_url}/{urllib.parse.quote(job_id, safe='')}"
 
         while True:
+            _stop_if_cancelled(cancel)
+
             if self._clock() - started > self.deadline_seconds:
                 raise HostedOcrTimeout(
                     f"Job {job_id} not finished after {self.deadline_seconds:.0f} s."
@@ -723,6 +878,11 @@ def _source_base_url_from_environment() -> str:
     render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
 
     return f"{render_url}{SOURCE_PATH}" if render_url else ""
+
+
+def _stop_if_cancelled(cancel: Optional[threading.Event]) -> None:
+    if cancel is not None and cancel.is_set():
+        raise _Cancelled()
 
 
 def _error_for(status: int, payload: Any, context: str) -> HostedOcrError:
