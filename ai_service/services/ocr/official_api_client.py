@@ -22,12 +22,17 @@ Rules:
   valid only while the job runs. PADDLEOCR_SUBMIT_MODE=upload turns this
   off.
 
+- Status checks and result downloads reuse a kept-open connection
+  (KeepAliveTransport); submits use a new connection each time.
+
 Uses only the standard library.
 """
 
+import http.client
 import json
 import logging
 import os
+import sys
 import threading
 import time
 import urllib.error
@@ -185,6 +190,118 @@ def urllib_transport(
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         # The message names the host and the reason, never the headers.
         raise TransportError(type(error).__name__) from None
+
+
+class KeepAliveTransport:
+    """A transport that keeps connections to Baidu open between requests.
+
+    urllib opens a new connection for every request: to Baidu that costs
+    about 1.1-2 s (TCP + TLS) before the request is even sent, and every
+    new connection is another chance to stall on the long route. A job
+    makes one status check a second, so most of a scan's wait was spent
+    opening connections. Measured from the Philippines (2026-12-03, GET to
+    the job URL): 1.44-2.25 s per request on new connections, 0.36 s on
+    one kept-open connection.
+
+    - GET requests (status checks, the result download) reuse an idle
+      connection to the same host, kept at most IDLE_SECONDS.
+    - POST requests (job submits) always use a new connection and close it,
+      as before: a submit that is sent again goes out on a new connection.
+    - Any error closes that connection and raises TransportError, so the
+      client's own retries start on a new connection; it is never retried
+      here.
+    - Thread safe: each request has a connection to itself.
+    """
+
+    IDLE_SECONDS = 15.0
+    MAX_IDLE_PER_HOST = 4
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._idle: dict[tuple[str, str, int], list[tuple[Any, float]]] = {}
+        self._user_agent = f"Python-urllib/{sys.version_info[0]}.{sys.version_info[1]}"
+
+    def __call__(
+        self,
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: bytes | None,
+        timeout: float,
+    ) -> HttpResponse:
+        parts = urllib.parse.urlsplit(url)
+        scheme = parts.scheme.lower()
+
+        if scheme not in ("http", "https") or not parts.hostname:
+            raise TransportError("UnsupportedURL")
+
+        key = (scheme, parts.hostname, parts.port or (443 if scheme == "https" else 80))
+        target = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, ""))
+        keep = method.upper() == "GET"
+        connection = self._take(key) if keep else None
+
+        if connection is None:
+            connection_class = (
+                http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+            )
+            connection = connection_class(key[1], key[2], timeout=timeout)
+
+        try:
+            connection.timeout = timeout
+            if connection.sock is not None:
+                connection.sock.settimeout(timeout)
+
+            sent_headers = {"User-Agent": self._user_agent, **headers}
+            if not keep:
+                sent_headers["Connection"] = "close"
+
+            connection.request(method, target, body=body, headers=sent_headers)
+            response = connection.getresponse()
+            data = response.read()
+        except (http.client.HTTPException, OSError) as error:
+            connection.close()
+            # The message names the reason, never the headers.
+            raise TransportError(type(error).__name__) from None
+
+        if keep and not response.will_close:
+            self._give_back(key, connection)
+        else:
+            connection.close()
+
+        return HttpResponse(response.status, data)
+
+    def _take(self, key: tuple[str, str, int]) -> Any:
+        now = self._clock()
+
+        with self._lock:
+            idle = self._idle.get(key, [])
+
+            while idle:
+                connection, since = idle.pop()
+                if now - since <= self.IDLE_SECONDS:
+                    return connection
+                connection.close()
+
+        return None
+
+    def _give_back(self, key: tuple[str, str, int], connection: Any) -> None:
+        with self._lock:
+            idle = self._idle.setdefault(key, [])
+
+            if len(idle) < self.MAX_IDLE_PER_HOST:
+                idle.append((connection, self._clock()))
+                return
+
+        connection.close()
+
+    def close(self) -> None:
+        with self._lock:
+            idle, self._idle = self._idle, {}
+
+        for connections in idle.values():
+            for connection, _ in connections:
+                connection.close()
 
 
 # ==========================
@@ -359,6 +476,7 @@ class OfficialApiClient:
                 ),
             ),
             source_base_url=_source_base_url_from_environment(),
+            transport=KeepAliveTransport(),
         )
 
     @property
