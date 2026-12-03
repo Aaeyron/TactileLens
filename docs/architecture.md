@@ -210,8 +210,17 @@ The route from Render (Singapore) to Baidu (Beijing) sometimes stalls a
 connection, so short requests are cut and repeated on a new connection
 while the deadline allows: a submit by link after 12 s, up to 4 times
 (each counted as a page); each status check after 10 s; the result
-download after 30 s, up to 3 times. An uploaded image, or a submit that
-got any answer, is never sent again. A daily page cap of 2500
+download after 30 s, up to 3 times. Within one copy of the job, an
+uploaded image, or a submit that got any answer, is never sent again.
+
+A job that is not back after 15 s (`PADDLEOCR_HEDGE_AFTER_SECONDS`, 0 turns
+it off) gets a second copy of the same request, and 15 s later a third
+(`PADDLEOCR_MAX_JOBS`, at most 3). A copy that fails with an outage or a
+stall is replaced at once. The first copy to finish is used and the others
+stop; a new copy is sent only while at least 20 s of the deadline are left.
+Each copy counts as a page. Same model and same image, so the reading does
+not change; it only stops one stuck request from holding a scan for
+minutes. A daily page cap of 2500
 (`PADDLEOCR_DAILY_PAGE_CAP`, below Baidu's 3000) stops submissions before
 Baidu's own limit.
 
