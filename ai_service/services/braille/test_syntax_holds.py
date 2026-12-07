@@ -150,20 +150,53 @@ def _serialize(label, content):
 
 
 class ServiceTests(unittest.TestCase):
-    def test_math_read_as_text_gets_no_braille(self):
+    def test_math_read_as_text_keeps_its_braille_with_a_note(self):
         block, translator = _serialize("text", "$ 3x + 5 = 20 $")
         self.assertTrue(block["needs_review"])
-        self.assertEqual(block["braille_content"], "")
+        self.assertEqual(block["braille_content"], "⠃⠗⠇")
         self.assertEqual(block["braille_code"], "ueb")
         self.assertEqual(block["review_reason"], holds.MATH_AS_TEXT_REASON)
-        self.assertEqual(translator.calls, [])
+        self.assertEqual(len(translator.calls), 1)
 
-    def test_malformed_formula_gets_no_braille(self):
+    def test_malformed_formula_keeps_its_braille_with_a_note(self):
         block, translator = _serialize("display_formula", "$$ 3x+=5 $$")
         self.assertTrue(block["needs_review"])
         self.assertEqual(block["braille_code"], "nemeth")
+        self.assertEqual(block["braille_content"], "⠃⠗⠇")
         self.assertIn("malformed math", block["review_reason"])
+        self.assertEqual(len(translator.calls), 1)
+
+    def test_a_root_is_still_withheld(self):
+        block, translator = _serialize("display_formula", "$$ \\sqrt{x+4}=5 $$")
+        self.assertTrue(block["needs_review"])
+        self.assertEqual(block["braille_content"], "")
         self.assertEqual(translator.calls, [])
+
+    def test_escape_cells_are_withheld_even_on_a_flagged_block(self):
+        class EscapeTranslator(_RecordingTranslator):
+            def translate_block(self, content, *, is_formula, is_table=False):
+                result = super().translate_block(content, is_formula=is_formula)
+                result["content"] = "⠼⣿"  # a cell with dots 7 and 8
+                return result
+
+        service = PaddleOcrVlService.__new__(PaddleOcrVlService)
+        service.debug_blocks = False
+        service._braille_translator = EscapeTranslator()
+        block = service._serialize_block(
+            {
+                "block_label": "display_formula",
+                "block_content": "$$ 3x+=5 $$",
+                "block_bbox": [0, 0, 10, 10],
+                "block_id": 0,
+                "block_order": 1,
+            },
+            fallback_id=0,
+            fallback_order=1,
+        )
+        self.assertTrue(block["needs_review"])
+        self.assertEqual(block["braille_content"], "")
+        self.assertIn("malformed math", block["review_reason"])
+        self.assertIn("don't support", block["review_reason"])
 
     def test_valid_formula_and_text_are_translated(self):
         block, translator = _serialize("display_formula", "$$ 2(x-4)=3x+1 $$")

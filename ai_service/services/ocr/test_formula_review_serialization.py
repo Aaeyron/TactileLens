@@ -53,7 +53,9 @@ HELD_LATEX = (
 
 
 class FormulaReviewSerializationTests(unittest.TestCase):
-    def test_held_formula_is_never_translated(self):
+    def test_flagged_formula_keeps_its_braille_and_reason(self):
+        # English text in a formula is a flag, not a hold: the Braille is
+        # produced and shown with the reason as a note.
         service = _service()
 
         block = service._serialize_block(
@@ -62,19 +64,12 @@ class FormulaReviewSerializationTests(unittest.TestCase):
             fallback_order=0,
         )
 
-        self.assertEqual(service._braille_translator.calls, [])
+        self.assertEqual(len(service._braille_translator.calls), 1)
         self.assertTrue(block["needs_review"])
-        self.assertTrue(block["review_reason"])
-        self.assertFalse(block["braille_success"])
-        self.assertEqual(block["braille_content"], "")
+        self.assertIn("English text", block["review_reason"])
+        self.assertTrue(block["braille_success"])
+        self.assertEqual(block["braille_content"], "BRAILLE")
         self.assertEqual(block["braille_code"], "nemeth")
-        self.assertEqual(
-            block["braille_error"],
-            f"Needs review: {block['review_reason']}",
-        )
-        # Readable text for the teacher; the original LaTeX is kept.
-        self.assertEqual(block["normalized_content"], "2y + 3 Add three\n5 Answer")
-        self.assertEqual(block["content"], block["normalized_content"])
         self.assertEqual(block["raw_content"], HELD_LATEX.strip())
 
     def test_a_held_instruction_and_fraction_reads_cleanly(self):

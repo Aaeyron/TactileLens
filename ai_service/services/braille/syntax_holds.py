@@ -1,4 +1,4 @@
-"""Online-only holds for math that is malformed, outside General Algebra,
+"""Online-only review notes for math that is malformed, outside General Algebra,
 or read as plain text.
 
 Found by the objective test of 2026-12-07 on the live service: these were
@@ -11,12 +11,13 @@ all shown as Braille although they should not be.
   partial derivatives). The Braille path was never checked for these.
 - A text block that holds only math, such as "$ 3x + 5 = 20 $" or
   "4x-7<9". The layout model labels it text, so it would be translated
-  with UEB instead of Nemeth. It is held until the Braille expert confirms
-  sending it to Nemeth (an output change, not made here).
+  with UEB instead of Nemeth (sending it to Nemeth is an output change
+  for the Braille expert).
 
-Only holds: a held block gets no Braille and shows the reason. A false
-hold only means a teacher checks the block, which is the safe direction.
-The offline app does not have these holds yet.
+These are flags: the service still produces the Braille and shows it with
+the reason as a "Needs review" note (only roots and symbols the tables do
+not define are withheld; see PaddleOcrVlService). A false flag only means a
+teacher checks the block. The offline app does not have these checks yet.
 """
 
 import re
@@ -29,7 +30,7 @@ OUT_OF_SCOPE: Final[str] = "outside_general_algebra"
 MATH_AS_TEXT: Final[str] = "math_read_as_text"
 
 MATH_AS_TEXT_REASON: Final[str] = (
-    "math read as text: Nemeth Braille not applied yet"
+    "math read as text: this part is in UEB, not Nemeth"
 )
 
 # LaTeX commands and printed symbols outside General Algebra.
