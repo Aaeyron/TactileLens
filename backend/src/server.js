@@ -1,6 +1,5 @@
-// Loads settings from the .env file (Kinukuha ang settings sa .env)
+// Loads settings from the .env file
 // GUIDE: Starting point of the backend (Express server). Connects all routes.
-// TAGALOG: Simula ng backend (Express server). Dito ikinakabit ang lahat ng route.
 
 require("dotenv").config();
 require("./config/database");
@@ -25,7 +24,7 @@ const scanRoutes = require("./routes/scan/scan_routes");
 
 const ocrSourceRoutes = require("./routes/scan/ocr_source_routes");
 
-// Creates the web server (Gumagawa ng web server)
+// Creates the web server
 const app = express();
 
 // ==========================
@@ -50,34 +49,34 @@ app.use(
 // ==========================
 
 // Authentication Routes
-// Login / sign up URLs (Mga URL ng login at sign up)
+// Login / sign up URLs
 app.use("/api/auth", authRoutes);
 
 // Material Routes
-// Materials URLs (Mga URL ng Materials)
+// Materials URLs
 app.use("/api/materials", materialRoutes);
 
 // Material Folder Routes
-// Folder URLs (Mga URL ng folder)
+// Folder URLs
 app.use("/api/material-folders", materialFolderRoutes);
 
 // Scan History Routes
-// History URLs (Mga URL ng History)
+// History URLs
 app.use("/api/history", historyRoutes);
 
 // Scan Routes (PaddleOCR-VL through the backend)
-// Online scan URL (URL ng online scan)
+// Online scan URL
 app.use("/api/scan-document", scanRoutes);
 
 // Images the hosted OCR downloads during a scan (no login; see the route)
-// Image link for the online OCR (Link ng larawan para sa online OCR)
+// Image link for the online OCR
 app.use("/api/ocr-source", ocrSourceRoutes);
 
 // ==========================
 // Default Route
 // ==========================
 
-// Health check: shows the server is running (Pang-check kung buhay ang server)
+// Health check: shows the server is running
 app.get("/", (req, res) => {
   return res.status(200).json({
     success: true,
@@ -89,7 +88,7 @@ app.get("/", (req, res) => {
 // Unknown Route Handler
 // ==========================
 
-// Unknown URL -> 404 (Hindi kilalang URL)
+// Unknown URL -> 404
 app.use((req, res) => {
   return res.status(404).json({
     success: false,
@@ -101,7 +100,7 @@ app.use((req, res) => {
 // Global Error Handler
 // ==========================
 
-// Catches errors not handled above (Sumasalo ng error na hindi nahawakan)
+// Catches errors not handled above
 app.use((err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
@@ -132,7 +131,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// Starts listening for requests (Nagsisimulang tumanggap ng request)
+// Starts listening for requests
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server is running on port ${PORT}`);
 });

@@ -1,5 +1,4 @@
 // GUIDE: Saves uploaded material files to the uploads folder (uses multer).
-// TAGALOG: Sine-save ang na-upload na file sa uploads folder (gamit ang multer).
 
 const multer = require("multer");
 const path = require("path");
@@ -24,7 +23,7 @@ const storage = multer.diskStorage({
 // File Validation
 // ==========================
 
-// Allows only accepted file types (Pinapayagan lang ang tamang uri ng file)
+// Allows only accepted file types
 const fileFilter = (req, file, cb) => {
   const allowedExtensions = [".pdf", ".jpg", ".jpeg", ".png"];
 
@@ -59,5 +58,5 @@ const uploadMaterial = multer({
 // Export
 // ==========================
 
-// Used in material_routes.js (Ginagamit sa material_routes.js)
+// Used in material_routes.js
 module.exports = uploadMaterial;

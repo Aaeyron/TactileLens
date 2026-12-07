@@ -1,5 +1,4 @@
 # GUIDE: Holds Braille when the math meaning could change (example: lost braces in exponents).
-# TAGALOG: Hinohold ang Braille kapag puwedeng magbago ang kahulugan ng math.
 
 """Hold formulas whose Braille would read as a different formula.
 
@@ -49,7 +48,7 @@ _PLAIN_NUMBER = re.compile(r"^-?\d+$")
 _CLOSERS = re.compile(r"^(?:\\right)?[)\]}|.]*")
 
 
-# Main meaning check (Pangunahing pagsuri ng kahulugan)
+# Main meaning check
 def review_meaning(content: str) -> FormulaReview:
     """Whether [content] (formula LaTeX or table text) must be held."""
 
@@ -77,7 +76,7 @@ def review_meaning(content: str) -> FormulaReview:
     )
 
 
-# True if x^{ab} may become x^a b (Totoo kung puwedeng mawala ang grupo ng exponent)
+# True if x^{ab} may become x^a b
 def _loses_script_grouping(latex: str) -> bool:
     for match in _SCRIPT_START.finditer(latex):
         opening = match.end() - 1
@@ -107,7 +106,7 @@ def _loses_script_grouping(latex: str) -> bool:
     return False
 
 
-# Finds the matching } (Hinahanap ang kapares na })
+# Finds the matching }
 def _closing_brace(text: str, opening: int) -> int | None:
     depth = 0
     index = opening

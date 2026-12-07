@@ -1,5 +1,4 @@
 // GUIDE: Guest setup: enter a nickname and choose student or educator (offline use only).
-// TAGALOG: Setup ng guest: nickname at pumili ng student o educator (offline lang).
 
 import 'package:flutter/material.dart';
 
@@ -8,10 +7,10 @@ import '../../utils/session_manager.dart';
 import '../../utils/form_keyboard.dart';
 import '../main/main_screen.dart';
 
-// Guest role choices (Pagpipilian ng role)
+// Guest role choices
 enum _GuestRole { student, educator }
 
-// Guest setup widget (Widget ng guest setup)
+// Guest setup widget
 class GuestSetupScreen extends StatefulWidget {
   const GuestSetupScreen({super.key});
 
@@ -40,7 +39,7 @@ class _GuestSetupScreenState extends State<GuestSetupScreen> {
     };
   }
 
-  // Checks the form, saves the guest, goes to Main (Sinusuri, sine-save, at lilipat sa Main)
+  // Checks the form, saves the guest, goes to Main
   Future<void> _continueAsGuest() async {
     if (_isSaving) {
       return;
@@ -94,7 +93,7 @@ class _GuestSetupScreenState extends State<GuestSetupScreen> {
     }
   }
 
-  // Shows a message at the bottom (Mensahe sa baba)
+  // Shows a message at the bottom
   void _showMessage(String message) {
     if (!mounted) {
       return;
@@ -111,7 +110,7 @@ class _GuestSetupScreenState extends State<GuestSetupScreen> {
       );
   }
 
-  // User picked a role (Pumili ng role)
+  // User picked a role
   void _selectRole(_GuestRole role) {
     if (_isSaving) {
       return;
@@ -158,7 +157,7 @@ class _GuestSetupScreenState extends State<GuestSetupScreen> {
     );
   }
 
-  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
+  // UI parts below: each _build... draws one part of the screen
   Widget _buildBackButton() {
     return Align(
       alignment: Alignment.centerLeft,
@@ -386,7 +385,7 @@ class _GuestSetupScreenState extends State<GuestSetupScreen> {
   }
 }
 
-// Small widgets and decorations below (Maliliit na widget at palamuti)
+// Small widgets and decorations below
 class _SectionHeading extends StatelessWidget {
   const _SectionHeading({required this.icon, required this.title});
 

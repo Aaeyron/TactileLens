@@ -1,5 +1,4 @@
 // GUIDE: Steps of a scan shown in the progress screen.
-// TAGALOG: Mga hakbang ng scan na ipinapakita sa progress.
 
 /// A real step of a running scan, reported by the scanning services as it
 /// starts. Only steps the app can actually observe are listed: an online

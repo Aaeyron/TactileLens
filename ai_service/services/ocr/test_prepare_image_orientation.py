@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for prepare image orientation. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa prepare image orientation. Tinitiyak na tama pa rin ang code.
 
 """The server makes every image upright before OCR (defence in depth).
 

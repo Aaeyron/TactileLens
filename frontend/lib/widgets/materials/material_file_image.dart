@@ -1,5 +1,4 @@
 // GUIDE: Loads and shows a material image (from server or phone).
-// TAGALOG: Nilo-load at ipinapakita ang larawan ng material.
 
 import 'package:flutter/material.dart';
 

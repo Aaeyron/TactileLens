@@ -1,5 +1,4 @@
 // GUIDE: Section that shows Braille with the UEB/Nemeth switch.
-// TAGALOG: Bahagi na nagpapakita ng Braille at ng UEB/Nemeth switch.
 
 import 'package:flutter/material.dart';
 
@@ -21,7 +20,7 @@ typedef BrailleModeContentBuilder =
       Widget selector,
     );
 
-// The widget (Ang widget)
+// The widget
 /// Owns the Braille mode of one record on one screen.
 ///
 /// Braille 2 is shown at once. Braille 1 is prepared before it is shown,
@@ -78,7 +77,7 @@ class _BrailleModeSectionState extends State<BrailleModeSection> {
     return widget.translator ?? BrailleModeTranslator.instance;
   }
 
-  // Starts with the saved mode (Simula sa naka-save na mode)
+  // Starts with the saved mode
   @override
   void initState() {
     super.initState();
@@ -105,7 +104,7 @@ class _BrailleModeSectionState extends State<BrailleModeSection> {
     widget.onViewChanged?.call(view);
   }
 
-  // Translates for the chosen mode (Isinasalin para sa napiling mode)
+  // Translates for the chosen mode
   Future<void> _prepare(BrailleMode mode) async {
     final int request = ++_request;
 
@@ -121,7 +120,7 @@ class _BrailleModeSectionState extends State<BrailleModeSection> {
     });
   }
 
-  // User picked a mode (Pumili ng mode ang user)
+  // User picked a mode
   void _select(BrailleMode mode) {
     if (mode == _requested && _view != null) {
       return;
@@ -143,7 +142,7 @@ class _BrailleModeSectionState extends State<BrailleModeSection> {
     }
   }
 
-  // Draws the selector + Braille (Iginuguhit ang selector at Braille)
+  // Draws the selector + Braille
   @override
   Widget build(BuildContext context) {
     final BrailleModeView? view = _view;
@@ -164,7 +163,7 @@ class _BrailleModeSectionState extends State<BrailleModeSection> {
   }
 }
 
-// Shown while translating (Habang nagsasalin)
+// Shown while translating
 /// Shown in place of the text and Braille while Braille 1 is prepared.
 class BrailleModeLoadingPlaceholder extends StatelessWidget {
   const BrailleModeLoadingPlaceholder({super.key});

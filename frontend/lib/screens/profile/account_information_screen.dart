@@ -1,5 +1,4 @@
 // GUIDE: Account information: name, email, role; guests can edit profile or delete their data.
-// TAGALOG: Impormasyon ng account; ang guest ay puwedeng mag-edit o magbura ng data.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +11,7 @@ import '../auth/auth_screen.dart';
 import 'privacy_security_screen.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
-// Account info widget (Widget ng account info)
+// Account info widget
 class AccountInformationScreen extends StatefulWidget {
   const AccountInformationScreen({super.key});
 
@@ -39,7 +38,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     _loadUser();
   }
 
-  // Loads saved user or guest info (Nilo-load ang info ng user o guest)
+  // Loads saved user or guest info
   Future<void> _loadUser() async {
     if (mounted && !_isLoading) {
       setState(() {
@@ -95,7 +94,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     });
   }
 
-  // Text getters below for the screen (Mga text na ipapakita)
+  // Text getters below for the screen
   String get _displayName {
     if (_isGuest) {
       return _guestNickname.isEmpty
@@ -162,7 +161,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
         : AccountInformationStyles.hybridStorageMode;
   }
 
-  // Go to Privacy & Security (Punta sa Privacy & Security)
+  // Go to Privacy & Security
   void _openPrivacySecurity() {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -173,7 +172,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     );
   }
 
-  // Opens the guest edit sheet (Binubuksan ang pang-edit ng guest)
+  // Opens the guest edit sheet
   Future<void> _openGuestProfileEditor() async {
     if (!_isGuest || _isLoading) {
       return;
@@ -208,7 +207,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     _showMessage(AccountInformationStyles.guestProfileUpdatedMessage);
   }
 
-  // Asks then deletes guest data (Nagtatanong tapos binubura ang guest data)
+  // Asks then deletes guest data
   Future<void> _confirmDeleteGuestData() async {
     if (!_isGuest || _isLoading) {
       return;
@@ -236,7 +235,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     );
   }
 
-  // Shows a message at the bottom (Mensahe sa baba)
+  // Shows a message at the bottom
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -313,7 +312,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
     );
   }
 
-  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
+  // UI parts below: each _build... draws one part of the screen
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -665,7 +664,7 @@ class _AccountInformationScreenState extends State<AccountInformationScreen> {
   }
 }
 
-// Sheet to edit guest nickname and role (Pang-edit ng nickname at role)
+// Sheet to edit guest nickname and role
 class _GuestProfileEditorSheet extends StatefulWidget {
   const _GuestProfileEditorSheet({
     required this.initialNickname,
@@ -721,7 +720,7 @@ class _GuestProfileEditorSheetState extends State<_GuestProfileEditorSheet> {
     });
   }
 
-  // Saves the guest changes (Sine-save ang pagbabago)
+  // Saves the guest changes
   Future<void> _save() async {
     if (_isSaving) {
       return;
@@ -1083,7 +1082,7 @@ class _GuestRoleOption extends StatelessWidget {
   }
 }
 
-// "Delete guest data?" dialog (Dialog ng pagbura)
+// "Delete guest data?" dialog
 class _DeleteGuestDataDialog extends StatefulWidget {
   const _DeleteGuestDataDialog();
 
@@ -1097,7 +1096,7 @@ class _DeleteGuestDataDialogState extends State<_DeleteGuestDataDialog> {
   bool _isDeleting = false;
   String? _errorMessage;
 
-  // Deletes all guest data (Binubura lahat ng guest data)
+  // Deletes all guest data
   Future<void> _deleteGuestData() async {
     if (_isDeleting) {
       return;
@@ -1207,7 +1206,7 @@ class _DeleteGuestDataDialogState extends State<_DeleteGuestDataDialog> {
   }
 }
 
-// Small widgets below (Maliliit na widget)
+// Small widgets below
 class _InformationCard extends StatelessWidget {
   const _InformationCard({
     required this.title,

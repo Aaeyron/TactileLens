@@ -1,5 +1,4 @@
 # GUIDE: Blocks requests that do not have the secret service key (only our Node backend can call).
-# TAGALOG: Hinaharang ang request na walang secret key (backend lang ang puwedeng tumawag).
 
 """Require the shared service key on every AI service request.
 
@@ -25,7 +24,7 @@ Receive = Callable[[], Awaitable[dict[str, Any]]]
 Send = Callable[[dict[str, Any]], Awaitable[None]]
 
 
-# Checks every request (Sinusuri ang bawat request)
+# Checks every request
 class ServiceKeyMiddleware:
     def __init__(
         self,
@@ -43,7 +42,7 @@ class ServiceKeyMiddleware:
                 "authenticated. Use this only for local development."
             )
 
-    # Lets the request pass or replies 401 (Pinapadaan o sumasagot ng 401)
+    # Lets the request pass or replies 401
     async def __call__(
         self,
         scope: dict[str, Any],
@@ -73,7 +72,7 @@ class ServiceKeyMiddleware:
         )
         await send({"type": "http.response.body", "body": body})
 
-    # Compares the key safely (Ligtas na paghahambing ng key)
+    # Compares the key safely
     def _has_valid_key(self, scope: dict[str, Any]) -> bool:
         given = b""
 

@@ -1,5 +1,4 @@
 // GUIDE: Sign up screen: name, email, password, role, or Google sign-up.
-// TAGALOG: Sign up: pangalan, email, password, role, o Google.
 
 import 'dart:convert';
 
@@ -13,7 +12,7 @@ import '../../utils/session_manager.dart';
 import '../main/main_screen.dart';
 import 'signin_screen.dart';
 
-// Sign up widget (Widget ng sign up)
+// Sign up widget
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -41,7 +40,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _isRegistering = false;
   bool _isGoogleAuthenticating = false;
 
-  // True while signing up (Totoo habang nagsa-sign up)
+  // True while signing up
   bool get _isBusy {
     return _isRegistering || _isGoogleAuthenticating;
   }
@@ -59,7 +58,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  // Checks the form and creates the account (Sinusuri ang form at gumagawa ng account)
+  // Checks the form and creates the account
   Future<void> _register() async {
     if (_isBusy) {
       return;
@@ -171,7 +170,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
-  // Sign up with Google (Mag-sign up gamit ang Google)
+  // Sign up with Google
   Future<void> _continueWithGoogle() async {
     if (_isBusy) {
       return;
@@ -322,7 +321,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
-  // Shows a message at the bottom (Mensahe sa baba)
+  // Shows a message at the bottom
   void _showMessage(String message) {
     if (!mounted) {
       return;
@@ -344,7 +343,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
   }
 
-  // Picks student / educator (Pumili ng role)
+  // Picks student / educator
   void _selectRole(String role) {
     if (_isBusy) {
       return;
@@ -355,7 +354,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
   }
 
-  // Show / hide password (Ipakita o itago)
+  // Show / hide password
   void _togglePasswordVisibility() {
     if (_isBusy) {
       return;
@@ -376,7 +375,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
   }
 
-  // Go to Sign in (Punta sa Sign in)
+  // Go to Sign in
   void _openSignIn() {
     if (_isBusy) {
       return;
@@ -481,7 +480,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
+  // UI parts below: each _build... draws one part of the screen
   Widget _buildBackButton() {
     return Align(
       alignment: Alignment.centerLeft,
@@ -793,7 +792,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// Small widgets and decorations below (Maliliit na widget at palamuti)
+// Small widgets and decorations below
 class _LabeledField extends StatelessWidget {
   const _LabeledField({required this.label, required this.child});
 

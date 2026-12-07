@@ -1,5 +1,4 @@
 // GUIDE: Calls the backend for login, sign up and password changes.
-// TAGALOG: Tumatawag sa backend para sa login, sign up at password.
 
 import 'dart:convert';
 
@@ -71,7 +70,7 @@ class AuthService {
   // Request Password Reset
   // ==========================
 
-  // POST /forgot-password (sends code / nagpapadala ng code)
+  // POST /forgot-password
   static Future<http.Response> requestPasswordReset({required String email}) {
     final Uri url = Uri.parse('$baseUrl/api/auth/forgot-password');
 
@@ -109,7 +108,7 @@ class AuthService {
   // Change Password
   // ==========================
 
-  // PATCH /password (needs token / kailangan ng token)
+  // PATCH /password
   static Future<http.Response> changePassword({
     required String currentPassword,
     required String newPassword,

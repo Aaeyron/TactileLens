@@ -1,5 +1,4 @@
 // GUIDE: Memory storage for scan limits, locks and saved answers.
-// TAGALOG: Imbakan sa memory ng limit, lock at naka-save na sagot ng scan.
 
 // ==========================
 // Scan guard storage
@@ -41,14 +40,14 @@ const DEFAULT_LIMITS = {
   savedResultsPerUser: 20,
 };
 
-// Keeps the data in Node memory (resets on restart) (Nasa memory lang, nawawala pag nag-restart)
+// Keeps the data in Node memory (resets on restart)
 class InMemoryScanGuardStore {
   constructor(limits = {}) {
     this.limits = { ...DEFAULT_LIMITS, ...limits };
     this.users = new Map();
   }
 
-  // Checks limits and locks before a scan (Sinusuri ang limit at naglo-lock bago mag-scan)
+  // Checks limits and locks before a scan
   async beginScan({ userId, idempotencyKey, now }) {
     const user = this.#user(userId, now);
 
@@ -90,7 +89,7 @@ class InMemoryScanGuardStore {
     return { outcome: "started" };
   }
 
-  // Saves the answer and unlocks (Sine-save ang sagot at binubuksan ang lock)
+  // Saves the answer and unlocks
   async completeScan({ userId, idempotencyKey, statusCode, body, now }) {
     const user = this.#user(userId, now);
     user.inFlight = false;
@@ -109,7 +108,7 @@ class InMemoryScanGuardStore {
     }
   }
 
-  // Unlocks without saving (Binubuksan ang lock nang walang save)
+  // Unlocks without saving
   async abandonScan({ userId, idempotencyKey }) {
     const user = this.users.get(userId);
 
@@ -145,14 +144,14 @@ class InMemoryScanGuardStore {
   }
 }
 
-// Builds the "limit reached" result (Resulta kapag naabot ang limit)
+// Builds the "limit reached" result
 const limited = (code, retryAfterMs) => ({
   outcome: "limited",
   code,
   retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)),
 });
 
-// Reads the limits from .env (Kinukuha ang limit sa .env)
+// Reads the limits from .env
 const limitsFromEnvironment = () => {
   const read = (name, fallback) => {
     const value = Number(process.env[name]);
@@ -165,7 +164,7 @@ const limitsFromEnvironment = () => {
   };
 };
 
-// Used by scan_routes.js (Ginagamit ng scan_routes.js)
+// Used by scan_routes.js
 module.exports = {
   DEFAULT_LIMITS,
   InMemoryScanGuardStore,

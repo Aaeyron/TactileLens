@@ -1,5 +1,4 @@
 // GUIDE: Slide animation when moving between screens.
-// TAGALOG: Slide na animation sa paglipat ng screen.
 
 import 'package:flutter/material.dart';
 

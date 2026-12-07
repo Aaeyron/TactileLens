@@ -1,5 +1,4 @@
 // GUIDE: Checks the login token before allowing private routes.
-// TAGALOG: Sinusuri ang login token bago payagan ang mga pribadong route.
 
 const jwt = require("jsonwebtoken");
 
@@ -7,7 +6,7 @@ const jwt = require("jsonwebtoken");
 // Authenticate Access Token
 // ==========================
 
-// Reads "Bearer token", verifies it, and saves the user in req.user (Binabasa at sinusuri ang token, nilalagay ang user sa req.user)
+// Reads "Bearer token", verifies it, and saves the user in req.user
 const authenticateToken = (req, res, next) => {
   const authorizationHeader = req.headers.authorization;
 
@@ -87,7 +86,7 @@ const authenticateToken = (req, res, next) => {
   }
 };
 
-// Exported for the route files (Para sa mga route file)
+// Exported for the route files
 module.exports = {
   authenticateToken,
 };

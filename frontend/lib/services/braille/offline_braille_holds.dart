@@ -1,5 +1,4 @@
 // GUIDE: Offline: holds Braille when the math meaning could change (same idea as meaning_holds.py).
-// TAGALOG: Offline: hold kapag puwedeng magbago ang kahulugan ng math.
 
 import 'formula_braille_guard.dart';
 
@@ -49,7 +48,7 @@ abstract final class OfflineBrailleHolds {
 
   static final RegExp _plainNumber = RegExp(r'^-?\d+$');
 
-  // Main check (Pangunahing pagsuri)
+  // Main check
   /// Whether [latex] (the formula model's LaTeX) must be held, and why.
   static FormulaReview review(String latex) {
     final List<(String, String)> findings = <(String, String)>[];
@@ -79,7 +78,7 @@ abstract final class OfflineBrailleHolds {
     );
   }
 
-  // True if x^{ab} may become x^a b (Totoo kung mawawala ang grupo ng exponent)
+  // True if x^{ab} may become x^a b
   /// True when a braced exponent or subscript is written without its
   /// braces and could then be read as a different formula:
   /// - it has more than one character and anything follows it, or it has
@@ -124,7 +123,7 @@ abstract final class OfflineBrailleHolds {
     return false;
   }
 
-  // Finds the matching } (Hinahanap ang kapares na })
+  // Finds the matching }
   static int? _closingBrace(String text, int open) {
     int depth = 0;
 

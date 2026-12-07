@@ -1,5 +1,4 @@
 // GUIDE: Scan tab: camera or file -> crop -> scan (online or offline) -> save to History -> show result.
-// TAGALOG: Scan tab: camera o file -> crop -> scan -> i-save sa History -> ipakita ang resulta.
 
 import 'dart:async';
 import 'dart:io';
@@ -32,7 +31,7 @@ import '../../widgets/scan/scan_progress_overlay.dart';
 import '../../widgets/scan/scan_busy_indicator.dart';
 import 'scan_result_screen.dart';
 
-// All words shown on this screen (Lahat ng salita sa screen)
+// All words shown on this screen
 abstract final class _ScanText {
   static const String screenTitle = 'Scan Material';
 
@@ -127,7 +126,7 @@ abstract final class _ScanText {
       '(one time, about $megabytes MB of storage). This can take a minute.';
 }
 
-// Scan widget (Widget ng Scan)
+// Scan widget
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key, required this.onBack});
 
@@ -178,7 +177,7 @@ class _ScanScreenState extends State<ScanScreen> {
   /// or when the check could not run).
   OfflineModelStatus? _modelStatus;
 
-  // True if a photo is ready (Totoo kung may litrato na)
+  // True if a photo is ready
   bool get _hasSelectedImage {
     return _selectedImage != null;
   }
@@ -190,7 +189,7 @@ class _ScanScreenState extends State<ScanScreen> {
     unawaited(_checkOnDeviceModels());
   }
 
-  // Checks offline models (Sinusuri ang offline model)
+  // Checks offline models
   Future<void> _checkOnDeviceModels() async {
     final OfflineModelStatus? status = await _aiService.checkOnDeviceModels();
 
@@ -203,7 +202,7 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  // Online (signed in) or offline (guest) (Online kapag naka-sign in, offline kapag guest)
+  // Online (signed in) or offline (guest)
   Future<void> _loadScanMode() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -216,7 +215,7 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  // Final mode to use for this scan (Mode na gagamitin)
+  // Final mode to use for this scan
   /// The mode to scan in: on the device for guests, online for signed-in
   /// teachers once they accept the privacy notice. Null when the teacher
   /// did not accept it (the scan is cancelled, never moved to the device).
@@ -236,7 +235,7 @@ class _ScanScreenState extends State<ScanScreen> {
     return ScanProcessingMode.online;
   }
 
-  // Phone turned -> rotate icons (Inikot ang phone -> iikot ang icon)
+  // Phone turned -> rotate icons
   void _handleCameraOrientationChanged(DeviceOrientation orientation) {
     if (!mounted || _cameraOrientation == orientation) {
       return;
@@ -274,7 +273,7 @@ class _ScanScreenState extends State<ScanScreen> {
     };
   }
 
-  // Flash on/off (Bukas/sara ng flash)
+  // Flash on/off
   Future<void> _toggleFlash() async {
     if (_hasSelectedImage || _isProcessing) {
       return;
@@ -300,7 +299,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // Choose a photo from files (Pumili ng litrato sa files)
+  // Choose a photo from files
   Future<void> _pickFile() async {
     if (_isProcessing) {
       return;
@@ -334,7 +333,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // Take a photo (Kumuha ng litrato)
+  // Take a photo
   Future<void> _captureImage() async {
     if (_isProcessing || _isCapturePending || _hasSelectedImage) {
       return;
@@ -372,7 +371,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // Keep the chosen photo (Itago ang napiling litrato)
+  // Keep the chosen photo
   void _setSelectedImage(File imageFile) {
     setState(() {
       _selectedImage = imageFile;
@@ -382,7 +381,7 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  // Back to camera (Balik sa camera)
+  // Back to camera
   void _retakeImage() {
     if (_isProcessing) {
       return;
@@ -396,7 +395,7 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  // Makes a title for History (Gumagawa ng title)
+  // Makes a title for History
   String _createAutomaticHistoryTitle(ScanDocumentResult result) {
     if (result.hasText && result.hasFormulas) {
       return _ScanText.textAndEquationHistoryTitle;
@@ -413,7 +412,7 @@ class _ScanScreenState extends State<ScanScreen> {
     return _ScanText.documentHistoryTitle;
   }
 
-  // Saves the result to History (Sine-save sa History)
+  // Saves the result to History
   Future<void> _saveScanToHistory(
     ScanDocumentResult result,
     File scannedImage,
@@ -477,7 +476,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // Scan button pressed (Pinindot ang Scan)
+  // Scan button pressed
   Future<void> _scanImage() async {
     final File? selectedImage = _selectedImage;
 
@@ -551,7 +550,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // Shows the right error (Ipinapakita ang tamang error)
+  // Shows the right error
   /// After a failed scan: a clear message. A failed online scan is never
   /// scanned on the device instead.
   Future<void> _handleScanError(
@@ -571,7 +570,7 @@ class _ScanScreenState extends State<ScanScreen> {
     await showOnlineFailedDialog(context, error);
   }
 
-  // Runs the scan, saves, opens the result (Nag-i-scan, nagse-save, nagbubukas ng resulta)
+  // Runs the scan, saves, opens the result
   Future<void> _scanAndShowResult(
     File imageToScan,
     ScanProcessingMode mode, {
@@ -663,7 +662,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // Asks to confirm before scanning (Kumpirmasyon bago mag-scan)
+  // Asks to confirm before scanning
   /// True to scan; false to go back and adjust the crop.
   Future<bool> _confirmDocumentScan() async {
     final bool? confirmed = await showModalBottomSheet<bool>(
@@ -676,7 +675,7 @@ class _ScanScreenState extends State<ScanScreen> {
     return confirmed ?? false;
   }
 
-  // The confirm sheet UI (UI ng kumpirmasyon)
+  // The confirm sheet UI
   Widget _buildConfirmationSheet(BuildContext sheetContext) {
     return Container(
       decoration: const BoxDecoration(
@@ -828,7 +827,7 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
-  // Crops the photo if a region was chosen (Pinuputol kung may napiling bahagi)
+  // Crops the photo if a region was chosen
   Future<File> _prepareImageForScanning(File selectedImage) async {
     final Rect? selectedRegion = _selectedRegion;
     final Size? previewSize = _previewSize;
@@ -844,7 +843,7 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
-  // Crop box changed (Nagbago ang crop box)
+  // Crop box changed
   void _onRegionSelected(Rect selectedRegion, Size previewSize) {
     if (_isProcessing) {
       return;
@@ -856,7 +855,7 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  // Remove crop box (Tanggalin ang crop box)
+  // Remove crop box
   void _clearSelectedRegion() {
     if (_isProcessing) {
       return;
@@ -868,7 +867,7 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  // Stop the scan (Itigil ang scan)
+  // Stop the scan
   /// Stops waiting for the online scan and says honestly what happens:
   /// the server keeps going, so a new online scan has to wait.
   void _cancelScan() {
@@ -888,7 +887,7 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
-  // Error message (Mensahe ng error)
+  // Error message
   void _showScanError(
     String message, {
     Duration duration = ScanScreenStyles.snackBarDuration,
@@ -913,7 +912,7 @@ class _ScanScreenState extends State<ScanScreen> {
       );
   }
 
-  // Tips for good scans (Mga tip sa magandang scan)
+  // Tips for good scans
   Future<void> _showScanningHelp() async {
     if (_isProcessing) {
       return;
@@ -1047,7 +1046,7 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
-  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
+  // UI parts below: each _build... draws one part of the screen
   Widget _buildHeader({required bool compact}) {
     return ColoredBox(
       color: ScanScreenStyles.headerColor,
@@ -1255,7 +1254,7 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 }
 
-// Small widgets below: pills, buttons, capture button, tips (Maliliit na widget sa baba)
+// Small widgets below: pills, buttons, capture button, tips
 class _ScanConfirmationDetail extends StatelessWidget {
   const _ScanConfirmationDetail({required this.icon, required this.text});
 
@@ -1431,7 +1430,7 @@ class _CameraControlButton extends StatelessWidget {
   }
 }
 
-// The big round capture button (Malaking bilog na button)
+// The big round capture button
 class _CaptureButton extends StatefulWidget {
   const _CaptureButton({
     required this.semanticLabel,

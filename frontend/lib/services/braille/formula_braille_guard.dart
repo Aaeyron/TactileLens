@@ -1,5 +1,4 @@
 // GUIDE: Offline safety check: holds Braille for math that might be translated wrong (same rules as Python).
-// TAGALOG: Pang-ligtas sa offline: hinohold ang Braille ng math na baka mali.
 
 /// Offline copy of the AI service's formula guard
 /// (ai_service/services/braille/formula_braille_guard.py).
@@ -19,7 +18,7 @@
 /// catches what that would have produced.
 library;
 
-// Result: ok or held, with reasons (Resulta: ok o naka-hold)
+// Result: ok or held, with reasons
 class FormulaReview {
   const FormulaReview({
     this.needsReview = false,
@@ -61,7 +60,7 @@ abstract final class FormulaBrailleGuard {
   static const int _eightDotFirst = 0x2840;
   static const int _eightDotLast = 0x28FF;
 
-  // True if Liblouis wrote an unknown-symbol mark (Totoo kung may hindi kilalang simbolo)
+  // True if Liblouis wrote an unknown-symbol mark
   /// Whether Liblouis output contains a cell with dot 7 or 8.
   static bool containsBrailleEscape(String braille) {
     return braille.runes.any(
@@ -120,11 +119,11 @@ abstract final class FormulaBrailleGuard {
     r'\(\s*([A-Za-z0-9.+\- ]+?)\s*\\(?![A-Za-z])\s*([A-Za-z0-9.+\- ]+?)\s*\)',
   );
 
-  // True if there is a root (Totoo kung may root)
+  // True if there is a root
   /// Whether [content] (LaTeX or Unicode) contains a root.
   static bool containsRoot(String content) => _root.hasMatch(content);
 
-  // Main check for one formula (Pangunahing pagsuri)
+  // Main check for one formula
   /// Checks one offline formula block before it is sent to Liblouis.
   static FormulaReview review(String rawContent) {
     if (rawContent.trim().isEmpty) {
@@ -175,7 +174,7 @@ abstract final class FormulaBrailleGuard {
     );
   }
 
-  // Simplifies fractions before checking (Pinapasimple ang fraction)
+  // Simplifies fractions before checking
   static String _replaceStackedFractions(String content) {
     String replaceFraction(Match match) {
       final String numerator = match.group(1)!.replaceAll('&', '').trim();
@@ -202,7 +201,7 @@ abstract final class FormulaBrailleGuard {
     );
   }
 
-  // LaTeX we cannot translate safely (LaTeX na hindi kaya)
+  // LaTeX we cannot translate safely
   static List<String> _unsupportedLatex(String structure) {
     // Remove row breaks first so "\\x" is not read as the command "\x".
     final String text = structure.replaceAll(_rowBreak, ' ');
@@ -229,7 +228,7 @@ abstract final class FormulaBrailleGuard {
     ];
   }
 
-  // Alignment we cannot show (Alignment na hindi kaya)
+  // Alignment we cannot show
   static bool _hasUnsupportedAlignment(String structure) {
     if (!_rowBreak.hasMatch(structure) && !_column.hasMatch(structure)) {
       return false;
@@ -244,7 +243,7 @@ abstract final class FormulaBrailleGuard {
         !environments.every(supportedEnvironments.contains);
   }
 
-  // Words inside the math (Salita sa loob ng math)
+  // Words inside the math
   /// Words that look like English, outside then inside text wrappers.
   /// Empty when the thresholds are not reached.
   static List<String> _englishWords(String structure) {

@@ -1,5 +1,4 @@
 // GUIDE: Offline scan on the phone: finds text and formulas, reads them, then makes Braille.
-// TAGALOG: Offline na scan sa phone: hinahanap at binabasa ang text at formula, tapos gumagawa ng Braille.
 
 import 'dart:io';
 import 'dart:math' as math;
@@ -17,7 +16,7 @@ import '../braille/offline_braille_holds.dart';
 import '../braille/offline_braille_service.dart';
 import 'paddle_onnx_native_service.dart';
 
-// Offline scanner (Tagascan na offline)
+// Offline scanner
 /// Offline scanning (no internet) for printed English text and
 /// General Algebra:
 ///
@@ -48,7 +47,7 @@ class OfflineOcrService {
   static const String possibleExponentReason =
       'a small raised number (an exponent) may have been missed';
 
-  // Why a block was held for review (Bakit naka-hold ang block)
+  // Why a block was held for review
   /// The reason for a block the offline pipeline flagged, from where it
   /// came from (OfflineDocumentPipeline.kt "source"). Empty if not flagged.
   @visibleForTesting
@@ -66,7 +65,7 @@ class OfflineOcrService {
     };
   }
 
-  // True if it has a square root (Totoo kung may square root)
+  // True if it has a square root
   /// Whether formula [content] (LaTeX or Unicode) contains a root.
   @visibleForTesting
   static bool containsRoot(String content) =>
@@ -89,7 +88,7 @@ class OfflineOcrService {
   bool _disposed = false;
   Future<void>? _loading;
 
-  // True when models are loaded (Totoo kapag naka-load ang model)
+  // True when models are loaded
   /// Whether the offline models are already loaded in memory.
   bool get isReady => _modelsLoaded;
 
@@ -107,13 +106,13 @@ class OfflineOcrService {
       'This page could not be read on this device. Try again with the whole '
       'page in view and good lighting.';
 
-  // Loads the models early (Nilo-load nang maaga ang model)
+  // Loads the models early
   /// Loads the offline models ahead of time (call when the scan screen
   /// opens). The very first run also copies ~350 MB of models into the
   /// app's storage, so it can take a while. Safe to call repeatedly.
   Future<void> prepare() => _ensureModelsLoaded();
 
-  // Checks the model files (Sinusuri ang model files)
+  // Checks the model files
   /// Quick check of the on-device models for the Scan screen, or null when
   /// it could not run (not Android, or the check itself failed). Never
   /// throws.
@@ -130,7 +129,7 @@ class OfflineOcrService {
     }
   }
 
-  // Friendly error message (Magiliw na error message)
+  // Friendly error message
   /// The message to show for a native failure: model, storage and similar
   /// problems keep their own teacher-facing text; anything else gets
   /// [fallback] and its detail goes to the log.
@@ -144,7 +143,7 @@ class OfflineOcrService {
     return fallback;
   }
 
-  // Main offline scan: layout -> text/formula -> Braille (Pangunahing offline scan)
+  // Main offline scan: layout -> text/formula -> Braille
   Future<ScanDocumentResult> scanDocument(File imageFile) async {
     if (_disposed) {
       throw const OfflineOcrException(
@@ -377,7 +376,7 @@ class OfflineOcrService {
     }
   }
 
-  // Loads the models only once (Isang beses lang nilo-load)
+  // Loads the models only once
   Future<void> _ensureModelsLoaded() {
     if (_modelsLoaded) {
       return Future<void>.value();
@@ -386,7 +385,7 @@ class OfflineOcrService {
     return _loading ??= _loadModels().whenComplete(() => _loading = null);
   }
 
-  // Loads the ONNX models (Nilo-load ang ONNX models)
+  // Loads the ONNX models
   Future<void> _loadModels() async {
     try {
       final Stopwatch stopwatch = Stopwatch()..start();
@@ -411,7 +410,7 @@ class OfflineOcrService {
     }
   }
 
-  // Fixes a sideways photo (Inaayos ang nakatagilid na larawan)
+  // Fixes a sideways photo
   /// Camera photos often store rotation in EXIF instead of rotating pixels.
   /// The native models read raw pixels, so give them an upright copy when
   /// the photo is rotated. Returns null when no copy is needed.
@@ -448,7 +447,7 @@ class OfflineOcrService {
 
   static final RegExp _startsLowercase = RegExp(r'^[a-z]');
 
-  // Joins broken lines into sentences (Pinagdudugtong ang putol na linya)
+  // Joins broken lines into sentences
   /// Joins OCR lines into paragraphs:
   /// - "equa-" + "tion" -> "equation"
   /// - numbered or lettered items and bullets keep their own line
@@ -481,7 +480,7 @@ class OfflineOcrService {
     return result;
   }
 
-  // Cleans the text (Nililinis ang text)
+  // Cleans the text
   String _normalizeContent(String content) {
     return content
         .replaceAll('−', '-')
@@ -490,7 +489,7 @@ class OfflineOcrService {
         .trim();
   }
 
-  // LaTeX -> readable math (LaTeX papuntang madaling basahin)
+  // LaTeX -> readable math
   String _readableFormula(String latex) {
     final String readable = MathTextFormatter.latexToReadable(latex);
 
@@ -499,7 +498,7 @@ class OfflineOcrService {
         : MathTextFormatter.ensureReadable(latex);
   }
 
-  // Frees the models (Pinapalaya ang memory ng model)
+  // Frees the models
   Future<void> dispose() async {
     if (_disposed) {
       return;
@@ -519,7 +518,7 @@ class OfflineOcrService {
   }
 }
 
-// Background job: saves the upright image (Sa background: sine-save ang tuwid na larawan)
+// Background job: saves the upright image
 /// Runs in a background isolate: decode, apply EXIF rotation, re-encode.
 bool _writeUprightJpeg(Map<String, Object> job) {
   final img.Image? decoded = img.decodeImage(job['bytes']! as Uint8List);
@@ -537,7 +536,7 @@ bool _writeUprightJpeg(Map<String, Object> job) {
   return true;
 }
 
-// Offline scan error (Error ng offline scan)
+// Offline scan error
 class OfflineOcrException implements Exception {
   const OfflineOcrException(this.message);
 

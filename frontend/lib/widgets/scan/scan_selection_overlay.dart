@@ -1,5 +1,4 @@
 // GUIDE: Crop box the user drags to choose the part of the photo to scan.
-// TAGALOG: Crop box na hinihila para piliin ang bahaging i-scan.
 
 import 'dart:math' as math;
 
@@ -17,10 +16,10 @@ abstract final class _ScanSelectionOverlayText {
   static const String resetTooltip = 'Reset the crop area';
 }
 
-// What is being dragged: whole box or a corner (Ano ang hinihila)
+// What is being dragged: whole box or a corner
 enum _CropDragMode { move, topLeft, topRight, bottomLeft, bottomRight }
 
-// The crop widget (Ang crop widget)
+// The crop widget
 class ScanSelectionOverlay extends StatefulWidget {
   const ScanSelectionOverlay({
     super.key,
@@ -68,7 +67,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     }
   }
 
-  // Saves the box in photo pixels (Sine-save ang box)
+  // Saves the box in photo pixels
   void _rememberImageRegion(Rect region, Size overlaySize) {
     final Size? imageSize = widget.imageSize;
 
@@ -220,7 +219,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     return visible.isEmpty ? null : visible;
   }
 
-  // Starting box size (Unang laki ng box)
+  // Starting box size
   Rect _createDefaultRegion(Size overlaySize) {
     final double maximumHorizontalInset = math.max(
       0,
@@ -252,7 +251,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     );
   }
 
-  // Finger down (Pagdampi ng daliri)
+  // Finger down
   void _startDragging(Offset position, Size overlaySize) {
     final Rect? selectedRegion = _selectedRegion;
 
@@ -279,7 +278,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     });
   }
 
-  // Finger moves (Paggalaw ng daliri)
+  // Finger moves
   void _updateDragging(Offset position, Size overlaySize) {
     final _CropDragMode? dragMode = _activeDragMode;
 
@@ -383,7 +382,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     });
   }
 
-  // Finger up (Pag-angat ng daliri)
+  // Finger up
   void _finishDragging() {
     final Rect? selectedRegion = _selectedRegion;
 
@@ -433,7 +432,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     return null;
   }
 
-  // Keeps inside the photo (Nananatili sa loob ng litrato)
+  // Keeps inside the photo
   Offset _restrictToBounds(Offset position, Size overlaySize) {
     return Offset(
       position.dx.clamp(0, overlaySize.width).toDouble(),
@@ -441,7 +440,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     );
   }
 
-  // Keeps a minimum size (May pinakamaliit na laki)
+  // Keeps a minimum size
   Rect _constrainRegion(Rect region, Size overlaySize) {
     if (overlaySize.isEmpty) {
       return Rect.zero;
@@ -476,7 +475,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
     return Rect.fromLTWH(left, top, width, height);
   }
 
-  // Reset button action (Pag-reset)
+  // Reset button action
   void _resetSelection(Size overlaySize) {
     if (overlaySize.isEmpty) {
       widget.onSelectionCleared();
@@ -498,7 +497,7 @@ class _ScanSelectionOverlayState extends State<ScanSelectionOverlay> {
   }
 }
 
-// Reset button (Button na pang-reset)
+// Reset button
 class _ResetCropButton extends StatelessWidget {
   const _ResetCropButton({required this.onPressed});
 
@@ -553,7 +552,7 @@ class _ResetCropButton extends StatelessWidget {
   }
 }
 
-// Draws the box, grid and handles (Iginuguhit ang box)
+// Draws the box, grid and handles
 class _SelectionPainter extends CustomPainter {
   const _SelectionPainter({
     required this.selectedRegion,
