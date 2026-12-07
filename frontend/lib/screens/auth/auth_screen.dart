@@ -1,3 +1,6 @@
+// GUIDE: Welcome screen: choose Sign in, Sign up, or Continue as guest.
+// TAGALOG: Welcome screen: pumili ng Sign in, Sign up, o Guest.
+
 import 'package:flutter/material.dart';
 
 import '../../styles/screens/auth/auth_screen_styles.dart';
@@ -7,6 +10,7 @@ import 'guest_setup_screen.dart';
 import 'signin_screen.dart';
 import 'signup_screen.dart';
 
+// Welcome screen widget (Widget ng welcome screen)
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -19,12 +23,14 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   bool _isRestoringGuest = false;
 
+  // Opens another screen (Nagbubukas ng ibang screen)
   void _openScreen(BuildContext context, Widget screen) {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (BuildContext context) => screen));
   }
 
+  // Guest button: use saved guest or go to guest setup (Guest: gamitin ang naka-save o mag-setup)
   Future<void> _continueAsGuest() async {
     if (_isRestoringGuest) {
       return;
@@ -182,6 +188,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi ng screen)
   Widget _buildLogo() {
     return Container(
       width: AuthStyles.logoContainerSize,
@@ -312,6 +319,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 }
 
+// Decorations and small widgets below (Mga palamuti at maliliit na widget)
 class _BackgroundCircle extends StatelessWidget {
   const _BackgroundCircle({required this.size});
 

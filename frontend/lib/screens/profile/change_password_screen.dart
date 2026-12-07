@@ -1,3 +1,6 @@
+// GUIDE: Change password screen for signed-in email accounts.
+// TAGALOG: Pagpalit ng password para sa email account.
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,6 +11,7 @@ import '../../styles/screens/profile/change_password_screen_styles.dart';
 import '../../utils/form_keyboard.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
+// Change password widget (Widget ng pagpalit ng password)
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
 
@@ -50,6 +54,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     super.dispose();
   }
 
+  // Form checks below (Pagsuri ng form)
   String? _validateCurrentPassword(String? value) {
     if (value == null || value.isEmpty) {
       return ChangePasswordScreenStyles.currentPasswordRequired;
@@ -90,6 +95,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return null;
   }
 
+  // Sends old + new password to the backend (Ipinapadala ang luma at bagong password)
   Future<void> _submitPasswordChange() async {
     if (_isSubmitting) {
       return;
@@ -177,6 +183,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     }
   }
 
+  // Reads the server reply (Binabasa ang sagot)
   Map<String, dynamic> _decodeResponseBody(String responseBody) {
     if (responseBody.trim().isEmpty) {
       return <String, dynamic>{};
@@ -199,6 +206,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return <String, dynamic>{};
   }
 
+  // "Password changed" dialog (Dialog na napalitan na)
   Future<void> _showSuccessDialog() async {
     await showDialog<void>(
       context: context,
@@ -243,6 +251,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
+  // Google accounts change password in Google (Sa Google magpalit ng password)
   Future<void> _showGooglePasswordDialog() async {
     await showDialog<void>(
       context: context,
@@ -286,6 +295,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
+  // Shows a message at the bottom (Mensahe sa baba)
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -327,6 +337,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
+  // UI parts below (Mga bahagi ng screen)
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -526,6 +537,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 }
 
+// Small widgets below (Maliliit na widget)
 class _PasswordField extends StatelessWidget {
   const _PasswordField({
     required this.controller,

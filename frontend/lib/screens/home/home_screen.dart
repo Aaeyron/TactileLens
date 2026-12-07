@@ -1,3 +1,6 @@
+// GUIDE: Home tab: greeting, quick scan button, shortcuts, and recent materials.
+// TAGALOG: Home tab: pagbati, mabilis na scan, shortcut, at bagong materials.
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -71,6 +74,7 @@ abstract final class _HomeText {
   static const String pngFileType = 'png';
 }
 
+// Home widget (Widget ng Home)
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -103,6 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isGuestSession = false;
   String? _errorMessage;
 
+  // Loads data on open (uses cache first) (Nilo-load ang data, cache muna)
   @override
   void initState() {
     super.initState();
@@ -130,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  // Saves data for faster reopening (Itinatago para mabilis buksan ulit)
   void _storeInCache() {
     widget.cache.home = (
       displayName: _displayName,
@@ -139,6 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Loads user name and recent materials (Kinukuha ang pangalan at bagong materials)
   /// With [showLoading] false (a background refresh of cached data), the
   /// current content stays visible and a failed refresh keeps it.
   Future<void> _loadHomeData({bool showLoading = true}) async {
@@ -204,6 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return normalizedValue.isEmpty ? fallback : normalizedValue;
   }
 
+  // Newest materials first (Pinakabago muna)
   List<MaterialModel> get _recentMaterials {
     final List<MaterialModel> materials = List<MaterialModel>.from(_materials);
 
@@ -216,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList(growable: false);
   }
 
+  // Time like "2h ago" (Oras tulad ng "2h ago")
   String _formatRelativeTime(DateTime value) {
     final DateTime date = value.toLocal();
     final DateTime now = DateTime.now();
@@ -240,6 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return MaterialLocalizations.of(context).formatMediumDate(date);
   }
 
+  // Helpers below pick label, icon and preview (Pumipili ng label, icon, preview)
   String _getMaterialCategory(MaterialModel material) {
     final String content = material.recognizedContent.toLowerCase();
 
@@ -287,6 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return material.filePath.trim().isNotEmpty;
   }
 
+  // Greeting text under the name (Text ng pagbati)
   String _greetingDescription() {
     if (_role.toLowerCase() == _HomeText.educatorRole) {
       return _HomeText.educatorGreetingDescription;
@@ -329,6 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
   Widget _buildHeaderSection(BuildContext context) {
     final double statusBarHeight = MediaQuery.viewPaddingOf(context).top;
 
@@ -623,6 +635,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+// Small widgets below: cards, thumbnails, loading skeletons (Maliliit na widget: card, thumbnail, loading)
 class _CompactActionCard extends StatelessWidget {
   const _CompactActionCard({
     required this.icon,

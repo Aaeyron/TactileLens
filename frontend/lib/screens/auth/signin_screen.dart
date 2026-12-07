@@ -1,3 +1,6 @@
+// GUIDE: Sign in screen: email + password, Google sign-in, or guest.
+// TAGALOG: Sign in: email at password, Google, o guest.
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -12,6 +15,7 @@ import 'forgot_password_screen.dart';
 import 'guest_setup_screen.dart';
 import 'signup_screen.dart';
 
+// Sign in widget (Widget ng sign in)
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -32,6 +36,7 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _isGoogleSigningIn = false;
   bool _isRestoringGuest = false;
 
+  // True while signing in (Totoo habang nagsa-sign in)
   bool get _isBusy {
     return _isSigningIn || _isGoogleSigningIn || _isRestoringGuest;
   }
@@ -44,6 +49,7 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
+  // Google sign-in -> backend -> save session (Google -> backend -> i-save ang session)
   Future<void> _signInWithGoogle() async {
     if (_isBusy) {
       return;
@@ -182,6 +188,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  // Email sign-in -> backend -> save session (Email -> backend -> i-save ang session)
   Future<void> _signIn() async {
     if (_isBusy) {
       return;
@@ -325,6 +332,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  // Helpers below read the server reply (Mga katulong sa pagbasa ng sagot)
   Map<String, dynamic> _decodeResponse(String responseBody) {
     if (responseBody.trim().isEmpty) {
       return <String, dynamic>{};
@@ -385,6 +393,7 @@ class _SignInScreenState extends State<SignInScreen> {
     return null;
   }
 
+  // Tells the user this account uses Google sign-in (Sinasabing Google ang gamit ng account)
   Future<bool> _showGoogleSignInRequiredDialog() async {
     if (!mounted) {
       return false;
@@ -457,6 +466,7 @@ class _SignInScreenState extends State<SignInScreen> {
     return shouldContinue ?? false;
   }
 
+  // Shows a message at the bottom (Mensahe sa baba)
   void _showMessage(String message) {
     if (!mounted) {
       return;
@@ -478,6 +488,7 @@ class _SignInScreenState extends State<SignInScreen> {
       );
   }
 
+  // Go to Forgot password (Punta sa Forgot password)
   void _openForgotPassword() {
     if (_isBusy) {
       return;
@@ -494,6 +505,7 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
+  // Go to Sign up (Punta sa Sign up)
   void _openSignUp() {
     if (_isSigningIn) {
       return;
@@ -508,6 +520,7 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
+  // Use guest mode (Gamitin ang guest)
   Future<void> _continueAsGuest() async {
     if (_isBusy) {
       return;
@@ -562,6 +575,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  // Show / hide password (Ipakita o itago ang password)
   void _togglePasswordVisibility() {
     setState(() {
       isPasswordVisible = !isPasswordVisible;
@@ -645,6 +659,7 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
+  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
   Widget _buildBackButton(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
@@ -905,6 +920,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
+// Decorations below (Mga palamuti)
 class _BackgroundCircle extends StatelessWidget {
   const _BackgroundCircle({required this.size});
 
@@ -1033,6 +1049,7 @@ class _BottomIllustration extends StatelessWidget {
   }
 }
 
+// Sign in error (Error sa sign in)
 class SignInException implements Exception {
   const SignInException(this.message);
 

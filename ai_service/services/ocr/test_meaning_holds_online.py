@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for meaning holds online. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa meaning holds online. Tinitiyak na tama pa rin ang code.
+
 """Online holds for math whose Braille would read as another formula.
 
 The rules and reasons are the app's on-device holds; the shared fixture

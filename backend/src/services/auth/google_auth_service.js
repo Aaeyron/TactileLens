@@ -1,5 +1,9 @@
+// GUIDE: Checks the Google sign-in token from the app with Google.
+// TAGALOG: Sinusuri sa Google ang sign-in token galing sa app.
+
 const { OAuth2Client } = require("google-auth-library");
 
+// Error type for Google sign-in problems (Uri ng error para sa Google sign-in)
 class GoogleAuthServiceError extends Error {
   constructor(message, code) {
     super(message);
@@ -11,6 +15,7 @@ class GoogleAuthServiceError extends Error {
 
 const googleClient = new OAuth2Client();
 
+// Reads the Google client id from .env (Kinukuha ang Google client id sa .env)
 const getGoogleClientId = () => {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
 
@@ -24,10 +29,12 @@ const getGoogleClientId = () => {
   return clientId;
 };
 
+// Safe text reader (Ligtas na pagbasa ng text)
 const readString = (value) => {
   return typeof value === "string" ? value.trim() : "";
 };
 
+// Verifies the token and returns email, name, Google id (Sinusuri ang token at ibinabalik ang email, pangalan, id)
 const verifyGoogleIdToken = async (idToken) => {
   const normalizedToken = readString(idToken);
 
@@ -98,6 +105,7 @@ const verifyGoogleIdToken = async (idToken) => {
   }
 };
 
+// Used by auth_controller.js (Ginagamit ng auth_controller.js)
 module.exports = {
   GoogleAuthServiceError,
   verifyGoogleIdToken,

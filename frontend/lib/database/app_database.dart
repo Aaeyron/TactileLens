@@ -1,6 +1,10 @@
+// GUIDE: Local SQLite database on the phone (used by guest/offline mode).
+// TAGALOG: Lokal na SQLite database sa phone (para sa guest o offline).
+
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+// Opens one shared database (Iisang database ang binubuksan)
 class AppDatabase {
   AppDatabase._();
 
@@ -26,6 +30,7 @@ class AppDatabase {
     return initializedDatabase;
   }
 
+  // Opens or creates the database file (Binubuksan o ginagawa ang database file)
   Future<Database> _initializeDatabase() async {
     final String databaseDirectory = await getDatabasesPath();
 
@@ -40,10 +45,12 @@ class AppDatabase {
     );
   }
 
+  // Turns on foreign keys (Binubuksan ang foreign keys)
   Future<void> _configureDatabase(Database database) async {
     await database.execute('PRAGMA foreign_keys = ON');
   }
 
+  // Creates all tables on first install (Ginagawa ang mga table sa unang install)
   Future<void> _createDatabase(Database database, int version) async {
     await database.execute('''
       CREATE TABLE material_folders (
@@ -107,6 +114,7 @@ source_image_path TEXT,
     await _createFolderIndexes(database);
   }
 
+  // Updates old tables when the app updates (Ina-update ang lumang table)
   Future<void> _upgradeDatabase(
     Database database,
     int oldVersion,
@@ -236,6 +244,7 @@ source_image_path TEXT,
     }
   }
 
+  // Speeds up folder searches (Pinapabilis ang paghahanap ng folder)
   Future<void> _createFolderIndexes(Database database) async {
     await database.execute('''
       CREATE INDEX IF NOT EXISTS
@@ -250,6 +259,7 @@ source_image_path TEXT,
     ''');
   }
 
+  // Speeds up History searches (Pinapabilis ang paghahanap sa History)
   Future<void> _createHistoryIndexes(Database database) async {
     await database.execute('''
     CREATE INDEX IF NOT EXISTS
@@ -258,6 +268,7 @@ source_image_path TEXT,
   ''');
   }
 
+  // Closes the database (Isinasara ang database)
   Future<void> close() async {
     final Database? currentDatabase = _database;
 

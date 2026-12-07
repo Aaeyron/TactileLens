@@ -1,3 +1,6 @@
+// GUIDE: Controls the phone camera: open, take photo, flash, focus.
+// TAGALOG: Kumokontrol sa camera: buksan, kumuha ng litrato, flash, focus.
+
 import 'dart:async';
 import 'dart:io';
 
@@ -8,6 +11,7 @@ import 'package:flutter/services.dart';
 
 import 'image_orientation_service.dart';
 
+// Camera helper (Katulong sa camera)
 class CameraService {
   CameraService({
     @visibleForTesting Future<List<CameraDescription>> Function()? loadCameras,
@@ -68,6 +72,7 @@ class CameraService {
   // Initialize Camera
   // ============================================================
 
+  // Opens the back camera (Binubuksan ang camera sa likod)
   Future<void> initialize() {
     if (isInitialized) {
       return Future<void>.value();
@@ -84,6 +89,7 @@ class CameraService {
     return _opening = _open(_generation);
   }
 
+  // Real opening steps (Mismong pagbukas)
   Future<void> _open(int generation) async {
     final Completer<void> release = Completer<void>();
     final Future<void> previousRelease = _cameraReleased;
@@ -150,6 +156,7 @@ class CameraService {
   // Capture Image
   // ============================================================
 
+  // Takes a photo (Kumukuha ng litrato)
   Future<File> captureImage({required DeviceOrientation orientation}) async {
     final CameraController? cameraController = _controller;
 
@@ -203,6 +210,7 @@ class CameraService {
   // Normalize Captured Orientation
   // ============================================================
 
+  // Fixes rotation of the photo (Inaayos ang ikot ng litrato)
   /// The shared orientation step (also used for gallery images): EXIF
   /// applied and removed, and the camera rules for a phone held sideways
   /// or upside-down; saved as a metadata-free PNG. Runs off the UI isolate.
@@ -240,6 +248,7 @@ class CameraService {
   // Flash
   // ============================================================
 
+  // Flash on/off (Bukas/sara ang flash)
   Future<void> toggleFlash() async {
     final CameraController? cameraController = _controller;
 
@@ -261,6 +270,7 @@ class CameraService {
   // Tap to Focus
   // ============================================================
 
+  // Tap to focus (Pindutin para mag-focus)
   Future<void> focusOnPoint(Offset point, Size previewSize) async {
     final CameraController? cameraController = _controller;
 
@@ -294,6 +304,7 @@ class CameraService {
   // Dispose Camera
   // ============================================================
 
+  // Closes the camera (Isinasara ang camera)
   Future<void> dispose() async {
     final CameraController? cameraController = _controller;
 

@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for block ordering. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa block ordering. Tinitiyak na tama pa rin ang code.
+
 import types
 import unittest
 

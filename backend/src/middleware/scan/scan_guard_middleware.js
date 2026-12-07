@@ -1,3 +1,6 @@
+// GUIDE: Protects online scanning: scan limits per user, one scan at a time, no double scans.
+// TAGALOG: Bantay sa online scan: limit kada user, isang scan lang sabay, walang dobleng scan.
+
 // ==========================
 // Scan guard: per-user limits, one scan at a time, Idempotency-Key
 // ==========================
@@ -11,8 +14,10 @@
 // A repeated request with the same key gets the saved answer instead of a
 // second scan. Requests without a key are still limited and locked.
 
+// Allowed format of the scan key (Tamang anyo ng scan key)
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,128}$/;
 
+// Messages shown when the limit is reached (Mensahe kapag naabot ang limit)
 const LIMIT_MESSAGES = {
   scan_hourly_limit: "You have reached the online scan limit for this hour.",
   scan_daily_limit: "You have reached the online scan limit for today.",
@@ -21,6 +26,7 @@ const LIMIT_MESSAGES = {
 // A saved answer can be 50 KB or more. Sent while the app was still
 // uploading the image, it reached the app cut off on Render (36,599 of
 // 50,263 bytes), so it is sent once the image has been read and dropped.
+// Sends the reply only after the whole upload is read (Sumasagot lang kapag tapos nang mabasa ang upload)
 const replyAfterUpload = (req, reply) => {
   if (req.readableEnded) {
     return reply();
@@ -42,6 +48,7 @@ const replyAfterUpload = (req, reply) => {
   return undefined;
 };
 
+// Makes the guard function used before scanning (Gumagawa ng bantay bago mag-scan)
 const createScanGuard = ({ store, now = Date.now }) =>
   async function scanGuard(req, res, next) {
     const userId = req.user.id;
@@ -101,6 +108,7 @@ const createScanGuard = ({ store, now = Date.now }) =>
     // upload error), release the lock without saving anything. Once the
     // controller has started a scan it always calls complete, even if the
     // app disconnects, so the lock is held until the AI call is over.
+    // Frees the lock when the scan ends (Binubuksan ulit ang lock pag tapos ang scan)
     const release = () => {
       if (settled || req.scanStarted) return;
       settled = true;
@@ -113,6 +121,7 @@ const createScanGuard = ({ store, now = Date.now }) =>
     return next();
   };
 
+// Used in scan_routes.js (Ginagamit sa scan_routes.js)
 module.exports = {
   createScanGuard,
 };

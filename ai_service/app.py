@@ -1,3 +1,6 @@
+# GUIDE: Starting point of the Python AI service (FastAPI). Receives the image, runs OCR, returns text + Braille.
+# TAGALOG: Simula ng Python AI service. Tumatanggap ng larawan, nagpapatakbo ng OCR, nagbabalik ng text at Braille.
+
 import logging
 import os
 import time
@@ -61,6 +64,7 @@ ALLOWED_IMAGE_EXTENSIONS = {
 }
 
 
+# Finds if the image is JPG/PNG/... by its first bytes (Inaalam kung JPG/PNG gamit ang unang bytes)
 def detect_image_extension(image_bytes: bytes) -> Optional[str]:
     """Identify the real image type from the file's first bytes."""
     if image_bytes.startswith(b"\xff\xd8\xff"):
@@ -85,6 +89,7 @@ def detect_image_extension(image_bytes: bytes) -> Optional[str]:
     return None
 
 
+# Runs once on start (load OCR + Braille) and once on stop (Tumatakbo pag-start at pag-stop ng server)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     UPLOAD_DIR.mkdir(
@@ -127,6 +132,7 @@ app.add_middleware(
 )
 
 
+# GET /health: shows if the service is ready (Ipinapakita kung handa na ang service)
 @app.get("/health")
 async def health_check() -> dict:
     service: PaddleOcrVlService = (
@@ -143,6 +149,7 @@ async def health_check() -> dict:
     }
 
 
+# GET /api/ocr-source/{name}: gives the saved image to the online OCR (Ibinibigay ang naka-save na larawan sa online OCR)
 @app.get("/api/ocr-source/{name}")
 async def ocr_source(name: str) -> Response:
     """An image waiting for Baidu to download it (hosted OCR by link).
@@ -174,6 +181,7 @@ async def ocr_source(name: str) -> Response:
     )
 
 
+# POST /api/scan-document: main scan, image in -> blocks with text + Braille out (Pangunahing scan: larawan papasok, text at Braille palabas)
 @app.post("/api/scan-document")
 async def scan_document(
     image: UploadFile = File(...),

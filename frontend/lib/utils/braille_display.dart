@@ -1,3 +1,6 @@
+// GUIDE: Helpers to show and copy Braille text correctly.
+// TAGALOG: Katulong sa pagpapakita at pagkopya ng Braille.
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,16 +17,19 @@ import 'package:flutter/services.dart';
 const String _blankCell = '⠀';
 const String _breakOpportunity = '​';
 
+// Braille text for the screen (Braille para sa screen)
 /// [braille] ready to draw: it can wrap only between words.
 String brailleForDisplay(String braille) {
   return braille.replaceAll(_blankCell, '$_blankCell$_breakOpportunity');
 }
 
+// Back to the original Braille (Ibinabalik sa orihinal)
 /// Undoes [brailleForDisplay], for text copied from the screen.
 String brailleFromDisplay(String text) {
   return text.replaceAll(_breakOpportunity, '');
 }
 
+// Long-press menu with Copy (Menu kapag matagal na pinindot)
 /// Context menu for selectable Braille drawn with [brailleForDisplay]: the
 /// usual buttons, but Copy puts the Braille on the clipboard without the
 /// zero-width spaces.
@@ -50,6 +56,7 @@ Widget brailleContextMenu(
   );
 }
 
+// Copies the selected Braille (Kinokopya ang napiling Braille)
 /// Copies the selected Braille without the zero-width spaces.
 @visibleForTesting
 Future<void> copyDisplayedBraille(EditableTextState editableTextState) async {

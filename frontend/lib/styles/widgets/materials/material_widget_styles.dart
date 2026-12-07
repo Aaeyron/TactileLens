@@ -1,5 +1,9 @@
+// GUIDE: Look of the material widget: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
+// TAGALOG: Itsura ng material widget: kulay, laki, espasyo, font. Dito binabago ang disenyo.
+
 import 'package:flutter/material.dart';
 
+// All style values for this widget (Lahat ng style value)
 class MaterialWidgetStyles {
   const MaterialWidgetStyles._();
 

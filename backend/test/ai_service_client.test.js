@@ -1,3 +1,6 @@
+// GUIDE: Automatic tests for ai service client. Run with: npm test (in backend).
+// TAGALOG: Awtomatikong test para sa ai service client. Tinitiyak na tama pa rin ang code.
+
 const { test, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 

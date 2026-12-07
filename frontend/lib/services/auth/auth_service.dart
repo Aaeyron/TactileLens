@@ -1,3 +1,6 @@
+// GUIDE: Calls the backend for login, sign up and password changes.
+// TAGALOG: Tumatawag sa backend para sa login, sign up at password.
+
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -20,6 +23,7 @@ class AuthService {
   // Register Local User
   // ==========================
 
+  // POST /register
   static Future<http.Response> registerUser({
     required String firstName,
     required String lastName,
@@ -46,6 +50,7 @@ class AuthService {
   // Login Local User
   // ==========================
 
+  // POST /login
   static Future<http.Response> loginUser({
     required String email,
     required String password,
@@ -66,6 +71,7 @@ class AuthService {
   // Request Password Reset
   // ==========================
 
+  // POST /forgot-password (sends code / nagpapadala ng code)
   static Future<http.Response> requestPasswordReset({required String email}) {
     final Uri url = Uri.parse('$baseUrl/api/auth/forgot-password');
 
@@ -80,6 +86,7 @@ class AuthService {
   // Reset Password
   // ==========================
 
+  // POST /reset-password
   static Future<http.Response> resetPassword({
     required String email,
     required String resetCode,
@@ -102,6 +109,7 @@ class AuthService {
   // Change Password
   // ==========================
 
+  // PATCH /password (needs token / kailangan ng token)
   static Future<http.Response> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -131,6 +139,7 @@ class AuthService {
   // Register With Google
   // ==========================
 
+  // POST /google/register
   static Future<http.Response> registerWithGoogle({
     required String idToken,
     required String role,
@@ -151,6 +160,7 @@ class AuthService {
   // Sign In With Google
   // ==========================
 
+  // POST /google/login
   static Future<http.Response> loginWithGoogle({required String idToken}) {
     final Uri url = Uri.parse('$baseUrl/api/auth/google/login');
 

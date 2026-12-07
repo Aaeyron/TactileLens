@@ -1,3 +1,6 @@
+# GUIDE: OCR engine: reads the page image into blocks (text, formula, table) with their positions.
+# TAGALOG: OCR engine: binabasa ang larawan at hinahati sa mga block.
+
 import os
 import tempfile
 import threading
@@ -41,6 +44,7 @@ from services.ocr.table_content_parser import (
 )
 
 
+# Main OCR service (local model or online API) (Pangunahing OCR service)
 class PaddleOcrVlService:
     """Reusable and optimized PaddleOCR-VL recognition service."""
 
@@ -96,6 +100,7 @@ class PaddleOcrVlService:
     OFFICIAL_API_ENGINE = "official_api"
     ENGINES = frozenset({LOCAL_ENGINE, OFFICIAL_API_ENGINE})
 
+    # Reads settings and loads the chosen engine (Binabasa ang settings at nilo-load ang engine)
     def __init__(self) -> None:
         self.pipeline_version = os.getenv(
             "PADDLEOCR_PIPELINE_VERSION",
@@ -185,6 +190,7 @@ class PaddleOcrVlService:
 
         print("PaddleOCR-VL initialized in " f"{initialization_seconds:.2f} seconds.")
 
+    # Main: image -> list of blocks with text + Braille (Larawan papuntang block na may text at Braille)
     def scan_document(
         self,
         image_path: Path,
@@ -285,6 +291,7 @@ class PaddleOcrVlService:
                 original_image_path=image_path,
             )
 
+    # Runs the OCR engine (Pinapatakbo ang OCR)
     def _recognize(
         self,
         image_path: Path,
@@ -307,6 +314,7 @@ class PaddleOcrVlService:
             )
         )
 
+    # Fixes rotation and size before OCR (Inaayos ang ikot at laki)
     def _prepare_image(
         self,
         image_path: Path,
@@ -382,6 +390,7 @@ class PaddleOcrVlService:
             temporary_path.unlink(missing_ok=True)
             raise
 
+    # Turns one OCR page into plain data (Ginagawang simpleng data ang page)
     def _serialize_page(
         self,
         result: Any,
@@ -457,6 +466,7 @@ class PaddleOcrVlService:
             "blocks": blocks,
         }
 
+    # Turns one block into data + Braille + safety checks (Block papuntang data at Braille)
     def _serialize_block(
         self,
         block: dict[str, Any],
@@ -611,6 +621,7 @@ class PaddleOcrVlService:
             "review_reason": review.reason,
         }
 
+    # Logs held formulas (Nililista ang naka-hold na formula)
     def _log_formula_reviews(
         self,
         blocks: list[dict[str, Any]],
@@ -655,6 +666,7 @@ class PaddleOcrVlService:
         for block in held + held_text:
             print(f"  Block {block['id']}: {block['review_reason']}")
 
+    # Box position as 0-1 values (Posisyon ng box)
     def _normalized_bbox(
         self,
         block: dict[str, Any],
@@ -706,6 +718,7 @@ class PaddleOcrVlService:
 
         return []
 
+    # Shape points as 0-1 values (Mga punto ng hugis)
     def _normalized_polygon(
         self,
         block: dict[str, Any],
@@ -741,6 +754,7 @@ class PaddleOcrVlService:
             [left, bottom],
         ]
 
+    # Number or default (Numero o default)
     @staticmethod
     def _integer_or_default(
         value: Any,
@@ -751,6 +765,7 @@ class PaddleOcrVlService:
         except (TypeError, ValueError):
             return default
 
+    # Positive number or default (Positibong numero o default)
     @staticmethod
     def _positive_integer_or_default(
         value: Any,
@@ -768,6 +783,7 @@ class PaddleOcrVlService:
 
         return parsed_value if parsed_value > 0 else default
 
+    # Deletes the temp image file (Binubura ang pansamantalang larawan)
     def _remove_temporary_image(
         self,
         optimized_image_path: Path | None,
@@ -785,6 +801,7 @@ class PaddleOcrVlService:
         except OSError as error:
             print("Unable to delete temporary OCR image: " f"{error}")
 
+    # Converts numpy values to normal Python (Ginagawang normal na Python value)
     def _to_builtin(
         self,
         value: Any,
@@ -803,6 +820,7 @@ class PaddleOcrVlService:
 
         return value
 
+    # Reads a positive number from .env (Positibong numero mula .env)
     @staticmethod
     def _read_positive_integer(
         name: str,
@@ -820,6 +838,7 @@ class PaddleOcrVlService:
 
         return value if value > 0 else default
 
+    # Reads a number within limits from .env (Numero na may hangganan)
     @staticmethod
     def _read_bounded_integer(
         name: str,
@@ -838,6 +857,7 @@ class PaddleOcrVlService:
             min(maximum, value),
         )
 
+    # Reads true/false from .env (true/false mula .env)
     @staticmethod
     def _read_boolean(
         name: str,
@@ -863,6 +883,7 @@ class PaddleOcrVlService:
             "on",
         }
 
+    # Shows bytes as KB/MB (Ipinapakita bilang KB/MB)
     @staticmethod
     def _format_bytes(
         size: int,

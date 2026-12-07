@@ -1,3 +1,6 @@
+// GUIDE: Double-checks the real content of an uploaded file (not only its name).
+// TAGALOG: Sinusuri ang totoong laman ng file, hindi lang ang pangalan nito.
+
 const fs = require("fs/promises");
 const path = require("path");
 
@@ -12,6 +15,7 @@ const FILE_SIGNATURES = {
   ".png": [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
 };
 
+// Reads the first bytes of the file (Binabasa ang unang bytes ng file)
 const readHeader = async (filePath, length) => {
   const handle = await fs.open(filePath, "r");
 
@@ -25,6 +29,7 @@ const readHeader = async (filePath, length) => {
   }
 };
 
+// Compares those bytes with known file types (PDF, PNG...) (Ikinukumpara sa kilalang uri ng file)
 const matchesAnySignature = (header, signatures) =>
   signatures.some(
     (signature) =>
@@ -36,6 +41,7 @@ const matchesAnySignature = (header, signatures) =>
 // Validate Saved File Content
 // ==========================
 
+// Rejects a file whose content does not match its type (Tinatanggihan ang file kapag hindi tugma ang laman)
 const validateMaterialFileContent = async (req, res, next) => {
   if (!req.file) {
     return next();
@@ -62,6 +68,7 @@ const validateMaterialFileContent = async (req, res, next) => {
   });
 };
 
+// Used in material_routes.js (Ginagamit sa material_routes.js)
 module.exports = {
   validateMaterialFileContent,
 };

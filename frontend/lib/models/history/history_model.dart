@@ -1,7 +1,11 @@
+// GUIDE: Data of a saved History scan, and of one page of the History list.
+// TAGALOG: Data ng isang naka-save na scan at ng isang page ng listahan.
+
 import 'dart:convert';
 
 import '../ai/scan_processing_mode.dart';
 
+// One saved scan (Isang naka-save na scan)
 class HistoryRecord {
   const HistoryRecord({
     required this.id,
@@ -39,6 +43,7 @@ class HistoryRecord {
     return ScanProcessingMode.fromPipelineVersion(pipelineVersion);
   }
 
+  // Builds from JSON (Mula sa JSON)
   factory HistoryRecord.fromJson(Map<String, dynamic> json) {
     return HistoryRecord(
       id: _requiredInteger(json['id'], 'History ID'),
@@ -57,6 +62,7 @@ class HistoryRecord {
     );
   }
 
+  // Copy with a new title (Kopya na may bagong title)
   HistoryRecord copyWith({String? title}) {
     return HistoryRecord(
       id: id,
@@ -75,6 +81,7 @@ class HistoryRecord {
     );
   }
 
+  // Helpers below read the JSON safely (Mga katulong sa ligtas na pagbasa ng JSON)
   static int _requiredInteger(dynamic value, String fieldName) {
     final parsedValue = value is num
         ? value.toInt()
@@ -156,6 +163,7 @@ class HistoryRecord {
   }
 }
 
+// Page number info (Impormasyon ng page)
 class HistoryPagination {
   const HistoryPagination({
     required this.page,
@@ -178,6 +186,7 @@ class HistoryPagination {
     );
   }
 
+  // True if more pages exist (Totoo kung may susunod pa)
   bool get hasNextPage => page < totalPages;
 
   static int _readInteger(dynamic value, {int fallback = 0}) {
@@ -189,6 +198,7 @@ class HistoryPagination {
   }
 }
 
+// Records + page info together (Mga record at page info)
 class HistoryPage {
   const HistoryPage({required this.records, required this.pagination});
 

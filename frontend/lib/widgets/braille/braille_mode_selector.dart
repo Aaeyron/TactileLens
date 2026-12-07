@@ -1,3 +1,6 @@
+// GUIDE: The UEB / Nemeth buttons.
+// TAGALOG: Ang mga button ng UEB at Nemeth.
+
 import 'package:flutter/material.dart';
 
 import '../../models/braille/braille_mode.dart';
@@ -14,6 +17,7 @@ enum BrailleModeSelectorLayout {
   buttons,
 }
 
+// Mode switch widget (Widget pampalit ng mode)
 /// Braille 1 / Braille 2 choice with a short note when Braille 1 is not
 /// available. The choices wrap, so they fit at large system font sizes.
 class BrailleModeSelector extends StatelessWidget {
@@ -60,6 +64,7 @@ class BrailleModeSelector extends StatelessWidget {
   bool get _showFallbackBanner =>
       showFallbackNote && availability == BrailleModeAvailability.available;
 
+  // Label like "Saved in UEB" (Label ng naka-save na mode)
   static String savedLabelFor(BrailleMode mode) {
     final String grade = mode == BrailleMode.uncontracted
         ? BrailleModeSelectorStyles.uncontractedLabel
@@ -68,6 +73,7 @@ class BrailleModeSelector extends StatelessWidget {
     return '${BrailleModeSelectorStyles.savedInPrefix} $grade';
   }
 
+  // Draws the buttons (Iginuguhit ang mga button)
   @override
   Widget build(BuildContext context) {
     final String? note = _note;
@@ -153,6 +159,7 @@ class BrailleModeSelector extends StatelessWidget {
   }
 }
 
+// Note when a mode is not available (Paalala kapag walang mode)
 /// Shown when Braille 1 was requested but Braille 2 is on screen: a
 /// clearly visible banner, announced by screen readers when it appears.
 class _FallbackBanner extends StatelessWidget {
@@ -200,6 +207,7 @@ class _FallbackBanner extends StatelessWidget {
   }
 }
 
+// One big mode button (Isang button)
 /// A mode as a full button. Selected is filled with a check icon; not
 /// selected is outlined with no icon, so the state does not rely on color.
 class _ModeButton extends StatelessWidget {
@@ -250,6 +258,7 @@ class _ModeButton extends StatelessWidget {
   }
 }
 
+// One small mode chip (Isang maliit na chip)
 class _ModeChip extends StatelessWidget {
   const _ModeChip({
     required this.label,

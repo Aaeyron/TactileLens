@@ -1,9 +1,13 @@
+// GUIDE: Database queries for the History table.
+// TAGALOG: Mga query sa database para sa History table.
+
 const pool = require("../../config/database");
 
 // ==========================
 // Create History Record
 // ==========================
 
+// INSERT: saves a new scan (Nagse-save ng bagong scan)
 const createHistory = async ({
   userId,
   title,
@@ -79,6 +83,7 @@ const createHistory = async ({
 // Get User History
 // ==========================
 
+// SELECT: one page of the user's scans (Isang page ng scan ng user)
 const getHistoryByUser = async ({ userId, limit, offset }) => {
   const query = `
     SELECT
@@ -111,6 +116,7 @@ const getHistoryByUser = async ({ userId, limit, offset }) => {
 // Count User History
 // ==========================
 
+// COUNT: total scans of the user (Bilang ng lahat ng scan)
 const countHistoryByUser = async (userId) => {
   const query = `
     SELECT COUNT(*)::integer AS total
@@ -127,6 +133,7 @@ const countHistoryByUser = async (userId) => {
 // Get One Owned History Record
 // ==========================
 
+// SELECT: one scan by id (Isang scan gamit ang id)
 const getHistoryById = async ({ historyId, userId }) => {
   const query = `
     SELECT
@@ -157,6 +164,7 @@ const getHistoryById = async ({ historyId, userId }) => {
 // Update Owned History Title
 // ==========================
 
+// UPDATE: changes the title (Pinapalitan ang title)
 const updateHistoryTitle = async ({ historyId, userId, title }) => {
   const query = `
     UPDATE scan_history
@@ -190,6 +198,7 @@ const updateHistoryTitle = async ({ historyId, userId, title }) => {
 // Delete Owned History Record
 // ==========================
 
+// DELETE: removes the scan (Binubura ang scan)
 const deleteHistory = async ({ historyId, userId }) => {
   const query = `
     DELETE FROM scan_history
@@ -210,6 +219,7 @@ const deleteHistory = async ({ historyId, userId }) => {
 // Export
 // ==========================
 
+// Used by history_service.js (Ginagamit ng history_service.js)
 module.exports = {
   createHistory,
   getHistoryByUser,

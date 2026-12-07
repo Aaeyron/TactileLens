@@ -1,3 +1,6 @@
+// GUIDE: Handles Materials requests: upload, list, open, move to folder, delete, and download the file.
+// TAGALOG: Dito pinoproseso ang Materials: pag-upload, paglista, pagbukas, paglipat sa folder, pagbura at pag-download ng file.
+
 const fs = require("fs");
 
 const path = require("path");
@@ -10,16 +13,19 @@ const ALLOWED_SOURCE_TYPES = new Set(["uploaded_file", "scan_result"]);
 // Helpers
 // ==========================
 
+// Reads a required text field (Binabasa ang text na kailangan)
 const readRequiredText = (value) => {
   return typeof value === "string" ? value.trim() : "";
 };
 
+// Reads text that may be empty (Binabasa ang text na puwedeng walang laman)
 const readOptionalText = (value) => {
   const normalizedValue = readRequiredText(value);
 
   return normalizedValue.length > 0 ? normalizedValue : null;
 };
 
+// Reads a number that may be empty (Binabasa ang numero na puwedeng wala)
 const readOptionalNumber = (value) => {
   if (value === undefined || value === null || value === "") {
     return null;
@@ -30,6 +36,7 @@ const readOptionalNumber = (value) => {
   return Number.isFinite(parsedValue) ? parsedValue : null;
 };
 
+// Reads the scanned blocks sent as JSON (Binabasa ang mga block ng scan na JSON)
 const readDocumentBlocks = (value) => {
   if (value === undefined || value === null || value === "") {
     return [];
@@ -44,6 +51,7 @@ const readDocumentBlocks = (value) => {
   return parsedValue;
 };
 
+// Reads the pages sent as JSON (Binabasa ang mga page na JSON)
 const readDocumentPages = (value) => {
   if (value === undefined || value === null || value === "") {
     return [];
@@ -66,6 +74,7 @@ const readDocumentPages = (value) => {
   return parsedValue;
 };
 
+// Reads and checks the material id from the URL (Kinukuha at sinusuri ang id sa URL)
 const readMaterialId = (value) => {
   const materialId = Number(value);
 
@@ -76,6 +85,7 @@ const readMaterialId = (value) => {
   return materialId;
 };
 
+// Deletes the uploaded file if saving failed (Binubura ang na-upload na file kapag pumalya ang pag-save)
 const removeUploadedFile = async (file) => {
   if (!file?.path) {
     return;
@@ -97,6 +107,7 @@ const removeUploadedFile = async (file) => {
 // Upload Material
 // ==========================
 
+// POST: saves a new material file + its details (Sine-save ang bagong material at detalye nito)
 const uploadMaterial = async (req, res) => {
   let materialCreated = false;
 
@@ -193,6 +204,7 @@ const uploadMaterial = async (req, res) => {
 // Get All Owned Materials
 // ==========================
 
+// GET: list of the user's materials (Listahan ng materials ng user)
 const getAllMaterials = async (req, res) => {
   try {
     const materials = await materialService.getAllMaterials(req.user.id);
@@ -215,6 +227,7 @@ const getAllMaterials = async (req, res) => {
 // Get One Owned Material
 // ==========================
 
+// GET /:id: one material (Isang material)
 const getMaterialById = async (req, res) => {
   try {
     const materialId = readMaterialId(req.params.id);
@@ -256,6 +269,7 @@ const getMaterialById = async (req, res) => {
 // Move Owned Material to Folder
 // ==========================
 
+// PATCH /:id/folder: moves a material to a folder (Inililipat ang material sa folder)
 const moveMaterialToFolder = async (req, res) => {
   try {
     const materialId = readMaterialId(req.params.id);
@@ -324,6 +338,7 @@ const moveMaterialToFolder = async (req, res) => {
 // Delete One Owned Material
 // ==========================
 
+// DELETE /:id: deletes the material and its file (Binubura ang material at file nito)
 const deleteMaterial = async (req, res) => {
   try {
     const materialId = readMaterialId(req.params.id);
@@ -366,6 +381,7 @@ const deleteMaterial = async (req, res) => {
 // Public Material Shape
 // ==========================
 
+// Hides server-only fields (like file path) before sending (Itinatago ang mga field na pang-server lang)
 const toPublicMaterial = (material) => {
   if (!material) {
     return material;
@@ -392,6 +408,7 @@ const FILE_CONTENT_TYPES = {
   ".pdf": "application/pdf",
 };
 
+// GET /:id/file: sends the actual file to the app (Ipinapadala ang mismong file sa app)
 const getMaterialFile = async (req, res) => {
   const notFound = () =>
     res.status(404).json({
@@ -459,6 +476,7 @@ const getMaterialFile = async (req, res) => {
 // Export
 // ==========================
 
+// Functions used by material_routes.js (Ginagamit ng material_routes.js)
 module.exports = {
   uploadMaterial,
   getAllMaterials,

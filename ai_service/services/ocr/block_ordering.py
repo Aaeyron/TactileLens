@@ -1,3 +1,6 @@
+# GUIDE: Gives each scanned block its reading order and id.
+# TAGALOG: Binibigyan ng pagkakasunod at id ang bawat block.
+
 """Give every OCR block a unique reading order and id.
 
 PaddleOCR-VL can return block_order (and block_id) as null, for example
@@ -13,6 +16,7 @@ is none. Orders are then renumbered 1..n, so they are always unique.
 from typing import Any
 
 
+# Returns (order, id) for each block (Ibinabalik ang order at id ng bawat block)
 def assign_identities(raw_blocks: list[dict[str, Any]]) -> list[tuple[int, int]]:
     """Return a unique (id, order) for each block, in list order."""
 
@@ -22,6 +26,7 @@ def assign_identities(raw_blocks: list[dict[str, Any]]) -> list[tuple[int, int]]
     return list(zip(ids, orders))
 
 
+# Works out the reading order (Inaalam ang pagkakasunod ng pagbasa)
 def _assign_orders(raw_blocks: list[dict[str, Any]]) -> list[int]:
     sort_keys: list[tuple[float, int, int]] = []
     previous_order = float("-inf")
@@ -45,6 +50,7 @@ def _assign_orders(raw_blocks: list[dict[str, Any]]) -> list[int]:
     return orders
 
 
+# Works out unique ids (Inaalam ang natatanging id)
 def _assign_ids(raw_blocks: list[dict[str, Any]]) -> list[int]:
     received = [_integer_or_none(block.get("block_id")) for block in raw_blocks]
     used: set[int] = set()
@@ -68,6 +74,7 @@ def _assign_ids(raw_blocks: list[dict[str, Any]]) -> list[int]:
     return [block_id for block_id in ids if block_id is not None]
 
 
+# Number or None (Numero o wala)
 def _integer_or_none(value: Any) -> int | None:
     # Same conversion as PaddleOcrVlService._integer_or_default.
     if value is None:

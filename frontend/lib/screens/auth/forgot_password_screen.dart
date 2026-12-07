@@ -1,3 +1,6 @@
+// GUIDE: Forgot password: step 1 send code to email, step 2 enter code + new password.
+// TAGALOG: Nakalimutan ang password: 1) ipadala ang code, 2) ilagay ang code at bagong password.
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -8,6 +11,7 @@ import '../../services/auth/auth_service.dart';
 import '../../styles/screens/auth/forgot_password_screen_styles.dart';
 import '../../utils/form_keyboard.dart';
 
+// Forgot password widget (Widget ng forgot password)
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key, this.initialEmail = ''});
 
@@ -43,6 +47,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   int _resendSecondsRemaining = 0;
 
+  // True when the resend wait is over (Totoo kapag puwede nang mag-resend)
   bool get _canResend {
     return !_isSubmitting && _resendSecondsRemaining == 0;
   }
@@ -71,6 +76,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
+  // Form checks below: show an error text when input is wrong (Pagsuri ng form: may error kapag mali)
   String? _validateEmail(String? value) {
     final String email = value?.trim() ?? '';
 
@@ -131,6 +137,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return null;
   }
 
+  // Asks the backend to email the code (Hinihingi sa backend na i-email ang code)
   Future<void> _requestResetCode({bool isResend = false}) async {
     if (_isSubmitting) {
       return;
@@ -211,6 +218,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
   }
 
+  // Sends code + new password (Ipinapadala ang code at bagong password)
   Future<void> _resetPassword() async {
     if (_isSubmitting) {
       return;
@@ -278,6 +286,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
   }
 
+  // Starts the wait timer before resending (Timer bago makapag-resend)
   void _startResendCooldown() {
     _resendTimer?.cancel();
 
@@ -308,6 +317,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
   }
 
+  // Go back to step 1 (Balik sa unang hakbang)
   void _changeEmail() {
     if (_isSubmitting) {
       return;
@@ -333,6 +343,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
   }
 
+  // Reads the server reply (Binabasa ang sagot ng server)
   Map<String, dynamic> _decodeResponseBody(String responseBody) {
     if (responseBody.trim().isEmpty) {
       return <String, dynamic>{};
@@ -365,6 +376,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return null;
   }
 
+  // Shows a message at the bottom (Mensahe sa baba)
   void _showMessage(String message) {
     if (!mounted) {
       return;
@@ -389,6 +401,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       );
   }
 
+  // "Password changed" dialog (Dialog na napalitan na)
   Future<void> _showSuccessDialog() async {
     await showDialog<void>(
       context: context,
@@ -495,6 +508,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
+  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
   Widget _buildBackButton() {
     return Align(
       alignment: Alignment.centerLeft,
@@ -874,6 +888,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 }
 
+// One password rule line (Isang patakaran ng password)
 class _PasswordRequirement extends StatelessWidget {
   const _PasswordRequirement({required this.text});
 

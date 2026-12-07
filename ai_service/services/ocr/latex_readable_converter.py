@@ -1,3 +1,6 @@
+# GUIDE: Turns LaTeX into easy-to-read math text for the screen (example: \frac{1}{2} -> 1/2).
+# TAGALOG: Ginagawang madaling basahin ang LaTeX sa screen.
+
 """Converts LaTeX from the formula model into readable Unicode math.
 
 This is a Python port of the Flutter MathTextFormatter, so the online
@@ -129,11 +132,13 @@ _SUP_SUB_CHARS = "".join(_SUP.values()) + "".join(_SUB.values())
 # Public API
 # ==========================
 
+# True if text has LaTeX (Totoo kung may LaTeX)
 def contains_latex(text):
     """True when the text still contains something that looks like LaTeX."""
     return _LATEX_HINT.search(text) is not None
 
 
+# Main LaTeX -> readable text (Pangunahing pag-convert)
 def latex_to_readable(latex):
     """Converts a whole LaTeX formula into readable Unicode math."""
     if not latex.strip():
@@ -161,6 +166,7 @@ _PROSE_RUN = re.compile(
 )
 
 
+# Same but keeps normal words (Pareho pero buo ang mga salita)
 def readable_with_prose(latex):
     """Readable text for LaTeX that mixes words and math.
 
@@ -188,6 +194,7 @@ def readable_with_prose(latex):
     return re.sub(r" {2,}", " ", readable).strip()
 
 
+# Marks \text{...} parts as words (Minamarkahan ang mga salita)
 def _mark_prose(segment):
     def to_text(match):
         run = match.group(0)
@@ -199,6 +206,7 @@ def _mark_prose(segment):
     return _PROSE_RUN.sub(to_text, segment)
 
 
+# Converts only the LaTeX parts of mixed text (LaTeX lang ang kino-convert)
 def ensure_readable(text):
     """Converts only the LaTeX parts of mixed text.
 
@@ -260,14 +268,17 @@ def ensure_readable(text):
 # Character Helpers
 # ==========================
 
+# Is it a letter? (Letra ba?)
 def _is_letter(c):
     return len(c) == 1 and ("a" <= c <= "z" or "A" <= c <= "Z")
 
 
+# Is it a letter or number? (Letra o numero ba?)
 def _is_letter_or_digit(c):
     return _is_letter(c) or (len(c) == 1 and "0" <= c <= "9")
 
 
+# Removes spaces at the end (Tinatanggal ang espasyo sa dulo)
 def _rtrim_spaces(value):
     return value.rstrip(" ")
 
@@ -276,6 +287,7 @@ def _rtrim_spaces(value):
 # Parsing Helpers
 # ==========================
 
+# Reads text inside { } (Binabasa ang laman ng { })
 def _read_braced(s, start, open_="{", close="}"):
     """Reads a group starting at `start`. Returns (inner text, next index).
 
@@ -306,6 +318,7 @@ def _read_braced(s, start, open_="{", close="}"):
     return s[start + 1:], len(s)
 
 
+# Moves past spaces (Nilalampasan ang espasyo)
 def _skip_spaces(s, i):
     index = i
     while index < len(s) and s[index].isspace():
@@ -313,6 +326,7 @@ def _skip_spaces(s, i):
     return index
 
 
+# Reads one command argument (Binabasa ang isang argument)
 def _read_argument(s, i):
     """Reads one command argument: a braced group, a command, or one char."""
     index = _skip_spaces(s, i)
@@ -335,6 +349,7 @@ def _read_argument(s, i):
     return s[index], index + 1
 
 
+# Finds \end{...} (Hinahanap ang \end)
 def _find_environment_end(s, i, env):
     begin_tag = "\\begin{" + env + "}"
     end_tag = "\\end{" + env + "}"
@@ -359,6 +374,7 @@ def _find_environment_end(s, i, env):
     return s[i:], len(s)
 
 
+# Splits rows by \\ (Hinahati ang hanay)
 def _split_rows(body):
     """Splits an environment body on top-level \\\\ row breaks."""
     rows = []
@@ -390,10 +406,12 @@ def _split_rows(body):
     return rows
 
 
+# True if no brackets needed (Totoo kung hindi kailangan ng bracket)
 def _is_simple(value):
     return _SIMPLE.search(value) is not None
 
 
+# True if already in brackets (Totoo kung naka-bracket na)
 def _is_wrapped(value):
     if not value.startswith("(") or not value.endswith(")"):
         return False
@@ -410,6 +428,7 @@ def _is_wrapped(value):
     return True
 
 
+# Adds brackets (Nagdadagdag ng bracket)
 def _wrap(value):
     trimmed = value.strip()
     if _is_simple(trimmed) or _is_wrapped(trimmed):
@@ -417,6 +436,7 @@ def _wrap(value):
     return f"({trimmed})"
 
 
+# Makes ^ exponent or _ subscript text (Gumagawa ng exponent o subscript)
 def _script(kind, content):
     c = content.strip()
 
@@ -436,6 +456,7 @@ def _script(kind, content):
     return "_" + c if len(c) == 1 else f"_({c})"
 
 
+# Turns \% \$ back to % $ (Ibinabalik ang % at $)
 def _unescape_text(text):
     if "\\" in text:
         return _convert(text, text_mode=True)
@@ -447,6 +468,7 @@ def _unescape_text(text):
 # (spacing is fixed later by _pretty)
 # ==========================
 
+# Walks through the LaTeX and converts (Dinadaanan at kino-convert ang LaTeX)
 def _convert(s, text_mode=False):
     out = []
     i = 0
@@ -520,6 +542,7 @@ def _convert(s, text_mode=False):
     return "".join(out)
 
 
+# Converts one \command (Kino-convert ang isang command)
 def _convert_command(s, start, name, out, text_mode):
     """Handles one \\name command. Returns the index after its arguments."""
     i = start
@@ -659,6 +682,7 @@ def _convert_command(s, start, name, out, text_mode):
 # Spacing
 # ==========================
 
+# Checks the last character before an operator (Sinusuri ang huling karakter)
 def _is_operand_end(out):
     """True when the text before a + or − ends with an operand.
 
@@ -689,6 +713,7 @@ def _is_operand_end(out):
     return False
 
 
+# Final spacing clean-up (Huling ayos ng espasyo)
 def _pretty(raw):
     out = ""
 
@@ -743,6 +768,7 @@ def _pretty(raw):
     return "\n".join(lines)
 
 
+# Removes $ marks (Tinatanggal ang $)
 def _strip_delimiters(value):
     text = re.sub(r"```(?:latex|math|tex)?", "", value).strip()
 

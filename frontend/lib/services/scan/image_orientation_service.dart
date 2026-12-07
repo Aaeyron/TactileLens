@@ -1,3 +1,6 @@
+// GUIDE: Makes photos upright (fixes sideways pictures).
+// TAGALOG: Itinutuwid ang nakatagilid na litrato.
+
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -24,6 +27,7 @@ import 'package:image/image.dart' as img;
 class ImageOrientationService {
   const ImageOrientationService();
 
+  // Fixes and saves the photo (Inaayos at sine-save)
   /// Upright copy of [source] as a metadata-free PNG next to [source], or
   /// [source] itself when nothing needed to change.
   Future<File> normalizeFile(
@@ -43,6 +47,7 @@ class ImageOrientationService {
     return File(output);
   }
 
+  // Background job that rotates the image (Sa background iniikot)
   /// Runs in a background isolate (camera captures and gallery picks).
   /// Returns the path of the upright image (the source path when
   /// unchanged), or null if it cannot be decoded.

@@ -1,3 +1,6 @@
+// GUIDE: Materials rules and safe file handling.
+// TAGALOG: Mga patakaran ng Materials at ligtas na paghawak ng file.
+
 const fs = require("fs");
 const path = require("path");
 
@@ -13,6 +16,7 @@ const UPLOADS_DIRECTORY = path.join(BACKEND_DIRECTORY, "uploads");
 // Resolve Safe Upload Path
 // ==========================
 
+// Makes sure the file path stays inside uploads (Siguradong nasa loob ng uploads ang file)
 const resolveSafeUploadPath = (storedPath) => {
   if (typeof storedPath !== "string" || storedPath.trim().length === 0) {
     return null;
@@ -37,6 +41,7 @@ const resolveSafeUploadPath = (storedPath) => {
 // Create Material
 // ==========================
 
+// Saves a material (Sine-save ang material)
 const createMaterial = (materialData) => {
   return materialModel.createMaterial(materialData);
 };
@@ -45,6 +50,7 @@ const createMaterial = (materialData) => {
 // Get All Owned Materials
 // ==========================
 
+// Lists materials of the user (Listahan ng materials)
 const getAllMaterials = (userId) => {
   return materialModel.getAllMaterials(userId);
 };
@@ -53,6 +59,7 @@ const getAllMaterials = (userId) => {
 // Get One Owned Material
 // ==========================
 
+// Gets one material (Isang material)
 const getMaterialById = ({ materialId, userId }) => {
   return materialModel.getMaterialById({
     materialId,
@@ -64,6 +71,7 @@ const getMaterialById = ({ materialId, userId }) => {
 // Delete Stored File Safely
 // ==========================
 
+// Deletes the file from disk (Binubura ang file sa disk)
 const deleteStoredFile = async (storedPath) => {
   if (typeof storedPath !== "string" || storedPath.trim().length === 0) {
     return;
@@ -101,6 +109,7 @@ const deleteStoredFile = async (storedPath) => {
 // Delete One Owned Material
 // ==========================
 
+// Deletes the record and the file (Binubura ang record at file)
 const deleteMaterial = async ({ materialId, userId }) => {
   const material = await materialModel.getMaterialById({
     materialId,
@@ -129,6 +138,7 @@ const deleteMaterial = async ({ materialId, userId }) => {
 // Move Owned Material to Folder
 // ==========================
 
+// Moves to a folder (Inililipat sa folder)
 const moveMaterialToFolder = ({ materialId, folderId, userId }) => {
   return materialFolderModel.moveMaterialToFolder({
     materialId,
@@ -141,6 +151,7 @@ const moveMaterialToFolder = ({ materialId, folderId, userId }) => {
 // Export
 // ==========================
 
+// Used by material_controller.js (Ginagamit ng material_controller.js)
 module.exports = {
   createMaterial,
   getAllMaterials,

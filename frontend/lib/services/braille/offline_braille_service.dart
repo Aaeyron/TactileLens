@@ -1,8 +1,12 @@
+// GUIDE: Makes Braille on the phone using Liblouis (offline).
+// TAGALOG: Gumagawa ng Braille sa phone gamit ang Liblouis.
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/braille/braille_mode.dart';
 
+// Offline Braille translator (Offline na tagasalin)
 class OfflineBrailleService {
   const OfflineBrailleService();
 
@@ -10,6 +14,7 @@ class OfflineBrailleService {
     'com.tactilelens.app/liblouis',
   );
 
+  // Prepares the Braille tables (Inihahanda ang Braille tables)
   Future<void> initialize() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       throw const OfflineBrailleException(
@@ -39,14 +44,17 @@ class OfflineBrailleService {
     }
   }
 
+  // Text -> UEB Braille (Text papuntang UEB)
   Future<OfflineBrailleResult> translateText(String content) {
     return translateBlock(content, isFormula: false, isTable: false);
   }
 
+  // Math -> Nemeth Braille (Math papuntang Nemeth)
   Future<OfflineBrailleResult> translateFormula(String content) {
     return translateBlock(content, isFormula: true, isTable: false);
   }
 
+  // Many lines at once (Maraming linya nang sabay)
   /// Translates many UEB text lines in one platform call.
   ///
   /// Returns one result per line, in order. Throws [OfflineBrailleException]
@@ -114,6 +122,7 @@ class OfflineBrailleService {
         .toList(growable: false);
   }
 
+  // Picks text or math for a block, with safety checks (Pumipili ng text o math, may safety check)
   Future<OfflineBrailleResult> translateBlock(
     String content, {
     required bool isFormula,
@@ -215,6 +224,7 @@ class OfflineBrailleService {
     }
   }
 
+  // Liblouis version (Bersyon ng Liblouis)
   Future<String> runtimeVersion() async {
     try {
       final Map<Object?, Object?>? result = await _channel
@@ -231,6 +241,7 @@ class OfflineBrailleService {
   }
 }
 
+// Braille result (Resulta ng Braille)
 class OfflineBrailleResult {
   const OfflineBrailleResult({
     required this.success,
@@ -245,6 +256,7 @@ class OfflineBrailleResult {
   final String? error;
 }
 
+// Braille error (Error ng Braille)
 class OfflineBrailleException implements Exception {
   const OfflineBrailleException(this.message);
 

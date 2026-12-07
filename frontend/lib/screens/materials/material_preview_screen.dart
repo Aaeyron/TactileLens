@@ -1,3 +1,6 @@
+// GUIDE: Material details: file preview, recognized text, Braille, copy and PDF.
+// TAGALOG: Detalye ng material: silip ng file, text, Braille, kopya at PDF.
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -20,6 +23,7 @@ import '../../widgets/materials/material_file_image.dart';
 import '../../widgets/common/header_braille_dots.dart';
 import '../../widgets/export/text_braille_pdf_button.dart';
 
+// Material details widget (Widget ng detalye)
 class MaterialDetailScreen extends StatefulWidget {
   const MaterialDetailScreen({super.key, required this.material});
 
@@ -34,6 +38,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
   MaterialModel get _material => widget.material;
 
+  // Pages of a scanned material (Mga page ng scan)
   List<DocumentPage> get _documentPages {
     return List<DocumentPage>.generate(_material.documentPages.length, (
       int index,
@@ -57,6 +62,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       BrailleModeTranslator.instance.availabilityOf(_modePages) !=
           BrailleModeAvailability.available;
 
+  // True if it came from a scan (Totoo kung galing sa scan)
   bool get _isScannedMaterial {
     return _material.recognizedContent.trim().isNotEmpty ||
         _material.brailleContent.trim().isNotEmpty ||
@@ -64,6 +70,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         _material.documentBlocks.isNotEmpty;
   }
 
+  // True if the file is a picture (Totoo kung larawan)
   bool get _isImage {
     final String type = _material.fileType.toLowerCase();
 
@@ -84,6 +91,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     _loadSessionType();
   }
 
+  // Guest or signed in? (Guest o naka-sign in?)
   Future<void> _loadSessionType() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -102,6 +110,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     super.dispose();
   }
 
+  // Date text (Text ng petsa)
   String _formatDate(BuildContext context, DateTime date) {
     final MaterialLocalizations localizations = MaterialLocalizations.of(
       context,
@@ -116,6 +125,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     return '$formattedDate • $formattedTime';
   }
 
+  // Size like 1.2 MB (Laki ng file)
   String _formatFileSize(int bytes) {
     if (bytes <= 0) {
       return '0 B';
@@ -136,6 +146,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     return '${megabytes.toStringAsFixed(1)} MB';
   }
 
+  // Copies text or Braille (Kinokopya ang text o Braille)
   Future<void> _copyToClipboard({
     required String content,
     required String confirmationMessage,
@@ -153,6 +164,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     _showMessage(confirmationMessage);
   }
 
+  // Shows a message at the bottom (Mensahe sa baba)
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -232,6 +244,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     );
   }
 
+  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
   Widget _buildPageHeader() {
     return Container(
       width: double.infinity,
@@ -513,6 +526,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   /// it is being prepared.
   BrailleModeView? _shownBraille;
 
+  // Data for the PDF export (Data para sa PDF)
   /// What Save as PDF shows: the Text and Braille section as on screen, or
   /// the saved text and Braille for records shown in two sections.
   TextBraillePdfContent? _pdfContent() {
@@ -686,6 +700,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   }
 }
 
+// Small widgets below (Maliliit na widget)
 class _MaterialSection extends StatelessWidget {
   const _MaterialSection({
     required this.title,

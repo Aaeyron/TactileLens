@@ -1,3 +1,6 @@
+// GUIDE: Crops the photo to the area the user selected.
+// TAGALOG: Pinuputol ang litrato sa piniling bahagi.
+
 import 'dart:io';
 import 'dart:ui';
 
@@ -10,6 +13,7 @@ class ImageCropService {
 
   static const String _croppedFileExtension = 'png';
 
+  // Crops and saves the new image (Pinuputol at sine-save)
   /// Crops [imageFile] to the region the user selected on the preview.
   ///
   /// The image is decoded only once, in a background isolate, so the
@@ -51,6 +55,7 @@ class ImageCropService {
     return croppedFile;
   }
 
+  // Background job that does the cropping (Sa background ginagawa ang pagputol)
   /// Runs in a background isolate: decode, apply EXIF orientation, map the
   /// preview selection onto the image, crop, and save as PNG.
   @visibleForTesting
@@ -111,6 +116,7 @@ class ImageCropService {
     ).writeAsBytesSync(img.encodePng(croppedImage), flush: true);
   }
 
+  // Screen box -> photo pixels (Box sa screen papuntang pixel ng litrato)
   /// Maps a selection made on the cover-scaled preview back to image
   /// pixels. Keep this synchronized with ScanPreviewStyles.imageFit.
   static Rect mapPreviewRegionToImage({
@@ -180,6 +186,7 @@ class ImageCropService {
     );
   }
 
+  // Photo pixels -> screen box (Pixel papuntang box sa screen)
   /// The inverse of [mapPreviewRegionToImage]: where an image region is
   /// drawn on a cover-scaled preview of [previewSize]. Used to keep the
   /// same part of the page selected when the preview changes shape (the
@@ -213,6 +220,7 @@ class ImageCropService {
     );
   }
 
+  // Checks the box is valid (Sinusuri ang box)
   static void _validateCropRectangle(Rect cropRect) {
     final bool hasFiniteValues =
         cropRect.left.isFinite &&
@@ -274,6 +282,7 @@ class _CropBounds {
   final int height;
 }
 
+// Crop error (Error sa pagputol)
 class ImageCropException implements Exception {
   const ImageCropException(this.message);
 

@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for formula guard shared. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa formula guard shared. Tinitiyak na tama pa rin ang code.
+
 """The online guard matches the fixture shared with the offline (Dart) guard.
 
 fixtures/formula_guard_shared.json holds the guard's vocabulary and cases.

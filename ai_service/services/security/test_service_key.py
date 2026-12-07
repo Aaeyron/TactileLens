@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for service key. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa service key. Tinitiyak na tama pa rin ang code.
+
 import asyncio
 import json
 import unittest

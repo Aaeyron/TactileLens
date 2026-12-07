@@ -1,9 +1,13 @@
+// GUIDE: Database queries for Material folders.
+// TAGALOG: Mga query sa database para sa folder ng Materials.
+
 const db = require("../../config/database");
 
 // ==========================
 // Create Folder
 // ==========================
 
+// INSERT: new folder (Bagong folder)
 const createFolder = async ({ userId, name }) => {
   const query = `
     INSERT INTO material_folders (
@@ -31,6 +35,7 @@ const createFolder = async ({ userId, name }) => {
 // Get All Owned Folders
 // ==========================
 
+// SELECT: all folders of the user (Lahat ng folder ng user)
 const getFoldersByUser = async (userId) => {
   const query = `
     SELECT
@@ -65,6 +70,7 @@ const getFoldersByUser = async (userId) => {
 // Get One Owned Folder
 // ==========================
 
+// SELECT: one folder (Isang folder)
 const getFolderById = async ({ folderId, userId }) => {
   const query = `
     SELECT
@@ -97,6 +103,7 @@ const getFolderById = async ({ folderId, userId }) => {
 // Find Owned Folder by Name
 // ==========================
 
+// Looks for a folder with the same name (Hinahanap kung may kaparehong pangalan)
 const findFolderByName = async ({ userId, name, excludeFolderId = null }) => {
   const query = `
     SELECT
@@ -124,6 +131,7 @@ const findFolderByName = async ({ userId, name, excludeFolderId = null }) => {
 // Rename Owned Folder
 // ==========================
 
+// UPDATE: new folder name (Bagong pangalan ng folder)
 const renameFolder = async ({ folderId, userId, name }) => {
   const query = `
     UPDATE material_folders
@@ -149,6 +157,7 @@ const renameFolder = async ({ folderId, userId, name }) => {
 // Delete Owned Folder
 // ==========================
 
+// DELETE: removes the folder (Binubura ang folder)
 const deleteFolder = async ({ folderId, userId }) => {
   const query = `
     DELETE FROM material_folders
@@ -171,6 +180,7 @@ const deleteFolder = async ({ folderId, userId }) => {
 // Move Material to Folder
 // ==========================
 
+// UPDATE: sets the folder of a material (Nililipat ang material sa folder)
 const moveMaterialToFolder = async ({ materialId, folderId, userId }) => {
   const query = `
     UPDATE materials
@@ -194,6 +204,7 @@ const moveMaterialToFolder = async ({ materialId, folderId, userId }) => {
   return result.rows[0] ?? null;
 };
 
+// Used by the folder controller (Ginagamit ng folder controller)
 module.exports = {
   createFolder,
   getFoldersByUser,

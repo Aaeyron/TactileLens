@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for braille escape hold. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa braille escape hold. Tinitiyak na tama pa rin ang code.
+
 """Blocks whose Braille contains an undefined-character escape are held.
 
 Liblouis writes a character its tables do not define as an escape such as

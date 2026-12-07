@@ -1,5 +1,9 @@
+// GUIDE: Look of the history screen: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
+// TAGALOG: Itsura ng history screen: kulay, laki, espasyo, font. Dito binabago ang disenyo.
+
 import 'package:flutter/material.dart';
 
+// All style values for this screen (Lahat ng style value)
 abstract final class HistoryScreenStyles {
   // ============================================================
   // COLORS

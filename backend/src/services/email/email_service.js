@@ -1,5 +1,9 @@
+// GUIDE: Sends emails (the password reset code) using nodemailer.
+// TAGALOG: Nagpapadala ng email (reset code) gamit ang nodemailer.
+
 const nodemailer = require("nodemailer");
 
+// Error type for email problems (Uri ng error sa email)
 class EmailServiceError extends Error {
   constructor(code, message, cause = null) {
     super(message);
@@ -16,6 +20,7 @@ let transporter = null;
 // SMTP Configuration
 // ==========================
 
+// Reads a needed .env value or throws (Kinukuha ang kailangang value sa .env)
 const readRequiredEnvironmentValue = (name) => {
   const value = process.env[name]?.trim();
 
@@ -29,6 +34,7 @@ const readRequiredEnvironmentValue = (name) => {
   return value;
 };
 
+// Sets up the email sender (SMTP) (Inihahanda ang pang-send ng email)
 const createTransporter = () => {
   const host = readRequiredEnvironmentValue("SMTP_HOST");
   const username = readRequiredEnvironmentValue("SMTP_USER");
@@ -67,6 +73,7 @@ const createTransporter = () => {
   });
 };
 
+// Reuses one sender (Iisang sender lang ang ginagamit)
 const getTransporter = () => {
   if (!transporter) {
     transporter = createTransporter();
@@ -79,6 +86,7 @@ const getTransporter = () => {
 // Email Content Helpers
 // ==========================
 
+// Makes text safe inside HTML (Ginagawang ligtas ang text sa HTML)
 const escapeHtml = (value) => {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -88,6 +96,7 @@ const escapeHtml = (value) => {
     .replaceAll("'", "&#039;");
 };
 
+// The "From" name and address (Pangalan at address ng nagpadala)
 const getSender = () => {
   const address =
     process.env.SMTP_FROM_EMAIL?.trim() ||
@@ -107,6 +116,7 @@ const getSender = () => {
 // Verify SMTP Connection
 // ==========================
 
+// Tests the email settings (Sinusubok ang email settings)
 const verifyEmailTransport = async () => {
   try {
     await getTransporter().verify();
@@ -125,6 +135,7 @@ const verifyEmailTransport = async () => {
 // Send Password Reset Code
 // ==========================
 
+// Sends the reset code email (Ipinapadala ang email na may reset code)
 const sendPasswordResetCode = async ({
   recipientEmail,
   recipientFirstName,
@@ -221,6 +232,7 @@ const sendPasswordResetCode = async ({
   }
 };
 
+// Used by auth_controller.js (Ginagamit ng auth_controller.js)
 module.exports = {
   EmailServiceError,
   verifyEmailTransport,

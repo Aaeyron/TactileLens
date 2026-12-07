@@ -1,6 +1,10 @@
+// GUIDE: Saves and reads Materials in the phone database (guest mode).
+// TAGALOG: Nagse-save at nagbabasa ng Materials sa phone.
+
 import '../../models/materials/material_model.dart';
 import '../app_database.dart';
 
+// Materials table helper (Katulong para sa Materials table)
 class MaterialDatabase {
   MaterialDatabase._();
 
@@ -14,6 +18,7 @@ class MaterialDatabase {
   // Insert Material
   // ==========================
 
+  // Saves a material (Sine-save ang material)
   Future<int> insertMaterial(MaterialModel material) async {
     final database = await AppDatabase.instance.database;
 
@@ -28,6 +33,7 @@ class MaterialDatabase {
   // Get All Materials
   // ==========================
 
+  // All materials (Lahat ng material)
   Future<List<MaterialModel>> getAllMaterials() async {
     final database = await AppDatabase.instance.database;
 
@@ -48,6 +54,7 @@ class MaterialDatabase {
   // Get Materials by Folder
   // ==========================
 
+  // Materials inside one folder (Material sa isang folder)
   Future<List<MaterialModel>> getMaterialsByFolderId(int folderId) async {
     final database = await AppDatabase.instance.database;
 
@@ -69,6 +76,7 @@ class MaterialDatabase {
   // Get Unfiled Materials
   // ==========================
 
+  // Materials not in any folder (Material na walang folder)
   Future<List<MaterialModel>> getUnfiledMaterials() async {
     final database = await AppDatabase.instance.database;
 
@@ -89,6 +97,7 @@ class MaterialDatabase {
   // Get Material by ID
   // ==========================
 
+  // One material (Isang material)
   Future<MaterialModel?> getMaterialById(int id) async {
     final database = await AppDatabase.instance.database;
 
@@ -110,6 +119,7 @@ class MaterialDatabase {
   // Move Material to Folder
   // ==========================
 
+  // Moves to another folder (Inililipat sa ibang folder)
   Future<int> updateMaterialFolder({
     required int materialId,
     required int? folderId,
@@ -128,6 +138,7 @@ class MaterialDatabase {
   // Delete Material
   // ==========================
 
+  // Deletes one (Binubura ang isa)
   Future<int> deleteMaterial(int id) async {
     final database = await AppDatabase.instance.database;
 
@@ -142,6 +153,7 @@ class MaterialDatabase {
   // Delete All Guest Materials
   // ==========================
 
+  // Deletes all guest materials (Binubura lahat ng guest material)
   Future<int> deleteAllGuestMaterials() async {
     final database = await AppDatabase.instance.database;
 

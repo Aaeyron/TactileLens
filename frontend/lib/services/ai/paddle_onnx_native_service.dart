@@ -1,8 +1,12 @@
+// GUIDE: Bridge from Dart to the Android (Kotlin/C++) code that runs the offline AI models.
+// TAGALOG: Tulay mula Dart papunta sa Android code na nagpapatakbo ng offline AI model.
+
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
+// Calls the native Android code (Tumatawag sa native Android code)
 class PaddleOnnxNativeService {
   const PaddleOnnxNativeService();
 
@@ -10,12 +14,14 @@ class PaddleOnnxNativeService {
     'com.tactilelens.app/paddle_onnx',
   );
 
+  // Works only on Android (Android lang)
   bool get isSupported => Platform.isAndroid;
 
   Future<Map<String, dynamic>> runtimeInfo() {
     return _invokeMap('runtimeInfo');
   }
 
+  // Checks the model files (Sinusuri ang model files)
   /// Quick check of the on-device models: present in the app, installed
   /// copies the right size (OfflineModelFiles.kt). No hashing, so it is
   /// cheap enough to run whenever the Scan screen opens.
@@ -39,6 +45,7 @@ class PaddleOnnxNativeService {
 
   // ---- Full-page offline OCR (PaddleOCR SDK + PP-OCRv6) ----
 
+  // Load / free models (Mag-load o magpalaya ng model)
   /// Loads the detector + recognizer once and keeps them in memory.
   /// Safe to call repeatedly; later calls return immediately.
   Future<Map<String, dynamic>> initializeOcr({int threadCount = 4}) {
@@ -84,6 +91,7 @@ class PaddleOnnxNativeService {
     return _invokeMap('releaseDocumentPipeline');
   }
 
+  // Full page scan on the phone (Buong page scan sa phone)
   /// Full offline page scan: text + formulas in reading order.
   Future<OfflineDocumentResult> scanDocumentResult({
     required String imagePath,
@@ -109,6 +117,7 @@ class PaddleOnnxNativeService {
     return OfflineDocumentResult.fromMap(response);
   }
 
+  // Reads one formula picture (Binabasa ang isang formula)
   /// One formula image (or one [left, top, right, bottom] box in it)
   /// to LaTeX.
   Future<OfflineFormulaResult> recognizeFormulaResult({
@@ -142,6 +151,7 @@ class PaddleOnnxNativeService {
     return OfflineFormulaResult.fromMap(response);
   }
 
+  // Finds where text and formulas are (Hinahanap kung nasaan ang text at formula)
   /// Detects page regions (text, display/inline formulas, tables, ...)
   /// in reading order.
   Future<OfflineLayoutResult> detectLayoutResult({
@@ -169,6 +179,7 @@ class PaddleOnnxNativeService {
   }
 
   // Production offline-recognition method (raw map).
+  // Reads text from an image (Binabasa ang text sa larawan)
   Future<Map<String, dynamic>> recognizeImage({
     required String imagePath,
     int threadCount = 4,
@@ -201,6 +212,7 @@ class PaddleOnnxNativeService {
     return OfflineOcrResult.fromMap(response);
   }
 
+  // Sends a call to Android and handles errors (Tumatawag sa Android at humahawak ng error)
   Future<Map<String, dynamic>> _invokeMap(
     String method, [
     Map<String, dynamic>? arguments,
@@ -240,6 +252,7 @@ class PaddleOnnxNativeService {
 
 // ---- Typed offline OCR result ----
 
+// Result classes below hold the data sent back from Android (Lalagyan ng resulta mula Android)
 class OfflineOcrResult {
   const OfflineOcrResult({
     required this.success,
@@ -407,6 +420,7 @@ class OfflineLayoutResult {
       .toList(growable: false);
 }
 
+// One area found on the page (Isang bahagi ng page)
 class OfflineLayoutRegion {
   const OfflineLayoutRegion({
     required this.order,
@@ -599,6 +613,7 @@ class OfflineDocumentResult {
   final int threadCount;
 }
 
+// One block of the offline scan (Isang block ng offline scan)
 class OfflineDocumentBlock {
   const OfflineDocumentBlock({
     required this.index,
@@ -699,10 +714,12 @@ class OfflineDocumentBlock {
   bool get isFormula => type == 'formula';
 }
 
+// Number helpers (Katulong sa numero)
 int _toInt(Object? value) => value is num ? value.toInt() : 0;
 
 double _toDouble(Object? value) => value is num ? value.toDouble() : 0.0;
 
+// Are the model files ready? (Handa na ba ang model files?)
 /// Result of [PaddleOnnxNativeService.checkModels].
 class OfflineModelStatus {
   const OfflineModelStatus({
@@ -739,6 +756,7 @@ class OfflineModelStatus {
   final List<String> problems;
 }
 
+// Error from the native code (Error mula sa native code)
 class PaddleOnnxNativeException implements Exception {
   const PaddleOnnxNativeException(this.message, {this.code});
 
