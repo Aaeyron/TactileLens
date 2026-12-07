@@ -1,3 +1,6 @@
+// GUIDE: Settings screen: Braille mode and reset settings.
+// TAGALOG: Settings: Braille mode at pag-reset.
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +12,7 @@ import '../../styles/screens/profile/settings_screen_styles.dart';
 import '../../widgets/braille/braille_mode_selector.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
+// Settings widget (Widget ng Settings)
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -31,6 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadSettings();
   }
 
+  // Loads saved settings (Nilo-load ang settings)
   Future<void> _loadSettings() async {
     try {
       final BrailleMode brailleMode = await SettingsService.getBrailleMode();
@@ -56,6 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  // Saves new Braille mode (Sine-save ang bagong mode)
   Future<void> _changeBrailleMode(BrailleMode value) async {
     final BrailleMode previousValue = _brailleMode;
 
@@ -78,6 +84,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  // Asks then resets settings (Nagtatanong tapos nire-reset)
   Future<void> _confirmResetSettings() async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -153,6 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  // Shows a message at the bottom (Mensahe sa baba)
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -252,6 +260,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  // Top header (Header sa taas)
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -318,6 +327,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
+// Small widgets below (Maliliit na widget)
 class _SettingsSection extends StatelessWidget {
   const _SettingsSection({required this.title, required this.children});
 

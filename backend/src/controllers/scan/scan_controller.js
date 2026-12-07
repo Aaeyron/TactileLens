@@ -1,9 +1,13 @@
+// GUIDE: Receives the scan photo from the app and returns the text + Braille result.
+// TAGALOG: Tinatanggap ang litrato ng scan mula sa app at ibinabalik ang text at Braille.
+
 const scanService = require("../../services/scan/scan_service");
 
 // ==========================
 // Scan Document
 // ==========================
 
+// POST /api/scan-document: runs the online scan (Pinapatakbo ang online scan)
 const scanDocument = async (req, res) => {
   // From here the scan may reach the AI service, so the scan guard keeps
   // the user's lock until the answer is recorded, even if the app
@@ -51,6 +55,7 @@ const scanDocument = async (req, res) => {
 // Export
 // ==========================
 
+// Used by scan_routes.js (Ginagamit ng scan_routes.js)
 module.exports = {
   scanDocument,
 };

@@ -1,3 +1,6 @@
+# GUIDE: Changes text and math into Braille using the Liblouis program (lou_translate).
+# TAGALOG: Ginagawang Braille ang text at math gamit ang Liblouis.
+
 import os
 import subprocess
 from pathlib import Path
@@ -6,10 +9,12 @@ from typing import Final
 from services.braille.braille_math_normalizer import BrailleMathNormalizer
 
 
+# Error when Braille translation fails (Error kapag pumalya ang Braille)
 class BrailleTranslationError(Exception):
     """Raised when Liblouis cannot translate recognized content."""
 
 
+# Finds the lou_translate program (Hinahanap ang lou_translate na program)
 def translator_executable(
     liblouis_root: Path,
     platform_name: str = os.name,
@@ -31,6 +36,7 @@ def translator_executable(
     return liblouis_root / "bin" / name
 
 
+# Main Braille translator (Pangunahing tagasalin sa Braille)
 class BrailleTranslationService:
     """Translate normalized OCR content using Liblouis."""
 
@@ -44,6 +50,7 @@ class BrailleTranslationService:
         "≈": "~=",
     }
 
+    # Reads settings (Braille tables) and checks Liblouis (Binabasa ang settings at sinusuri ang Liblouis)
     def __init__(
         self,
         liblouis_root: Path | None = None,
@@ -87,10 +94,12 @@ class BrailleTranslationService:
 
         self._validate_runtime()
 
+    # True if Braille can be made (Totoo kung kaya nang gumawa ng Braille)
     @property
     def is_ready(self) -> bool:
         return True
 
+    # Plain text -> Braille (Text papuntang Braille)
     def translate_text(
         self,
         content: str,
@@ -102,6 +111,7 @@ class BrailleTranslationService:
             translation_table=self._ueb_table,
         )
 
+    # Math -> Braille (Math papuntang Braille)
     def translate_formula(
         self,
         content: str,
@@ -122,6 +132,7 @@ class BrailleTranslationService:
             translation_table=self._nemeth_table,
         )
 
+    # Picks text or math translation for a block, applies safety checks (Pumipili kung text o math, may safety check)
     def translate_block(
         self,
         content: str,
@@ -183,6 +194,7 @@ class BrailleTranslationService:
                 ),
             }
 
+    # Runs lou_translate and reads the result (Pinapatakbo ang lou_translate at kinukuha ang resulta)
     def _translate(
         self,
         *,
@@ -253,6 +265,7 @@ class BrailleTranslationService:
 
         return translated_content
 
+    # Checks Liblouis works on start (Sinusuri kung gumagana ang Liblouis)
     def _validate_runtime(self) -> None:
         required_paths = {
             "Liblouis translator": self._executable,

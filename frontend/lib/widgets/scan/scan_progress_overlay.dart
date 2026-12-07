@@ -1,3 +1,6 @@
+// GUIDE: Progress screen while scanning (Braille dots animation + step text).
+// TAGALOG: Progress habang nag-i-scan (animation ng Braille dots).
+
 import 'dart:async';
 import 'dart:ui' show PathMetric;
 
@@ -9,6 +12,7 @@ import '../../models/ai/scan_processing_mode.dart';
 import '../../models/ai/scan_stage.dart';
 import '../../styles/widgets/scan/scan_progress_overlay_styles.dart';
 
+// The overlay widget (Ang overlay)
 /// The wait while a page is scanned: a calm card over the dimmed page.
 ///
 /// Four Braille cells spelling "scan" (⠎⠉⠁⠝) are written dot by dot, one
@@ -129,6 +133,7 @@ class ScanProgressOverlayState extends State<ScanProgressOverlay>
     }
   }
 
+  // Updates when the scan step changes (Nag-a-update kapag nagbago ang hakbang)
   void _onStage() {
     final ScanStage? next = widget.stage?.value;
 
@@ -140,6 +145,7 @@ class ScanProgressOverlayState extends State<ScanProgressOverlay>
     _announce(next.label);
   }
 
+  // Plays the "done" check (Ipinapakita ang check kapag tapos)
   /// The result is ready: every dot filled, a short check mark (none with
   /// reduce motion), and "Scan complete" for TalkBack. Completes when the
   /// result can be shown. Calling it again returns the same future.
@@ -177,6 +183,7 @@ class ScanProgressOverlayState extends State<ScanProgressOverlay>
 
   bool get _usesAnnouncements => MediaQuery.supportsAnnounceOf(context);
 
+  // Tells screen readers the progress (Sinasabi sa screen reader)
   void _announce(String message) {
     // Where the platform supports announcements they are sent directly.
     // Android does not: there the step line is a live region, which
@@ -320,6 +327,7 @@ class ScanProgressOverlayState extends State<ScanProgressOverlay>
   }
 }
 
+// Paints the Braille dots animation (Pinipinta ang animation)
 /// Four Braille cells spelling "scan", written dot by dot. Dots are
 /// numbered as in Braille: 1-3 down the left column, 4-6 down the right.
 /// Unraised positions stay as small faint white dots. Painted from the

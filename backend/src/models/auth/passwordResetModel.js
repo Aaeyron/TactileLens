@@ -1,3 +1,6 @@
+// GUIDE: Database queries for password reset codes.
+// TAGALOG: Mga query sa database para sa password reset code.
+
 const pool = require("../../config/database");
 
 const maximumFailedAttempts = 5;
@@ -6,6 +9,7 @@ const maximumFailedAttempts = 5;
 // Find Latest Reset Request
 // ==========================
 
+// Gets the newest reset request of a user (Kinukuha ang pinakabagong reset request)
 const findLatestPasswordResetRequest = async (userId) => {
   const query = `
     SELECT
@@ -30,6 +34,7 @@ const findLatestPasswordResetRequest = async (userId) => {
 // Replace Active Reset Token
 // ==========================
 
+// Saves a new reset code (hashed) (Sine-save ang bagong reset code na naka-hash)
 const createPasswordResetToken = async ({
   userId,
   tokenHash,
@@ -85,6 +90,7 @@ const createPasswordResetToken = async ({
 // Find Valid Active Token
 // ==========================
 
+// Gets the reset code that is still valid (Kinukuha ang code na valid pa)
 const findActivePasswordResetToken = async (userId) => {
   const query = `
     SELECT
@@ -116,6 +122,7 @@ const findActivePasswordResetToken = async (userId) => {
 // Record Failed Attempt
 // ==========================
 
+// Adds 1 to wrong tries (Dinadagdagan ng 1 ang maling subok)
 const incrementPasswordResetAttempts = async (tokenId) => {
   const query = `
     UPDATE public.password_reset_tokens
@@ -153,6 +160,7 @@ const incrementPasswordResetAttempts = async (tokenId) => {
 // Invalidate Reset Token
 // ==========================
 
+// Makes the code unusable (Hindi na magagamit ang code)
 const invalidatePasswordResetToken = async (tokenId) => {
   const query = `
     UPDATE public.password_reset_tokens
@@ -179,6 +187,7 @@ const invalidatePasswordResetToken = async (tokenId) => {
 // Consume Token And Reset Password
 // ==========================
 
+// Uses the code and saves the new password together (Ginagamit ang code at sine-save ang bagong password nang sabay)
 const consumeTokenAndUpdatePassword = async ({
   tokenId,
   userId,
@@ -259,6 +268,7 @@ const consumeTokenAndUpdatePassword = async ({
   }
 };
 
+// Used by auth_controller.js (Ginagamit ng auth_controller.js)
 module.exports = {
   maximumFailedAttempts,
   findLatestPasswordResetRequest,

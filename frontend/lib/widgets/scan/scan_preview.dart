@@ -1,3 +1,6 @@
+// GUIDE: Shows the taken/picked photo before scanning.
+// TAGALOG: Ipinapakita ang litrato bago i-scan.
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -65,6 +68,7 @@ class _ScanPreviewState extends State<ScanPreview> {
     super.dispose();
   }
 
+  // Reads the photo size (Binabasa ang laki ng litrato)
   /// The overlay needs the image's size to keep the same part of the page
   /// selected when the preview is rotated.
   void _readImageSize() {
@@ -114,6 +118,7 @@ class _ScanPreviewState extends State<ScanPreview> {
     _listener = null;
   }
 
+  // How much to rotate the picture (Gaano iikot)
   int _contentQuarterTurns() {
     return switch (widget.deviceOrientation) {
       DeviceOrientation.portraitUp => 0,

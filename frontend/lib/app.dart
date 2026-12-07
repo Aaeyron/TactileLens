@@ -1,8 +1,12 @@
+// GUIDE: The main app widget: theme (colors, fonts) and first screen.
+// TAGALOG: Pangunahing widget ng app: tema at unang screen.
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/splash/splash_screen.dart';
 import 'utils/slide_page_transitions.dart';
 
+// App colors and fonts (Kulay at font ng app)
 /// The app's theme. Screen transitions are a horizontal slide only.
 ThemeData appTheme() {
   return ThemeData(
@@ -33,6 +37,7 @@ ThemeData appTheme() {
   );
 }
 
+// Root widget of the whole app (Ugat na widget ng buong app)
 class TactileLensApp extends StatelessWidget {
   const TactileLensApp({super.key});
 

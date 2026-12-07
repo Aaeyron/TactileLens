@@ -1,9 +1,13 @@
+// GUIDE: Grey shimmering boxes shown while data is loading.
+// TAGALOG: Kumikislap na abong box habang naglo-load.
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../styles/widgets/common/skeleton_styles.dart';
 
+// Shares one shimmer animation (Iisang animation)
 /// Drives one shared shimmer for every [SkeletonBox] and [SkeletonLine]
 /// below it. When the phone asks to reduce motion, the shimmer stops and
 /// the shapes are drawn in their solid base color.
@@ -70,6 +74,7 @@ class _SkeletonAnimation extends InheritedWidget {
   }
 }
 
+// A loading box (Box habang naglo-load)
 /// A placeholder block with the same size and corners as the real content.
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({
@@ -140,6 +145,7 @@ class SkeletonBox extends StatelessWidget {
   }
 }
 
+// A loading text line (Linya habang naglo-load)
 /// A placeholder for one line of text. Its height comes from an invisible
 /// line in the real [style], so the layout does not move when the real
 /// text replaces it, including with larger system font sizes.

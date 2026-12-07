@@ -1,3 +1,6 @@
+// GUIDE: Same keyboard behavior for every form (keyboard closes only when the user wants).
+// TAGALOG: Iisang asal ng keyboard sa lahat ng form.
+
 import 'package:flutter/widgets.dart';
 
 /// How every form treats the on-screen keyboard.

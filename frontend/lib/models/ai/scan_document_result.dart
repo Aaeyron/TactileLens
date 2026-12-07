@@ -1,8 +1,12 @@
+// GUIDE: Data of a scan result: pages and blocks (text, formula, table) with Braille.
+// TAGALOG: Data ng resulta ng scan: mga page at block na may Braille.
+
 import '../../utils/document_reading_order.dart';
 import '../braille/braille_mode.dart';
 import '../../utils/math_text_formatter.dart';
 import 'scan_processing_mode.dart';
 
+// The whole scan result (Buong resulta ng scan)
 class ScanDocumentResult {
   const ScanDocumentResult({
     required this.model,
@@ -30,6 +34,7 @@ class ScanDocumentResult {
   /// on-device").
   final bool noConnection;
 
+  // Copy with online/offline mode set (Kopya na may mode)
   /// This result as produced by [mode].
   ScanDocumentResult withProcessingMode(
     ScanProcessingMode mode, {
@@ -62,6 +67,7 @@ class ScanDocumentResult {
   // True when the backend already saved this scan to History.
   final bool historySavedByServer;
 
+  // Builds it from the server JSON (Ginagawa mula sa JSON)
   factory ScanDocumentResult.fromJson(Map<String, dynamic> json) {
     if (json['success'] != true) {
       throw const FormatException('The document scan was not successful.');
@@ -102,6 +108,7 @@ class ScanDocumentResult {
     );
   }
 
+  // Quick checks: has text? formulas? tables? Braille? (Mabilis na pagsuri kung may laman)
   bool get hasContent {
     return blocks.any((DocumentBlock block) => block.hasContent);
   }
@@ -129,6 +136,7 @@ class ScanDocumentResult {
     );
   }
 
+  // Lists of blocks by kind (Listahan ng block ayon sa uri)
   List<DocumentBlock> get textBlocks {
     return List<DocumentBlock>.unmodifiable(
       blocks.where((DocumentBlock block) => block.isText),
@@ -169,6 +177,7 @@ class ScanDocumentResult {
     );
   }
 
+  // All text joined together (Lahat ng text pinagsama)
   String get combinedContent {
     return _combinePageContent(
       contentOf: (DocumentBlock block) =>
@@ -176,6 +185,7 @@ class ScanDocumentResult {
     );
   }
 
+  // All Braille joined together (Lahat ng Braille pinagsama)
   String get combinedBraille {
     return _combinePageContent(
       contentOf: (DocumentBlock block) {
@@ -184,6 +194,7 @@ class ScanDocumentResult {
     );
   }
 
+  // Pages to show on screen (Page na ipapakita)
   /// Pages for display: [pages], or one page of all [blocks] when the
   /// result carried no page data.
   List<DocumentPage> get displayPages {
@@ -196,6 +207,7 @@ class ScanDocumentResult {
     ];
   }
 
+  // Joins Braille of given pages (Pinagsasama ang Braille)
   /// The combined Braille of [pages], joined exactly like [combinedBraille].
   static String combineBrailleOf(List<DocumentPage> pages) {
     return _combine(
@@ -243,6 +255,7 @@ class ScanDocumentResult {
         .join('\n\n');
   }
 
+  // Helpers below read the JSON safely (Mga katulong sa ligtas na pagbasa ng JSON)
   static List<DocumentBlock> _parseBlocks(List<dynamic> values) {
     final List<DocumentBlock> blocks = <DocumentBlock>[];
 
@@ -304,6 +317,7 @@ class ScanDocumentResult {
   }
 }
 
+// One page of the scan (Isang page ng scan)
 class DocumentPage {
   const DocumentPage({
     required this.pageIndex,
@@ -350,6 +364,7 @@ class DocumentPage {
     );
   }
 
+  // To JSON for saving (Papuntang JSON para i-save)
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'page_index': pageIndex,
@@ -362,6 +377,7 @@ class DocumentPage {
   }
 }
 
+// One block: a paragraph, formula or table (Isang block: talata, formula o table)
 class DocumentBlock {
   const DocumentBlock({
     required this.id,
@@ -431,6 +447,7 @@ class DocumentBlock {
   /// fallback. Empty when there is nothing to say.
   final String reviewReason;
 
+  // True if Braille is held back for safety (Totoo kung naka-hold ang Braille)
   /// True when this block's Braille was withheld. The readable text is
   /// shown with a note instead.
   bool get isHeldForReview =>
@@ -446,14 +463,17 @@ class DocumentBlock {
   /// itself always stays Braille 2. Missing means Braille 2.
   final BrailleMode savedBrailleMode;
 
+  // Text ready to read on screen (Text na handang basahin)
   String get content => MathTextFormatter.ensureReadable(normalizedContent);
 
+  // Copy with new Braille (Kopya na may bagong Braille)
   /// A copy showing [braille] instead of this block's Braille. Used only to
   /// display another mode; the stored Braille 2 is never replaced.
   DocumentBlock withBrailleContent(String braille) {
     return _copy(brailleContent: braille);
   }
 
+  // Copy with UEB/Nemeth mode (Kopya na may Braille mode)
   DocumentBlock withSavedBrailleMode(BrailleMode mode) {
     return _copy(savedBrailleMode: mode);
   }
@@ -509,6 +529,7 @@ class DocumentBlock {
     return brailleCode.toLowerCase() == 'nemeth';
   }
 
+  // Builds a block from JSON (Block mula sa JSON)
   factory DocumentBlock.fromJson(
     Map<String, dynamic> json, {
     required int fallbackId,
@@ -578,6 +599,7 @@ class DocumentBlock {
     );
   }
 
+  // To JSON for saving (Papuntang JSON)
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
@@ -605,6 +627,7 @@ class DocumentBlock {
     };
   }
 
+  // Helpers below read the JSON safely (Mga katulong sa pagbasa ng JSON)
   static String _readContent(dynamic value) {
     return value is String ? value.trim() : '';
   }

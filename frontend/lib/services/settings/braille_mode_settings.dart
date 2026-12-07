@@ -1,3 +1,6 @@
+// GUIDE: Braille mode setting shortcut.
+// TAGALOG: Shortcut ng Braille mode setting.
+
 import 'package:flutter/foundation.dart';
 
 import '../../models/braille/braille_mode.dart';

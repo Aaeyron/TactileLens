@@ -1,3 +1,6 @@
+// GUIDE: URL list for /api/materials. All need login.
+// TAGALOG: Listahan ng URL para sa /api/materials. Kailangan naka-login.
+
 const express = require("express");
 
 const materialController = require("../../controllers/materials/material_controller");
@@ -11,6 +14,7 @@ const { authenticateToken } = require("../../middleware/auth/auth_middleware");
 const router = express.Router();
 
 // Every Materials route requires a valid JWT.
+// Every route below needs a valid token (Kailangan ng token sa lahat ng route sa baba)
 router.use(authenticateToken);
 
    // ==========================

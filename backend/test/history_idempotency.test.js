@@ -1,3 +1,6 @@
+// GUIDE: Automatic tests for history idempotency. Run with: npm test (in backend).
+// TAGALOG: Awtomatikong test para sa history idempotency. Tinitiyak na tama pa rin ang code.
+
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 

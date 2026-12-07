@@ -1,5 +1,9 @@
+// GUIDE: Look of the logout dialog widget: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
+// TAGALOG: Itsura ng logout dialog: kulay, laki, espasyo, font. Dito binabago ang disenyo.
+
 import 'package:flutter/material.dart';
 
+// All style values for this widget (Lahat ng style value)
 class LogoutDialogStyles {
   const LogoutDialogStyles._();
 

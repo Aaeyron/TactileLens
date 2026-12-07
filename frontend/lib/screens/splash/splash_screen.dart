@@ -1,3 +1,6 @@
+// GUIDE: Logo screen at app start; decides to go to Main or Sign in.
+// TAGALOG: Logo pagbukas ng app; pipili kung Main o Sign in.
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +10,7 @@ import '../../utils/session_manager.dart';
 import '../auth/auth_screen.dart';
 import '../main/main_screen.dart';
 
+// Where to go next (Saan pupunta)
 /// Where the app goes after the splash.
 enum SplashDestination { main, auth }
 
@@ -38,6 +42,7 @@ class SplashScreen extends StatefulWidget {
   @visibleForTesting
   final Widget Function(SplashDestination destination) buildDestination;
 
+  // Checks if user/guest is saved (Sinusuri kung may naka-save na user)
   /// Same routing as the former "Get Started" flow.
   static Future<SplashDestination> loadSavedDestination() async {
     if (await SessionManager.isGuest()) {
@@ -51,6 +56,7 @@ class SplashScreen extends StatefulWidget {
     return SplashDestination.auth;
   }
 
+  // Builds that next screen (Binubuo ang susunod na screen)
   static Widget buildDestinationScreen(SplashDestination destination) {
     return switch (destination) {
       SplashDestination.main => const MainScreen(),
@@ -72,6 +78,7 @@ class _SplashScreenState extends State<SplashScreen> {
     unawaited(_loadAndContinue());
   }
 
+  // Waits for the logo then moves on (Naghihintay tapos lilipat)
   Future<void> _loadAndContinue() async {
     SplashDestination destination = SplashDestination.auth;
 
@@ -93,6 +100,7 @@ class _SplashScreenState extends State<SplashScreen> {
     _continueTo(destination);
   }
 
+  // Goes to the next screen (Lilipat sa susunod)
   void _continueTo(SplashDestination destination) {
     if (!mounted || _hasNavigated) {
       return;
@@ -134,6 +142,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
+// The logo (Ang logo)
 class _Logo extends StatelessWidget {
   const _Logo();
 

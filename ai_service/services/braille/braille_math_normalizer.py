@@ -1,7 +1,11 @@
+# GUIDE: Turns LaTeX math into simple text that the Braille translator (Liblouis) can read.
+# TAGALOG: Ginagawang simpleng text ang LaTeX na math para mabasa ng Braille translator.
+
 import re
 from typing import Final
 
 
+# Holds all the math clean-up rules (Lahat ng patakaran sa paglilinis ng math)
 class BrailleMathNormalizer:
     """Convert PaddleOCR-VL LaTeX into linear math for Liblouis."""
 
@@ -188,6 +192,7 @@ class BrailleMathNormalizer:
         re.DOTALL,
     )
 
+    # Removes spaces around + - =, last step before Nemeth Braille (Tinatanggal ang espasyo sa + - =)
     @classmethod
     def tighten_operators(
         cls,
@@ -199,6 +204,7 @@ class BrailleMathNormalizer:
 
         return cls._space_before_operator.sub("", tightened)
 
+    # Public version of the stacked-fraction step, used by the safety guard (Ginagamit ng guard)
     @classmethod
     def replace_stacked_fractions(
         cls,
@@ -208,6 +214,7 @@ class BrailleMathNormalizer:
 
         return cls._replace_stacked_fractions(content)
 
+    # Main function: runs all the rules in order (Pangunahing function: pinapatakbo ang lahat ng rule)
     @classmethod
     def normalize(
         cls,
@@ -312,6 +319,7 @@ class BrailleMathNormalizer:
 
         return "\n".join(line for line in lines if line)
 
+    # Puts multi-row math on one line (Ginagawang isang linya ang maraming hanay)
     @classmethod
     def _linearise_rows(
         cls,
@@ -328,6 +336,7 @@ class BrailleMathNormalizer:
             re.sub(r"(?<!\\)&", "", row) for row in rows
         )
 
+    # Changes \prime into the ′ mark (Ginagawang ′ ang \prime)
     @staticmethod
     def _replace_primes(
         match: re.Match[str],
@@ -336,6 +345,7 @@ class BrailleMathNormalizer:
 
         return "′" * primes.count(r"\prime")
 
+    # Changes \sqrt into readable one-line math (Ginagawang isang linya ang square root)
     @classmethod
     def _replace_radicals(
         cls,
@@ -401,6 +411,7 @@ class BrailleMathNormalizer:
 
         return "".join(output)
 
+    # Removes style commands like \mathrm, \textbf (Tinatanggal ang pang-style na command)
     @classmethod
     def _unwrap_formatting_commands(
         cls,
@@ -446,6 +457,7 @@ class BrailleMathNormalizer:
 
         return "".join(output)
 
+    # Handles x^{...} exponents (Para sa exponent na may braces)
     @staticmethod
     def _replace_grouped_exponent(
         match: re.Match[str],
@@ -457,6 +469,7 @@ class BrailleMathNormalizer:
 
         return f"^({exponent})"
 
+    # Handles x_{...} subscripts (Para sa subscript na may braces)
     @staticmethod
     def _replace_grouped_subscript(
         match: re.Match[str],
@@ -468,6 +481,7 @@ class BrailleMathNormalizer:
 
         return f"_({subscript})"
 
+    # Handles simple exponents like x^2 (Para sa simpleng exponent)
     @staticmethod
     def _replace_integer_exponent(
         match: re.Match[str],
@@ -481,6 +495,7 @@ class BrailleMathNormalizer:
 
         return f"^{normalized_exponent}"
 
+    # Handles many exponents in a row (Para sa sunod-sunod na exponent)
     @classmethod
     def _replace_superscript_run(
         cls,
@@ -490,6 +505,7 @@ class BrailleMathNormalizer:
 
         return f"^{{{exponent}}}"
 
+    # Helper for stacked fractions (Katulong sa fraction)
     @classmethod
     def _replace_stacked_fractions(
         cls,
@@ -526,6 +542,7 @@ class BrailleMathNormalizer:
 
         return normalized
 
+    # Changes all \frac forms (Pinapalitan lahat ng \frac)
     @classmethod
     def _replace_fractions(
         cls,
@@ -590,6 +607,7 @@ class BrailleMathNormalizer:
 
         return "".join(output)
 
+    # Moves past spaces (Nilalampasan ang espasyo)
     @staticmethod
     def _skip_spaces(
         content: str,
@@ -602,6 +620,7 @@ class BrailleMathNormalizer:
 
         return index
 
+    # Reads text inside { } (Binabasa ang laman ng { })
     @staticmethod
     def _read_braced_group(
         content: str,
@@ -631,6 +650,7 @@ class BrailleMathNormalizer:
 
         return None
 
+    # Reads text inside [ ] (Binabasa ang laman ng [ ])
     @staticmethod
     def _read_bracketed_group(
         content: str,
@@ -657,6 +677,7 @@ class BrailleMathNormalizer:
 
         return None
 
+    # Removes $ ... $ and \( \) marks (Tinatanggal ang $ at \( \))
     @staticmethod
     def _remove_math_delimiters(
         content: str,

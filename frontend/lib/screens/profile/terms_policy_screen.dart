@@ -1,9 +1,13 @@
+// GUIDE: Terms of Use and Privacy Policy screen with two tabs.
+// TAGALOG: Terms of Use at Privacy Policy na may dalawang tab.
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../styles/screens/profile/terms_policy_screen_styles.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
+// Terms widget (Widget ng Terms)
 class TermsPolicyScreen extends StatefulWidget {
   const TermsPolicyScreen({super.key});
 
@@ -120,12 +124,14 @@ class _TermsPolicyScreenState extends State<TermsPolicyScreen> {
 
   int _selectedTab = _termsTabIndex;
 
+  // True when Terms tab is open (Totoo kapag Terms ang bukas)
   bool get _showingTerms => _selectedTab == _termsTabIndex;
 
   List<_PolicySectionData> get _visibleSections {
     return _showingTerms ? _termsSections : _privacySections;
   }
 
+  // Switch tab (Palit ng tab)
   void _selectTab(int index) {
     if (_selectedTab == index) {
       return;
@@ -204,6 +210,7 @@ class _TermsPolicyScreenState extends State<TermsPolicyScreen> {
     );
   }
 
+  // Top header (Header sa taas)
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -272,6 +279,7 @@ class _TermsPolicyScreenState extends State<TermsPolicyScreen> {
   }
 }
 
+// Small widgets below (Maliliit na widget)
 class _PolicyIntroductionCard extends StatelessWidget {
   const _PolicyIntroductionCard();
 
@@ -715,6 +723,7 @@ class _PolicyIcon extends StatelessWidget {
   }
 }
 
+// Data of one policy section (Data ng isang seksyon)
 class _PolicySectionData {
   const _PolicySectionData({
     required this.icon,

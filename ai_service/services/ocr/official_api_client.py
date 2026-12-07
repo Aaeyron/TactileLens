@@ -1,3 +1,6 @@
+# GUIDE: Talks to the hosted PaddleOCR-VL API (Baidu): send image, wait, download results.
+# TAGALOG: Kumakausap sa online PaddleOCR-VL (Baidu): magpadala, maghintay, mag-download ng resulta.
+
 """Client for PaddleOCR's official hosted API (Baidu AI Studio).
 
 Used when PADDLEOCR_ENGINE=official_api. It sends one prepared image as an
@@ -133,6 +136,7 @@ JOB_GONE_CODES = frozenset({11001, 11002, 11003})
 # ==========================
 
 
+# Base error for the online OCR (Pangunahing error ng online OCR)
 class HostedOcrError(Exception):
     """Base error. status_code and code are what the AI service returns."""
 
@@ -141,28 +145,33 @@ class HostedOcrError(Exception):
     public_message = "The online OCR service could not process the image."
 
 
+# Daily limit reached (Naabot ang limit ngayong araw)
 class HostedOcrQuotaExceeded(HostedOcrError):
     status_code = 503
     code = "hosted_ocr_quota"
     public_message = "The online OCR limit for today has been reached."
 
 
+# Service cannot be reached (Hindi maabot ang service)
 class HostedOcrUnavailable(HostedOcrError):
     status_code = 503
     code = "hosted_ocr_unavailable"
     public_message = "The online OCR service is unavailable."
 
 
+# The OCR job failed (Pumalya ang OCR job)
 class HostedOcrJobFailed(HostedOcrError):
     status_code = 502
     code = "hosted_ocr_failed"
     public_message = "The online OCR service could not read the image."
 
 
+# Internal: job copy was stopped (Itinigil ang kopya ng job)
 class _Cancelled(Exception):
     """Another copy of the job already finished; this one stops."""
 
 
+# Took too long (Sobrang tagal)
 class HostedOcrTimeout(HostedOcrError):
     status_code = 504
     code = "hosted_ocr_timeout"
@@ -174,6 +183,7 @@ class HostedOcrTimeout(HostedOcrError):
 # ==========================
 
 
+# Simple HTTP reply holder (Lalagyan ng HTTP na sagot)
 @dataclass(frozen=True)
 class HttpResponse:
     status: int
@@ -186,6 +196,7 @@ class HttpResponse:
             return None
 
 
+# Network error (Error sa network)
 class TransportError(Exception):
     """No HTTP response at all (DNS, connection, timeout)."""
 
@@ -193,6 +204,7 @@ class TransportError(Exception):
 Transport = Callable[[str, str, dict[str, str], bytes | None, float], HttpResponse]
 
 
+# Plain HTTP request using urllib (Simpleng HTTP request)
 def urllib_transport(
     method: str,
     url: str,
@@ -212,6 +224,7 @@ def urllib_transport(
         raise TransportError(type(error).__name__) from None
 
 
+# Reuses connections so requests are faster (Inuulit ang koneksyon para mas mabilis)
 class KeepAliveTransport:
     """A transport that keeps connections to Baidu open between requests.
 
@@ -291,6 +304,7 @@ class KeepAliveTransport:
 
         return HttpResponse(response.status, data)
 
+    # Takes a saved connection (Kumukuha ng naka-save na koneksyon)
     def _take(self, key: tuple[str, str, int]) -> Any:
         now = self._clock()
 
@@ -305,6 +319,7 @@ class KeepAliveTransport:
 
         return None
 
+    # Returns a connection for reuse (Ibinabalik ang koneksyon)
     def _give_back(self, key: tuple[str, str, int], connection: Any) -> None:
         with self._lock:
             idle = self._idle.setdefault(key, [])
@@ -315,6 +330,7 @@ class KeepAliveTransport:
 
         connection.close()
 
+    # Closes all connections (Isinasara lahat ng koneksyon)
     def close(self) -> None:
         with self._lock:
             idle, self._idle = self._idle, {}
@@ -329,6 +345,7 @@ class KeepAliveTransport:
 # ==========================
 
 
+# Counts pages per day to protect the free limit (Bilang ng page kada araw)
 class DailyPageCounter:
     """Pages submitted today, shared by every request in this process.
 
@@ -356,6 +373,7 @@ class DailyPageCounter:
         self._lock = threading.Lock()
         self._day, self._pages = self._load()
 
+    # Adds pages, errors if over the limit (Nagdadagdag, error kapag lampas)
     def reserve(self, pages: int = 1) -> int:
         """Count pages before submitting. Raises when the cap is reached."""
 
@@ -372,18 +390,21 @@ class DailyPageCounter:
 
             return self._pages
 
+    # Pages used today (Page na nagamit ngayon)
     @property
     def pages_today(self) -> int:
         with self._lock:
             self._roll_over()
             return self._pages
 
+    # Resets the count on a new day (Nire-reset pag bagong araw)
     def _roll_over(self) -> None:
         today = self._today()
 
         if today != self._day:
             self._day, self._pages = today, 0
 
+    # Reads the count from file (Binabasa ang bilang sa file)
     def _load(self) -> tuple[str, int]:
         today = self._today()
 
@@ -399,6 +420,7 @@ class DailyPageCounter:
 
         return (day, pages) if day == today else (today, 0)
 
+    # Saves the count to file (Sine-save ang bilang)
     def _save(self) -> None:
         if self._state_file is None:
             return
@@ -417,6 +439,7 @@ class DailyPageCounter:
 # ==========================
 
 
+# Main client for the online OCR (Pangunahing client ng online OCR)
 class OfficialApiClient:
     def __init__(
         self,
@@ -467,6 +490,7 @@ class OfficialApiClient:
         # Never show the token.
         return f"OfficialApiClient(model={self.model!r}, job_url={self.job_url!r})"
 
+    # Builds the client from .env settings (Ginagawa mula sa .env)
     @classmethod
     def from_environment(cls) -> "OfficialApiClient":
         state_file = os.getenv("PADDLEOCR_PAGE_COUNT_FILE", "").strip()
@@ -509,10 +533,12 @@ class OfficialApiClient:
             max_jobs=int(os.getenv("PADDLEOCR_MAX_JOBS", str(DEFAULT_MAX_JOBS))),
         )
 
+    # True if Baidu downloads the image by link (Totoo kung link ang gamit)
     @property
     def submits_by_link(self) -> bool:
         return bool(self.source_base_url)
 
+    # Main: image in -> OCR pages out (Larawan papasok, resulta palabas)
     def parse_document(self, image_bytes: bytes, file_name: str) -> list[dict[str, Any]]:
         """Run one image through the hosted pipeline. Returns page dicts
         shaped like the local engine's result JSON."""
@@ -552,6 +578,7 @@ class OfficialApiClient:
 
         return pages
 
+    # Runs one job from submit to download (Isang job mula submit hanggang download)
     def _run_job(
         self,
         image_bytes: bytes,
@@ -574,6 +601,7 @@ class OfficialApiClient:
         _stop_if_cancelled(cancel)
         return job_id, self._download_pages(job_id, json_url, started)
 
+    # Starts a 2nd copy if the 1st is slow, uses the first to finish (Nagsisimula ng kopya kapag mabagal)
     def _run_copies(
         self,
         image_bytes: bytes,
@@ -672,11 +700,13 @@ class OfficialApiClient:
 
     # ---------- submit ----------
 
+    # Time left before giving up (Natitirang oras)
     def _timeout(self, started: float) -> float:
         """The request timeout, cut so a request ends by the overall deadline."""
         left = self.deadline_seconds - (self._clock() - started)
         return max(1.0, min(self.request_timeout_seconds, left))
 
+    # Sends the job (Ipinapadala ang job)
     def _submit(
         self,
         image_bytes: bytes,
@@ -756,6 +786,7 @@ class OfficialApiClient:
 
     # ---------- poll ----------
 
+    # Checks job status until done (Tinitingnan hanggang tapos)
     def _wait_for_result(
         self, job_id: str, started: float, cancel: Optional[threading.Event] = None
     ) -> str:
@@ -810,6 +841,7 @@ class OfficialApiClient:
 
     # ---------- result ----------
 
+    # Downloads the result file (Dina-download ang resulta)
     def _download_pages(
         self, job_id: str, json_url: str, started: float
     ) -> list[dict[str, Any]]:
@@ -850,6 +882,7 @@ class OfficialApiClient:
 
         return pages
 
+    # Login header with the token (Header na may token)
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"{self.auth_scheme} {self._token}"}
 
@@ -859,6 +892,7 @@ class OfficialApiClient:
 # ==========================
 
 
+# Public URL Baidu uses to get the image (Public URL para sa larawan)
 def _source_base_url_from_environment() -> str:
     """Public URL Baidu downloads images from, or "" to upload them.
 
@@ -880,11 +914,13 @@ def _source_base_url_from_environment() -> str:
     return f"{render_url}{SOURCE_PATH}" if render_url else ""
 
 
+# Stops if cancelled (Hihinto kapag kinansela)
 def _stop_if_cancelled(cancel: Optional[threading.Event]) -> None:
     if cancel is not None and cancel.is_set():
         raise _Cancelled()
 
 
+# Turns an HTTP error into the right error type (Tamang uri ng error)
 def _error_for(status: int, payload: Any, context: str) -> HostedOcrError:
     code = payload.get("code") if isinstance(payload, dict) else None
     message = payload.get("msg") if isinstance(payload, dict) else None
@@ -903,6 +939,7 @@ def _error_for(status: int, payload: Any, context: str) -> HostedOcrError:
     return HostedOcrJobFailed(detail)
 
 
+# Builds a file upload body (Katawan ng file upload)
 def _multipart(
     fields: dict[str, str],
     file_name: str,
@@ -932,6 +969,7 @@ def _multipart(
     return b"\r\n".join(parts), f"multipart/form-data; boundary={boundary}"
 
 
+# Reads pages from the JSONL result (Binabasa ang page sa resulta)
 def _pages_from_jsonl(body: bytes) -> list[dict[str, Any]]:
     """Keep only the page size and block fields of each prunedResult."""
 

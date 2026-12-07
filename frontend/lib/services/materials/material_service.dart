@@ -1,3 +1,6 @@
+// GUIDE: Materials: upload, list, move, delete. Server for signed-in users, phone for guests.
+// TAGALOG: Materials: upload, listahan, lipat, bura. Server o phone.
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -12,6 +15,7 @@ import '../../models/materials/material_model.dart';
 import '../../utils/session_manager.dart';
 import '../auth/auth_service.dart';
 
+// Materials service (Serbisyo ng Materials)
 class MaterialService {
   MaterialService({
     http.Client? client,
@@ -33,6 +37,7 @@ class MaterialService {
   // File URL Builder
   // ==========================
 
+  // Full link of a file (Buong link ng file)
   String getFileUrl(String filePath) {
     final String normalizedPath = filePath
         .replaceAll('\\', '/')
@@ -45,10 +50,12 @@ class MaterialService {
   // Server Material File
   // ==========================
 
+  // Link to download a material (Link pang-download)
   String getMaterialFileUrl(int materialId) {
     return '$baseUrl/$materialId/file';
   }
 
+  // Headers with login token (Header na may token)
   Future<Map<String, String>> getMaterialFileHeaders() {
     return _authorizedHeaders(includeContentType: false);
   }
@@ -57,6 +64,7 @@ class MaterialService {
   // Get All Materials
   // ==========================
 
+  // List materials (Listahan)
   Future<List<MaterialModel>> getMaterials() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -91,6 +99,7 @@ class MaterialService {
   // Upload or Save Material
   // ==========================
 
+  // Upload or save (guest) (Mag-upload o mag-save)
   Future<MaterialModel> uploadMaterial({
     required File file,
 
@@ -167,6 +176,7 @@ class MaterialService {
   // Save Guest Material
   // ==========================
 
+  // Guest: copy file into the phone (Guest: kopya sa phone)
   Future<MaterialModel> _saveGuestMaterial({
     required File file,
     required String title,
@@ -257,6 +267,7 @@ class MaterialService {
   // Upload Authenticated Material
   // ==========================
 
+  // Signed-in: upload to server (Naka-sign in: upload sa server)
   Future<MaterialModel> _uploadAuthenticatedMaterial({
     required File file,
     required String title,
@@ -336,6 +347,7 @@ class MaterialService {
   // Move Material to Folder
   // ==========================
 
+  // Move to folder (Ilipat sa folder)
   Future<MaterialModel> moveMaterialToFolder({
     required int materialId,
     required int? folderId,
@@ -434,6 +446,7 @@ class MaterialService {
   // Delete Material
   // ==========================
 
+  // Delete (Burahin)
   Future<void> deleteMaterial(int id) async {
     if (id <= 0) {
       throw const MaterialServiceException('The material ID is invalid.');
@@ -482,6 +495,7 @@ class MaterialService {
   // Delete All Guest Materials
   // ==========================
 
+  // Delete all guest materials (Burahin lahat ng guest)
   Future<int> deleteAllGuestMaterials() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -508,6 +522,7 @@ class MaterialService {
   // Managed Guest File Cleanup
   // ==========================
 
+  // Delete the guest file safely (Ligtas na pagbura ng file)
   Future<void> _deleteManagedGuestMaterialFile(String filePath) async {
     final String normalizedFilePath = filePath.trim();
 
@@ -546,6 +561,7 @@ class MaterialService {
   // Authentication Headers
   // ==========================
 
+  // Helpers below: headers, sending, reading replies (Mga katulong: header, pagpapadala, pagbasa)
   Future<Map<String, String>> _authorizedHeaders({
     bool includeContentType = true,
   }) async {
@@ -649,6 +665,7 @@ class MaterialService {
   }
 }
 
+// Materials error (Error ng Materials)
 class MaterialServiceException implements Exception {
   const MaterialServiceException(this.message, {this.statusCode});
 

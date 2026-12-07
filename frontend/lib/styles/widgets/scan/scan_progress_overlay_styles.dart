@@ -1,7 +1,11 @@
+// GUIDE: Look of the scan progress overlay widget: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
+// TAGALOG: Itsura ng scan progress overlay: kulay, laki, espasyo, font. Dito binabago ang disenyo.
+
 import 'package:flutter/material.dart';
 
 import '../../screens/scan/scan_screen_styles.dart';
 
+// All style values for this widget (Lahat ng style value)
 abstract final class ScanProgressOverlayStyles {
   // Text
   /// Until the first real step is known.

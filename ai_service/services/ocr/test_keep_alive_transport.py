@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for keep alive transport. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa keep alive transport. Tinitiyak na tama pa rin ang code.
+
 """KeepAliveTransport against a real local HTTP/1.1 server."""
 
 import http.server

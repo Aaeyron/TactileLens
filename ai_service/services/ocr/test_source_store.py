@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for source store. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa source store. Tinitiyak na tama pa rin ang code.
+
 import unittest
 
 from services.ocr.source_store import SourceImageStore, is_valid_name

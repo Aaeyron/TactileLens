@@ -1,3 +1,7 @@
+// All conversion rules (Lahat ng patakaran)
+// GUIDE: Turns LaTeX into easy-to-read math text in the app (same idea as latex_readable_converter.py).
+// TAGALOG: Ginagawang madaling basahin ang LaTeX sa app.
+
 /// Converts LaTeX produced by the formula model into readable Unicode math.
 ///
 /// The user must never see LaTeX commands. Use:
@@ -340,9 +344,11 @@ class MathTextFormatter {
   static final String _supSubCharacters =
       '${_sup.values.join()}${_sub.values.join()}';
 
+  // True if text has LaTeX (Totoo kung may LaTeX)
   /// True when [text] still contains something that looks like LaTeX.
   static bool containsLatex(String text) => _latexHint.hasMatch(text);
 
+  // Main LaTeX -> readable text (Pangunahing pag-convert)
   /// Converts a whole LaTeX formula into readable Unicode math.
   static String latexToReadable(String latex) {
     if (latex.trim().isEmpty) {
@@ -355,6 +361,7 @@ class MathTextFormatter {
     return readable.replaceAll(r'\', '');
   }
 
+  // Converts only the LaTeX parts (LaTeX lang ang kino-convert)
   /// Converts only the LaTeX parts of mixed text. Text without LaTeX is
   /// returned unchanged, so "costs $5 today" and "√2" stay as they are.
   static String ensureReadable(String text) {
@@ -427,6 +434,7 @@ class MathTextFormatter {
   // Parsing helpers
   // ---------------------------------------------------------------------------
 
+  // Small text helpers below (Maliliit na katulong sa text)
   static bool _isLetter(String c) => _letter.hasMatch(c);
 
   static String _charAt(String s, int i) => i >= 0 && i < s.length ? s[i] : '';
@@ -537,6 +545,7 @@ class MathTextFormatter {
     return (s.substring(i), s.length);
   }
 
+  // Splits rows by \\ (Hinahati ang hanay)
   /// Splits an environment body on top-level `\\` row breaks.
   static List<String> _splitRows(String body) {
     final List<String> rows = <String>[];
@@ -597,12 +606,14 @@ class MathTextFormatter {
     return true;
   }
 
+  // Adds brackets when needed (Nagdadagdag ng bracket)
   static String _wrap(String value) {
     final String trimmed = value.trim();
 
     return _isSimple(trimmed) || _isWrapped(trimmed) ? trimmed : '($trimmed)';
   }
 
+  // Makes exponent / subscript text (Exponent o subscript)
   static String _script(String kind, String content) {
     final String c = content.trim();
 
@@ -625,6 +636,7 @@ class MathTextFormatter {
     return c.length == 1 ? '_$c' : '_($c)';
   }
 
+  // \% -> % etc. (Ibinabalik ang simbolo)
   static String _unescapeText(String text) {
     if (text.contains(r'\')) {
       return _convert(text, textMode: true);
@@ -637,6 +649,7 @@ class MathTextFormatter {
   // LaTeX -> linear Unicode (spacing is fixed later by _pretty)
   // ---------------------------------------------------------------------------
 
+  // Walks through the LaTeX and converts (Dinadaanan at kino-convert)
   static String _convert(String s, {bool textMode = false}) {
     final StringBuffer out = StringBuffer();
     int i = 0;
@@ -728,6 +741,7 @@ class MathTextFormatter {
     return out.toString();
   }
 
+  // Converts one \command (Kino-convert ang isang command)
   /// Handles one `\name` command. Returns the index after its arguments.
   static int _convertCommand(
     String s,
@@ -912,6 +926,7 @@ class MathTextFormatter {
 
   static String _trimEnd(String value) => value.replaceAll(RegExp(r' +$'), '');
 
+  // Checks the last character (Sinusuri ang huling karakter)
   /// True when the text before a + or − ends with an operand, which makes the
   /// sign a binary operator ("x − 2") instead of a negative sign ("−2").
   static bool _isOperandEnd(String out) {
@@ -951,6 +966,7 @@ class MathTextFormatter {
     return false;
   }
 
+  // Final spacing clean-up (Huling ayos ng espasyo)
   static String _pretty(String raw) {
     String out = '';
 
@@ -1026,6 +1042,7 @@ class MathTextFormatter {
         .join('\n');
   }
 
+  // Removes $ marks (Tinatanggal ang $)
   static String _stripDelimiters(String value) {
     final String text = value
         .replaceAll(RegExp(r'```(?:latex|math|tex)?'), '')

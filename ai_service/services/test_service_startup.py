@@ -1,3 +1,6 @@
+# GUIDE: Automatic tests for service startup. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# TAGALOG: Awtomatikong test para sa service startup. Tinitiyak na tama pa rin ang code.
+
 import importlib.util
 import os
 import subprocess

@@ -1,3 +1,6 @@
+// GUIDE: Data of one Material (uploaded file or saved scan).
+// TAGALOG: Data ng isang Material (file o naka-save na scan).
+
 import 'dart:convert';
 
 class MaterialModel {
@@ -46,6 +49,7 @@ class MaterialModel {
   final String? pipelineVersion;
   final double? processingTimeMs;
 
+  // Quick checks about the material (Mabilis na pagsuri)
   bool get isScanResult {
     return sourceType == scanResultSourceType;
   }
@@ -70,6 +74,7 @@ class MaterialModel {
     return folderId != null;
   }
 
+  // From JSON (Mula sa JSON)
   factory MaterialModel.fromJson(Map<String, dynamic> json) {
     return MaterialModel(
       id: _readOptionalInteger(json['id']),
@@ -96,6 +101,7 @@ class MaterialModel {
     );
   }
 
+  // To JSON (Papuntang JSON)
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
@@ -119,6 +125,7 @@ class MaterialModel {
     };
   }
 
+  // Copy in another folder (Kopya sa ibang folder)
   MaterialModel copyWithFolderId(int? folderId) {
     return MaterialModel(
       id: id,
@@ -142,6 +149,7 @@ class MaterialModel {
     );
   }
 
+  // Helpers below read values safely (Mga katulong sa pagbasa)
   static String _readString(dynamic value, {String fallback = ''}) {
     if (value is! String) {
       return fallback;

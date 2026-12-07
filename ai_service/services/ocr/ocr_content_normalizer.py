@@ -1,8 +1,12 @@
+# GUIDE: Cleans OCR output (spaces, $ marks, peso sign, exponents) before showing it.
+# TAGALOG: Nililinis ang resulta ng OCR bago ipakita.
+
 import re
 
 from services.ocr.latex_readable_converter import ensure_readable, latex_to_readable
 
 
+# All clean-up rules for OCR text (Lahat ng patakaran sa paglilinis)
 class OcrContentNormalizer:
     """Normalizes PaddleOCR-VL content for preview and translation."""
 
@@ -130,6 +134,7 @@ class OcrContentNormalizer:
     # PUBLIC NORMALIZATION
     # ============================================================
 
+    # Main clean-up, picks formula or text rules (Pangunahing paglilinis)
     @classmethod
     def normalize(
         cls,
@@ -162,6 +167,7 @@ class OcrContentNormalizer:
     # FORMULA NORMALIZATION
     # ============================================================
 
+    # Clean-up for math (Paglilinis ng math)
     @classmethod
     def _normalize_formula(
         cls,
@@ -186,6 +192,7 @@ class OcrContentNormalizer:
     # TEXT NORMALIZATION
     # ============================================================
 
+    # Clean-up for normal text (Paglilinis ng text)
     @classmethod
     def _normalize_text(
         cls,
@@ -221,6 +228,7 @@ class OcrContentNormalizer:
 
         return cls._restore_contextual_peso_symbols(normalized)
 
+    # Brings back the peso sign when the text is about money (Ibinabalik ang peso sign kapag tungkol sa pera)
     @classmethod
     def _restore_contextual_peso_symbols(
         cls,
@@ -240,6 +248,7 @@ class OcrContentNormalizer:
     # MATH DELIMITER REMOVAL
     # ============================================================
 
+    # Removes outer $ marks (Tinatanggal ang $ sa labas)
     @classmethod
     def _remove_outer_math_delimiters(
         cls,
@@ -289,6 +298,7 @@ class OcrContentNormalizer:
     # LATEX COMMAND CLEANUP
     # ============================================================
 
+    # Removes style commands (Tinatanggal ang pang-style)
     @classmethod
     def _unwrap_formatting_commands(
         cls,
@@ -310,6 +320,7 @@ class OcrContentNormalizer:
 
         return normalized
 
+    # Changes \quad, \, into spaces (Ginagawang espasyo)
     @classmethod
     def _replace_spacing_commands(
         cls,
@@ -332,6 +343,7 @@ class OcrContentNormalizer:
 
         return normalized
 
+    # Changes number exponents into small raised numbers like x² (Ginagawang maliit na numero sa taas)
     @classmethod
     def _replace_integer_exponents(
         cls,
@@ -360,6 +372,7 @@ class OcrContentNormalizer:
     # WHITESPACE NORMALIZATION
     # ============================================================
 
+    # Removes double spaces (Tinatanggal ang dobleng espasyo)
     @classmethod
     def _normalize_whitespace(
         cls,

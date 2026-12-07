@@ -1,11 +1,16 @@
+// GUIDE: Saves app settings on the phone (SharedPreferences).
+// TAGALOG: Sine-save ang settings ng app sa phone.
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/ai/scan_processing_mode.dart';
 import '../../models/braille/braille_mode.dart';
 import 'braille_mode_settings.dart';
 
+// Text size choices (Pagpipilian ng laki ng text)
 enum AppTextSize { defaultSize, large, extraLarge }
 
+// Faster or more accurate (Mas mabilis o mas tama)
 enum RecognitionPreference { faster, moreAccurate }
 
 class SettingsService {
@@ -36,6 +41,7 @@ class SettingsService {
   // Text Size
   // ==========================
 
+  // Each setting has a get (read) and set (save) (Bawat setting may get at set)
   static Future<AppTextSize> getTextSize() async {
     final SharedPreferences preferences = await _preferences;
     final String? storedValue = preferences.getString(_textSizeKey);
@@ -128,6 +134,7 @@ class SettingsService {
     await preferences.setString(_recognitionPreferenceKey, value.name);
   }
 
+  // Online or offline scan mode (Online o offline na mode)
   /// The teacher's last choice of where to scan. Missing means Online.
   /// Guests always scan on the device, whatever is stored here.
   static Future<ScanProcessingMode> getScanMode() async {
@@ -140,6 +147,7 @@ class SettingsService {
     await preferences.setString(_scanModeKey, mode.wireName);
   }
 
+  // Did the user accept the online privacy note? (Tinanggap ba ang privacy?)
   /// Whether the teacher has accepted the notice that online scans are
   /// processed by a third-party service.
   static Future<bool> getOnlinePrivacyAccepted() async {
@@ -156,6 +164,7 @@ class SettingsService {
   // Braille
   // ==========================
 
+  // UEB or Nemeth (UEB o Nemeth)
   /// The remembered default Braille mode. Missing or unknown values mean
   /// Braille 2 (contracted). The old "Contracted UEB" switch never affected
   /// translation, so its stored value is ignored.
@@ -175,6 +184,7 @@ class SettingsService {
   // Reset
   // ==========================
 
+  // Back to defaults (Ibalik sa default)
   static Future<void> resetSettings() async {
     final SharedPreferences preferences = await _preferences;
 

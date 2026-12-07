@@ -1,3 +1,6 @@
+// GUIDE: Main screen with the bottom tabs (Home, Materials, Scan, History, Profile).
+// TAGALOG: Pangunahing screen na may tabs sa baba.
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -34,6 +37,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   late final List<Widget> pages;
 
+  // Starts: sync waiting scans, watch app resume (Simula: sync ng naghihintay na scan)
   @override
   void initState() {
     super.initState();
@@ -63,6 +67,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     ];
   }
 
+  // App came back to front -> sync again (Bumalik ang app -> sync ulit)
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -70,6 +75,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Sends scans saved on the phone (Ipinapadala ang naka-save sa phone)
   void _syncPendingScans() {
     unawaited(
       HistoryOutbox.instance.sync().then<void>(
@@ -92,6 +98,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  // Switch tab (Palit ng tab)
   void _selectPage(int index) {
     if (currentIndex == index) {
       return;
@@ -104,6 +111,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     });
   }
 
+  // Back button goes to last tab (Back papunta sa dating tab)
   void _returnToPreviousPage() {
     setState(() {
       _slideDirection = previousIndex > currentIndex ? 1 : -1;
@@ -111,6 +119,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     });
   }
 
+  // Screen of the chosen tab (Screen ng napiling tab)
   /// Slides the selected tab in horizontally while the previous one slides
   /// out the other way. The previous tab is disposed when its slide ends,
   /// so tabs still reload on return and the Scan tab still releases the
@@ -146,6 +155,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Tabs + bottom navigation bar (Tabs at nav bar)
   @override
   Widget build(BuildContext context) {
     final bool isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -249,6 +259,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 }
 
+// One button in the nav bar (Isang button sa nav bar)
 class _MainNavigationItem extends StatelessWidget {
   const _MainNavigationItem({
     required this.icon,

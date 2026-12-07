@@ -1,3 +1,6 @@
+// GUIDE: Scan result screen: shows the photo, text, Braille, PDF and Save to Materials.
+// TAGALOG: Resulta ng scan: litrato, text, Braille, PDF at pag-save sa Materials.
+
 import 'dart:io';
 
 import 'package:image/image.dart' as img;
@@ -22,6 +25,7 @@ import '../../utils/form_keyboard.dart';
 import '../../widgets/common/header_braille_dots.dart';
 import '../../widgets/export/text_braille_pdf_button.dart';
 
+// All words shown on this screen (Lahat ng salita sa screen)
 abstract final class _ScanResultText {
   static const String appBarTitle = 'Scan Result';
 
@@ -121,6 +125,7 @@ abstract final class _ScanResultText {
       'Recognized text with Braille beneath each word';
 }
 
+// Result widget (Widget ng resulta)
 class ScanResultScreen extends StatefulWidget {
   const ScanResultScreen({
     super.key,
@@ -153,6 +158,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
       widget.initialBrailleView ??
       BrailleModeView(pages: _documentPages, mode: BrailleMode.contracted);
 
+  // Text + Braille with mode switch (Text at Braille na may mode)
   /// Text with its Braille beneath each word, in one section, with the
   /// Braille mode selector.
   Widget _buildTextAndBrailleSection(BuildContext context) {
@@ -261,6 +267,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
     );
   }
 
+  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
   Widget _buildPageHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -491,6 +498,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
   }
 }
 
+// "Save to Materials" button (Button ng pag-save sa Materials)
 class _SaveMaterialButton extends StatefulWidget {
   const _SaveMaterialButton({
     required this.result,
@@ -520,6 +528,7 @@ class _SaveMaterialButtonState extends State<_SaveMaterialButton> {
     super.dispose();
   }
 
+  // Asks for a title then saves (Nagtatanong ng title tapos sine-save)
   Future<void> _saveToMaterials() async {
     if (_isSaving || _isSaved) {
       return;
@@ -596,6 +605,7 @@ class _SaveMaterialButtonState extends State<_SaveMaterialButton> {
     }
   }
 
+  // Opens the title dialog (Binubuksan ang dialog ng title)
   Future<_MaterialDetails?> _requestMaterialDetails() {
     return showGeneralDialog<_MaterialDetails>(
       context: context,
@@ -650,6 +660,7 @@ class _SaveMaterialButtonState extends State<_SaveMaterialButton> {
     );
   }
 
+  // Shows a message at the bottom (Mensahe sa baba)
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -708,6 +719,7 @@ class _SaveMaterialButtonState extends State<_SaveMaterialButton> {
   }
 }
 
+// Title and description typed by user (Title at description)
 class _MaterialDetails {
   const _MaterialDetails({
     required this.title,
@@ -720,6 +732,7 @@ class _MaterialDetails {
   final String description;
 }
 
+// The title dialog (Dialog ng title)
 class _MaterialDetailsDialog extends StatefulWidget {
   const _MaterialDetailsDialog();
 
@@ -886,6 +899,7 @@ class _MaterialDetailsDialogState extends State<_MaterialDetailsDialog> {
   }
 }
 
+// Section card (Card ng seksyon)
 class _ResultSection extends StatelessWidget {
   const _ResultSection({
     required this.number,
@@ -957,6 +971,7 @@ class _ResultSection extends StatelessWidget {
   }
 }
 
+// Background job: reads the photo size (Sa background: laki ng litrato)
 /// Runs in a background isolate: returns the EXIF-corrected image size.
 Size? _readOrientedImageSizeInBackground(String path) {
   final img.Image? decodedImage = img.decodeImage(File(path).readAsBytesSync());
@@ -970,6 +985,7 @@ Size? _readOrientedImageSizeInBackground(String path) {
   return Size(orientedImage.width.toDouble(), orientedImage.height.toDouble());
 }
 
+// Shows the scanned photo (Ipinapakita ang litrato)
 class _ScannedImagePreview extends StatefulWidget {
   const _ScannedImagePreview({required this.scannedImage});
 
@@ -1094,6 +1110,7 @@ class _ScannedImagePreviewState extends State<_ScannedImagePreview> {
   }
 }
 
+// Shown if the photo cannot load (Kapag hindi ma-load)
 class _ImageErrorState extends StatelessWidget {
   const _ImageErrorState();
 
