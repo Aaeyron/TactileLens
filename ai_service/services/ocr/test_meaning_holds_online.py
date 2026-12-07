@@ -77,7 +77,7 @@ class SharedFixtureTests(unittest.TestCase):
 
 
 class ServerPathTests(unittest.TestCase):
-    def test_flagged_formulas_keep_their_braille_and_a_plain_reason(self):
+    def test_online_formulas_get_braille_and_no_note(self):
         expected = {
             r"$$ a\neq 0 $$": holds.RELATION_SIGN_REASON,
             r"$$ 3x-5\leq 10 $$": holds.RELATION_SIGN_REASON,
@@ -88,11 +88,11 @@ class ServerPathTests(unittest.TestCase):
         translator = _RecordingTranslator()
         service = _service(translator)
 
-        for content, reason in expected.items():
+        for content in expected:
             with self.subTest(content):
                 block = _serialize(service, "display_formula", content)
-                self.assertTrue(block["needs_review"])
-                self.assertEqual(block["review_reason"], reason)
+                self.assertFalse(block["needs_review"])
+                self.assertEqual(block["review_reason"], "")
                 self.assertEqual(block["braille_content"], "⠃⠗⠇")
 
         self.assertEqual(len(translator.calls), len(expected))
@@ -124,7 +124,7 @@ class ServerPathTests(unittest.TestCase):
         self.assertIn("root", block["review_reason"])
         self.assertNotIn("≠, ≤", block["review_reason"])
 
-    def test_a_table_row_with_a_relation_sign_is_flagged(self):
+    def test_a_table_row_with_a_relation_sign_gets_braille_and_no_note(self):
         translator = _RecordingTranslator()
         block = _serialize(
             _service(translator),
@@ -132,8 +132,8 @@ class ServerPathTests(unittest.TestCase):
             "<table><tr><td>x ≤ 3</td><td>y = 2</td></tr></table>",
         )
 
-        self.assertTrue(block["needs_review"])
-        self.assertEqual(block["review_reason"], holds.RELATION_SIGN_REASON)
+        self.assertFalse(block["needs_review"])
+        self.assertEqual(block["review_reason"], "")
         self.assertEqual(block["braille_content"], "⠃⠗⠇")
         self.assertEqual(len(translator.calls), 1)
 
