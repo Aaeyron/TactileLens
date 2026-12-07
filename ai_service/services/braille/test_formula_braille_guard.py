@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for formula braille guard. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa formula braille guard. Tinitiyak na tama pa rin ang code.
 
 import unittest
 

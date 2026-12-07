@@ -1,5 +1,4 @@
 // GUIDE: Data of a Materials folder.
-// TAGALOG: Data ng folder ng Materials.
 
 class MaterialFolderModel {
   const MaterialFolderModel({
@@ -16,7 +15,7 @@ class MaterialFolderModel {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  // From JSON (Mula sa JSON)
+  // From JSON
   factory MaterialFolderModel.fromJson(Map<String, dynamic> json) {
     return MaterialFolderModel(
       id: _readOptionalInteger(json['id']),
@@ -27,7 +26,7 @@ class MaterialFolderModel {
     );
   }
 
-  // To JSON (Papuntang JSON)
+  // To JSON
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
@@ -38,7 +37,7 @@ class MaterialFolderModel {
     };
   }
 
-  // To a phone database row (Papuntang row ng database)
+  // To a phone database row
   Map<String, dynamic> toDatabaseJson() {
     return <String, dynamic>{
       'name': name.trim(),
@@ -47,7 +46,7 @@ class MaterialFolderModel {
     };
   }
 
-  // Copy with changes (Kopya na may pagbabago)
+  // Copy with changes
   MaterialFolderModel copyWith({
     int? id,
     String? name,
@@ -64,7 +63,7 @@ class MaterialFolderModel {
     );
   }
 
-  // Helpers below read values safely (Mga katulong sa pagbasa)
+  // Helpers below read values safely
   static String _readString(dynamic value) {
     return value is String ? value.trim() : '';
   }

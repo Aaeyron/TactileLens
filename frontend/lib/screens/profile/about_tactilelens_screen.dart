@@ -1,5 +1,4 @@
 // GUIDE: About screen: what TactileLens is, its features and the project.
-// TAGALOG: About screen: ano ang TactileLens, mga feature at ang proyekto.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../../styles/screens/profile/about_tactilelens_screen_styles.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
-// About widget (Widget ng About)
+// About widget
 class AboutTactileLensScreen extends StatelessWidget {
   const AboutTactileLensScreen({super.key});
 
@@ -143,7 +142,7 @@ class AboutTactileLensScreen extends StatelessWidget {
     );
   }
 
-  // Top header (Header sa taas)
+  // Top header
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -214,7 +213,7 @@ class AboutTactileLensScreen extends StatelessWidget {
   }
 }
 
-// Cards and small widgets below (Mga card at maliliit na widget)
+// Cards and small widgets below
 class _BrandCard extends StatelessWidget {
   const _BrandCard();
 
@@ -594,7 +593,7 @@ class _IconContainer extends StatelessWidget {
   }
 }
 
-// Simple data holders for the lists (Lalagyan ng data)
+// Simple data holders for the lists
 class _FeatureData {
   const _FeatureData({
     required this.icon,

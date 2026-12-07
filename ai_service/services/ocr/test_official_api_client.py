@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for official api client. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa official api client. Tinitiyak na tama pa rin ang code.
 
 import json
 import logging

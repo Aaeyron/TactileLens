@@ -1,11 +1,10 @@
 // GUIDE: Look of the material screen: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
-// TAGALOG: Itsura ng material screen: kulay, laki, espasyo, font. Dito binabago ang disenyo.
 
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-// All style values for this screen (Lahat ng style value)
+// All style values for this screen
 abstract final class MaterialScreenStyles {
   // ============================================================
   // COLORS

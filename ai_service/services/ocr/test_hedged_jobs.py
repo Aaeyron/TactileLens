@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for hedged jobs. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa hedged jobs. Tinitiyak na tama pa rin ang code.
 
 """A slow hosted job gets a second copy; the first copy to finish wins.
 

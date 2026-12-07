@@ -1,5 +1,4 @@
 // GUIDE: Menu to copy the text or the Braille.
-// TAGALOG: Menu para kopyahin ang text o Braille.
 
 import 'package:flutter/material.dart';
 

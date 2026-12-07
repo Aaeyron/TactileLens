@@ -1,10 +1,9 @@
 // GUIDE: Google sign-in on the phone: gets the Google token to send to our backend.
-// TAGALOG: Google sign-in sa phone: kinukuha ang token para sa backend.
 
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-// Google sign-in error (Error ng Google sign-in)
+// Google sign-in error
 class GoogleSignInServiceException implements Exception {
   const GoogleSignInServiceException(
     this.message, {
@@ -18,7 +17,7 @@ class GoogleSignInServiceException implements Exception {
   final String? description;
   final Object? details;
 
-  // True if the user closed the Google window (Totoo kung kinansela ng user)
+  // True if the user closed the Google window
   bool get wasCanceled {
     return code == GoogleSignInExceptionCode.canceled;
   }
@@ -38,7 +37,7 @@ abstract final class GoogleSignInService {
 
   static Future<void>? _initialization;
 
-  // Sets up Google sign-in once (Inihahanda ang Google sign-in)
+  // Sets up Google sign-in once
   static Future<void> initialize() async {
     final String serverClientId = _serverClientId.trim();
 
@@ -73,7 +72,7 @@ abstract final class GoogleSignInService {
     }
   }
 
-  // Shows Google sign-in and returns the token (Ipinapakita ang Google sign-in at ibinabalik ang token)
+  // Shows Google sign-in and returns the token
   static Future<String> authenticate() async {
     await initialize();
 
@@ -115,7 +114,7 @@ abstract final class GoogleSignInService {
     }
   }
 
-  // Makes Google errors readable (Ginagawang malinaw ang error)
+  // Makes Google errors readable
   static GoogleSignInServiceException _convertGoogleError(
     GoogleSignInException error,
   ) {
@@ -170,7 +169,7 @@ abstract final class GoogleSignInService {
     );
   }
 
-  // Prints error details for debugging (Pang-debug na detalye)
+  // Prints error details for debugging
   static void _logGoogleError({
     required String stage,
     required GoogleSignInException error,
@@ -183,7 +182,7 @@ abstract final class GoogleSignInService {
     );
   }
 
-  // Signs out of Google (Nagsa-sign out sa Google)
+  // Signs out of Google
   static Future<void> signOut() async {
     await initialize();
     await _googleSignIn.signOut();

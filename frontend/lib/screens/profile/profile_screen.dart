@@ -1,5 +1,4 @@
 // GUIDE: Profile tab: user name, menu to account, settings, about, terms, and log out.
-// TAGALOG: Profile tab: pangalan, menu papunta sa account, settings, about, terms at log out.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +16,7 @@ import 'settings_screen.dart';
 import 'terms_policy_screen.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
-// All words shown on this screen (Lahat ng salita sa screen)
+// All words shown on this screen
 abstract final class _ProfileText {
   static const String loadingLabel = 'Loading your profile...';
   static const String exitGuestModeTitle = 'Exit Guest Mode';
@@ -48,7 +47,7 @@ abstract final class _ProfileText {
       'Manage privacy and security preferences';
 }
 
-// Profile widget (Widget ng Profile)
+// Profile widget
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.cache});
 
@@ -90,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _loadUser();
   }
 
-  // Saves data for faster reopening (Itinatago para mabilis buksan)
+  // Saves data for faster reopening
   void _storeInCache() {
     widget.cache.profile = (
       isGuest: _isGuest,
@@ -102,7 +101,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Loads user or guest info (Nilo-load ang info)
+  // Loads user or guest info
   Future<void> _loadUser() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -152,7 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _storeInCache();
   }
 
-  // Name to show (Pangalang ipapakita)
+  // Name to show
   String get _displayName {
     if (_isGuest) {
       return _guestNickname.isEmpty
@@ -190,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return formattedRole;
   }
 
-  // Menu actions below open other screens (Mga menu na nagbubukas ng ibang screen)
+  // Menu actions below open other screens
   void _openAccountInformation() {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -241,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Log out (user) or exit guest (Mag-log out o umalis bilang guest)
+  // Log out (user) or exit guest
   Future<void> _requestSessionExit() async {
     if (_isEndingSession) {
       return;
@@ -301,7 +300,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // "Exit guest mode?" dialog (Dialog ng pag-alis sa guest)
+  // "Exit guest mode?" dialog
   Future<bool> _showExitGuestConfirmation() async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -426,7 +425,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Top header with name (Header na may pangalan)
+  // Top header with name
   Widget _buildProfileHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -525,7 +524,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-// Small widgets below (Maliliit na widget)
+// Small widgets below
 /// Placeholder for the name, role and avatar, placed exactly where the
 /// loaded header content appears.
 class _ProfileHeaderSkeleton extends StatelessWidget {

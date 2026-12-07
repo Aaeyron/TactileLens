@@ -1,5 +1,4 @@
 // GUIDE: Decorative Braille dots in screen headers.
-// TAGALOG: Palamuting Braille dots sa header.
 
 import 'package:flutter/material.dart';
 

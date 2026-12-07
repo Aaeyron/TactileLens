@@ -1,5 +1,4 @@
 // GUIDE: Deletes all guest data saved on the phone.
-// TAGALOG: Binubura lahat ng guest data sa phone.
 
 import '../../database/history/history_database.dart';
 import '../../database/materials/material_folder_database.dart';
@@ -9,7 +8,7 @@ import '../materials/material_service.dart';
 class GuestDataService {
   const GuestDataService._();
 
-  // Deletes History, Materials, folders and files (Binubura ang History, Materials, folder at file)
+  // Deletes History, Materials, folders and files
   static Future<void> deleteGuestData() async {
     final bool isGuest = await SessionManager.isGuest();
 

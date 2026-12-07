@@ -1,5 +1,4 @@
 // GUIDE: First file that runs when the app opens.
-// TAGALOG: Unang file na tumatakbo pagbukas ng app.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,9 +8,9 @@ import 'models/braille/braille_mode.dart';
 import 'services/settings/braille_mode_settings.dart';
 import 'services/settings/settings_service.dart';
 
-// App starting point (Simula ng app)
+// App starting point
 Future<void> main() async {
-  // Prepares Flutter before using plugins (Inihahanda ang Flutter bago gamitin ang plugins)
+  // Prepares Flutter before using plugins
   WidgetsFlutterBinding.ensureInitialized();
 
   // The app is portrait only, whatever the phone's rotation setting.
@@ -21,7 +20,7 @@ Future<void> main() async {
 
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
-  // Sets the phone status bar colors (Kulay ng status bar ng phone)
+  // Sets the phone status bar colors
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

@@ -1,5 +1,4 @@
 // GUIDE: Receives the scan image from the app and keeps it in memory.
-// TAGALOG: Tinatanggap ang litrato ng scan at itinatago muna sa memory.
 
 const multer = require("multer");
 const path = require("path");
@@ -25,7 +24,7 @@ const ALLOWED_IMAGE_TYPES = {
 // File Validation
 // ==========================
 
-// Accepts only image files (Larawan lang ang tinatanggap)
+// Accepts only image files
 const fileFilter = (req, file, cb) => {
   const extension = path.extname(file.originalname || "").toLowerCase();
   const mimeType = (file.mimetype || "").toLowerCase();
@@ -66,7 +65,7 @@ const upload = multer({
 
 // Turns multer and validation errors into the same JSON shape
 // the rest of the API uses.
-// Runs the upload and turns errors into clear messages (Pinapatakbo ang upload at nililinaw ang error)
+// Runs the upload and turns errors into clear messages
 const uploadScanImage = (req, res, next) => {
   upload(req, res, (error) => {
     if (!error) {
@@ -105,7 +104,7 @@ const uploadScanImage = (req, res, next) => {
 // Export
 // ==========================
 
-// Used in scan_routes.js (Ginagamit sa scan_routes.js)
+// Used in scan_routes.js
 module.exports = {
   uploadScanImage,
 };

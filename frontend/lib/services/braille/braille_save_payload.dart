@@ -1,5 +1,4 @@
 // GUIDE: Prepares Braille data before saving to History or Materials.
-// TAGALOG: Inihahanda ang Braille bago i-save sa History o Materials.
 
 import '../../models/ai/scan_document_result.dart';
 import '../../models/braille/braille_mode.dart';
@@ -17,7 +16,7 @@ class BrailleSavePayload {
     required this.documentPages,
   });
 
-  // For History saving (Para sa History)
+  // For History saving
   /// History always saves Braille 2, whatever mode is on screen or set as
   /// the default.
   factory BrailleSavePayload.forHistory(ScanDocumentResult result) {
@@ -32,7 +31,7 @@ class BrailleSavePayload {
     );
   }
 
-  // For Materials saving (Para sa Materials)
+  // For Materials saving
   /// Materials save the combined Braille of the mode on screen, [view].
   factory BrailleSavePayload.forMaterial(
     ScanDocumentResult result,

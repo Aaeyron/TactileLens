@@ -1,5 +1,4 @@
 // GUIDE: History tab: list of past scans with search, filter, sort, rename, delete and details.
-// TAGALOG: History tab: listahan ng mga scan na may search, filter, sort, rename, delete at detalye.
 
 import 'dart:io';
 
@@ -26,7 +25,7 @@ import '../../utils/session_manager.dart';
 import '../main/tab_data_cache.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
-// All words shown on this screen (Lahat ng salitang nasa screen)
+// All words shown on this screen
 abstract final class _HistoryText {
   static const String screenTitle = 'History';
   static const String screenDescription =
@@ -127,16 +126,16 @@ abstract final class _HistoryText {
   static const String historyListSemanticLabel = 'Saved scan history';
 }
 
-// Filter choices: all, text, math (Pagpipilian ng filter)
+// Filter choices: all, text, math
 enum _HistoryFilter { all, text, math }
 
-// Card menu choices (Pagpipilian sa menu ng card)
+// Card menu choices
 enum _HistoryAction { rename, delete }
 
-// Sort choices (Pagpipilian ng sort)
+// Sort choices
 enum _HistorySort { newest, oldest, title }
 
-// History widget (Widget ng History)
+// History widget
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({
     super.key,
@@ -229,7 +228,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     super.dispose();
   }
 
-  // Saves list for faster reopening (Itinatago para mabilis buksan ulit)
+  // Saves list for faster reopening
   void _storeInCache() {
     if (!_isLoading && _errorMessage == null) {
       // Waiting scans are read again from the phone on every visit.
@@ -239,12 +238,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  // Search box typing -> refresh list (Pag-type sa search -> update ng listahan)
+  // Search box typing -> refresh list
   void _handleSearchChanged() {
     setState(() {});
   }
 
-  // True if the scan has math (Totoo kung may math)
+  // True if the scan has math
   bool _containsMath(HistoryRecord record) {
     return _containsMathCache[record] ??= _detectMath(record);
   }
@@ -274,7 +273,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  // True if the scan fits the filter (Totoo kung pasok sa filter)
+  // True if the scan fits the filter
   bool _matchesSelectedFilter(HistoryRecord record) {
     final bool containsMath = _containsMath(record);
 
@@ -285,7 +284,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     };
   }
 
-  // List after search + filter + sort (Listahan pagkatapos ng search, filter, sort)
+  // List after search + filter + sort
   List<HistoryRecord> get _visibleRecords {
     final String searchQuery = _searchController.text.trim().toLowerCase();
 
@@ -327,7 +326,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return records;
   }
 
-  // Groups by date: Today, Yesterday... (Pinapangkat ayon sa petsa)
+  // Groups by date: Today, Yesterday...
   Map<String, List<HistoryRecord>> _groupRecords(List<HistoryRecord> records) {
     final Map<String, List<HistoryRecord>> groups =
         <String, List<HistoryRecord>>{};
@@ -368,7 +367,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return MaterialLocalizations.of(context).formatMediumDate(localDate);
   }
 
-  // Small label on the card (Maliit na label sa card)
+  // Small label on the card
   String _recordBadge(HistoryRecord record) {
     return _containsMath(record)
         ? _HistoryText.mathBadgeLabel
@@ -381,7 +380,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         : _HistoryText.uebLabel;
   }
 
-  // Gets scans: server + waiting scans, or phone database for guests (Kinukuha ang scan: server o phone)
+  // Gets scans: server + waiting scans, or phone database for guests
   /// Sends scans kept on this phone first, then loads History. Scans still
   /// waiting are listed too, marked "Not synced yet"; when the server cannot
   /// be reached they are still shown, with the error as a message.
@@ -421,10 +420,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  // True if not synced yet (Totoo kung hindi pa naka-sync)
+  // True if not synced yet
   bool _isPending(HistoryRecord record) => _pendingIds.containsKey(record.id);
 
-  // First load with loading skeleton (Unang load na may skeleton)
+  // First load with loading skeleton
   Future<void> _loadHistory() async {
     setState(() {
       _isLoading = true;
@@ -482,7 +481,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return '$date · $time';
   }
 
-  // Pull down to refresh (Hilahin pababa para i-refresh)
+  // Pull down to refresh
   Future<void> _refreshHistory() async {
     try {
       final List<HistoryRecord> fetched = await _fetchRecords();
@@ -554,7 +553,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  // Rename a scan (Palitan ang pangalan)
+  // Rename a scan
   Future<void> _renameRecord(HistoryRecord record) async {
     if (_isUpdating) {
       return;
@@ -616,7 +615,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  // Delete a scan after asking (Burahin matapos magtanong)
+  // Delete a scan after asking
   Future<void> _deleteRecord(HistoryRecord record) async {
     if (_isUpdating) {
       return;
@@ -667,7 +666,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  // Delete from server, phone or waiting list (Burahin kung saan ito naka-save)
+  // Delete from server, phone or waiting list
   /// A waiting scan is removed from this phone; a saved one from History.
   Future<void> _deleteFromWhereItIs(HistoryRecord record) async {
     final String? pendingId = _pendingIds[record.id];
@@ -679,7 +678,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     await _historyService.deleteHistory(record.id);
   }
 
-  // Delete all scans (Burahin lahat)
+  // Delete all scans
   Future<void> _clearAllHistory() async {
     if (_records.isEmpty || _isUpdating) {
       return;
@@ -740,7 +739,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  // "Are you sure?" dialog (Dialog na "Sigurado ka ba?")
+  // "Are you sure?" dialog
   Future<bool> _showConfirmationDialog({
     required String title,
     required String description,
@@ -788,7 +787,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return confirmed ?? false;
   }
 
-  // Pages of a saved scan (Mga page ng scan)
+  // Pages of a saved scan
   List<DocumentPage> _readDocumentPages(HistoryRecord record) {
     return List<DocumentPage>.generate(record.documentPages.length, (
       int index,
@@ -800,7 +799,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }, growable: false);
   }
 
-  // Opens the scan details sheet (Binubuksan ang detalye ng scan)
+  // Opens the scan details sheet
   void _showRecordDetails(HistoryRecord record) {
     final List<DocumentPage> pages = _readDocumentPages(record);
 
@@ -906,7 +905,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  // Shows a message at the bottom (Mensahe sa baba)
+  // Shows a message at the bottom
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -966,7 +965,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
+  // UI parts below: each _build... draws one part of the screen
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -1237,7 +1236,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
-// Small widgets below: filter button, card, thumbnail, preview, skeletons, dialog (Maliliit na widget sa baba)
+// Small widgets below: filter button, card, thumbnail, preview, skeletons, dialog
 class _HistoryFilterButton extends StatelessWidget {
   const _HistoryFilterButton({
     required this.label,
@@ -1303,7 +1302,7 @@ class _HistoryFilterButton extends StatelessWidget {
   }
 }
 
-// One scan card in the list (Isang card ng scan)
+// One scan card in the list
 class _HistoryCard extends StatelessWidget {
   const _HistoryCard({
     required this.record,
@@ -1576,7 +1575,7 @@ class _HistoryThumbnail extends StatelessWidget {
   }
 }
 
-// Short preview of the scan (text or formula) (Maikling silip ng scan)
+// Short preview of the scan (text or formula)
 class _HistoryMathPreview extends StatelessWidget {
   const _HistoryMathPreview({required this.content});
 
@@ -1906,7 +1905,7 @@ class _HistoryStateView extends StatelessWidget {
   }
 }
 
-// Rename dialog (Dialog ng pagpalit ng pangalan)
+// Rename dialog
 class _RenameHistoryDialog extends StatefulWidget {
   const _RenameHistoryDialog({required this.currentTitle});
 

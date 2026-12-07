@@ -1,5 +1,4 @@
 // GUIDE: Switches the Braille view between UEB and Nemeth, translating missing lines on the phone.
-// TAGALOG: Nagpapalit ng Braille sa pagitan ng UEB at Nemeth.
 
 import 'package:flutter/foundation.dart';
 
@@ -15,7 +14,7 @@ typedef UebLinesTranslator =
       BrailleMode mode,
     );
 
-// Can we switch mode for this scan? (Puwede bang magpalit ng mode?)
+// Can we switch mode for this scan?
 /// Whether Braille 1 can be shown for a record.
 enum BrailleModeAvailability {
   available,
@@ -30,7 +29,7 @@ enum BrailleModeAvailability {
   mathOnly,
 }
 
-// Pages to show in the chosen mode (Mga page sa napiling mode)
+// Pages to show in the chosen mode
 /// Pages prepared for display in one Braille mode.
 @immutable
 class BrailleModeView {
@@ -56,7 +55,7 @@ class BrailleModeView {
   String get combinedBraille => ScanDocumentResult.combineBrailleOf(pages);
 }
 
-// Mode the scan was saved in (Mode noong na-save)
+// Mode the scan was saved in
 /// The mode a record's combined Braille was saved in (Braille 2 when the
 /// blocks carry no saved mode).
 BrailleMode savedBrailleModeOf(List<DocumentPage> pages) {
@@ -69,7 +68,7 @@ BrailleMode savedBrailleModeOf(List<DocumentPage> pages) {
   return BrailleMode.defaultMode;
 }
 
-// Does the mode switch (Gumagawa ng pagpapalit ng mode)
+// Does the mode switch
 /// Produces Braille 1 for display from the Braille 2 records the scanners
 /// return. Braille 2 is always the stored output and is returned untouched.
 class BrailleModeTranslator {
@@ -106,7 +105,7 @@ class BrailleModeTranslator {
     return const OfflineBrailleService().translateUebLines(lines, mode: mode);
   }
 
-  // Checks if switching is possible (Sinusuri kung puwede)
+  // Checks if switching is possible
   BrailleModeAvailability availabilityOf(List<DocumentPage> pages) {
     if (!_isSupported()) {
       return BrailleModeAvailability.unsupportedPlatform;
@@ -129,7 +128,7 @@ class BrailleModeTranslator {
         : BrailleModeAvailability.noSourceText;
   }
 
-  // Builds the view for a mode (Binubuo ang view para sa mode)
+  // Builds the view for a mode
   /// [pages] shown in [mode]. Never throws: if Braille 1 cannot be made,
   /// the Braille 2 pages are returned with [BrailleModeView.fellBack] set.
   Future<BrailleModeView> viewFor(
@@ -174,7 +173,7 @@ class BrailleModeTranslator {
     }
   }
 
-  // True if the block can be translated (Totoo kung kayang isalin)
+  // True if the block can be translated
   /// Only UEB text with source text changes; Nemeth math and tables never
   /// do.
   static bool _isTranslatable(DocumentBlock block) {
@@ -183,7 +182,7 @@ class BrailleModeTranslator {
         block.normalizedContent.trim().isNotEmpty;
   }
 
-  // Lines of a block (Mga linya ng block)
+  // Lines of a block
   /// Lines of the text the block's Braille was translated from. The online
   /// translator also works line by line, so line breaks match.
   static List<String> _sourceLines(DocumentBlock block) {
@@ -194,7 +193,7 @@ class BrailleModeTranslator {
         .toList(growable: false);
   }
 
-  // Translates lines not yet in Braille (Isinasalin ang wala pang Braille)
+  // Translates lines not yet in Braille
   Future<void> _translateMissingLines(
     List<DocumentPage> pages,
     BrailleMode mode,
@@ -255,7 +254,7 @@ class BrailleModeTranslator {
     _uncontractedLines.addAll(translated);
   }
 
-  // Block without contractions (Block na walang contraction)
+  // Block without contractions
   DocumentBlock _uncontractedBlock(DocumentBlock block) {
     if (!_isTranslatable(block)) {
       return block;

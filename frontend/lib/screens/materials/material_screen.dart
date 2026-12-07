@@ -1,5 +1,4 @@
 // GUIDE: Materials tab: files and saved scans, folders, search, filter, move and delete.
-// TAGALOG: Materials tab: mga file at scan, folder, search, filter, lipat at bura.
 
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -21,7 +20,7 @@ import '../../utils/form_keyboard.dart';
 import '../main/tab_data_cache.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
-// All words shown on this screen (Lahat ng salitang nasa screen)
+// All words shown on this screen
 abstract final class _MaterialText {
   static const String pageTitle = 'Materials';
   static const String pageDescription =
@@ -125,23 +124,23 @@ abstract final class _MaterialText {
       'Create a folder first before organizing this material.';
 }
 
-// Filter choices (Pagpipilian ng filter)
+// Filter choices
 enum _MaterialFilter { all, images, pdf, documents }
 
-// Sort choices (Pagpipilian ng sort)
+// Sort choices
 enum _MaterialSort { newest, oldest, title }
 
-// Card menu choices (Pagpipilian sa menu)
+// Card menu choices
 enum _MaterialMenuAction { preview, moveToFolder, delete }
 
-// Folder picked in the move dialog (Napiling folder)
+// Folder picked in the move dialog
 class _FolderSelectionResult {
   const _FolderSelectionResult({required this.folderId});
 
   final int? folderId;
 }
 
-// Materials widget (Widget ng Materials)
+// Materials widget
 class MaterialsScreen extends StatefulWidget {
   const MaterialsScreen({
     super.key,
@@ -214,7 +213,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     _refreshMaterials();
   }
 
-  // Saves data for faster reopening (Itinatago para mabilis buksan)
+  // Saves data for faster reopening
   void _storeInCache() {
     if (!_isLoading && _errorMessage == null) {
       widget.cache.materials = (
@@ -240,12 +239,12 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     super.dispose();
   }
 
-  // Search typing -> refresh list (Pag-type sa search)
+  // Search typing -> refresh list
   void _handleSearchChanged() {
     setState(() {});
   }
 
-  // True if it has math (Totoo kung may math)
+  // True if it has math
   bool _containsMath(MaterialModel material) {
     final String content = material.recognizedContent.toLowerCase();
 
@@ -258,7 +257,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
         RegExp(r'\d+\s*[+\-*/]\s*\d+').hasMatch(content);
   }
 
-  // True if it fits the filter (Totoo kung pasok sa filter)
+  // True if it fits the filter
   bool _matchesSelectedFilter(MaterialModel material) {
     return switch (_selectedFilter) {
       _MaterialFilter.all => true,
@@ -269,7 +268,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     };
   }
 
-  // List after search + filter + sort (Listahan pagkatapos ng search, filter, sort)
+  // List after search + filter + sort
   List<MaterialModel> get _visibleMaterials {
     final String query = _searchController.text.trim().toLowerCase();
 
@@ -313,7 +312,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     return filtered;
   }
 
-  // Loads materials and folders (Nilo-load ang materials at folder)
+  // Loads materials and folders
   Future<void> _loadMaterials() async {
     setState(() {
       _isLoading = true;
@@ -371,7 +370,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     }
   }
 
-  // Pull down to refresh (Hilahin para i-refresh)
+  // Pull down to refresh
   Future<void> _refreshMaterials() async {
     try {
       final List<MaterialModel> materials = await _materialService
@@ -406,7 +405,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     }
   }
 
-  // Opens the details screen (Binubuksan ang detalye)
+  // Opens the details screen
   Future<void> _openMaterialPreview(MaterialModel material) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -421,7 +420,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     }
   }
 
-  // Asks before deleting (Nagtatanong bago burahin)
+  // Asks before deleting
   Future<void> _requestDelete(MaterialModel material) async {
     if (material.id == null || _isDeleting) {
       return;
@@ -480,7 +479,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     return confirmed ?? false;
   }
 
-  // Deletes the material (Binubura ang material)
+  // Deletes the material
   Future<void> _deleteMaterial(int id) async {
     setState(() {
       _isDeleting = true;
@@ -530,7 +529,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     }
   }
 
-  // Shows a message at the bottom (Mensahe sa baba)
+  // Shows a message at the bottom
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -544,7 +543,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
       );
   }
 
-  // Materials in one folder (Material sa isang folder)
+  // Materials in one folder
   List<MaterialModel> _materialsInsideFolder(int folderId) {
     final List<MaterialModel> folderMaterials = _materials
         .where((MaterialModel material) => material.folderId == folderId)
@@ -557,7 +556,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     return folderMaterials;
   }
 
-  // Runs the chosen menu action (Pinapatakbo ang napili sa menu)
+  // Runs the chosen menu action
   Future<void> _handleMaterialMenuAction(
     MaterialModel material,
     _MaterialMenuAction action,
@@ -589,7 +588,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     await action();
   }
 
-  // Opens a folder sheet with its materials (Binubuksan ang laman ng folder)
+  // Opens a folder sheet with its materials
   Future<void> _showFolderContents(MaterialFolderModel folder) async {
     final int? folderId = folder.id;
 
@@ -827,7 +826,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     );
   }
 
-  // Dialog to choose a folder (Dialog para pumili ng folder)
+  // Dialog to choose a folder
   Future<void> _showMoveToFolderDialog(MaterialModel material) async {
     final int? materialId = material.id;
 
@@ -1058,7 +1057,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     await _moveMaterialToFolder(material: material, folderId: result.folderId);
   }
 
-  // Moves the material (Inililipat ang material)
+  // Moves the material
   Future<void> _moveMaterialToFolder({
     required MaterialModel material,
     required int? folderId,
@@ -1135,7 +1134,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     }
   }
 
-  // Asks then deletes a folder (Nagtatanong tapos binubura ang folder)
+  // Asks then deletes a folder
   Future<void> _requestDeleteFolder(MaterialFolderModel folder) async {
     final int? folderId = folder.id;
 
@@ -1300,7 +1299,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     return confirmed ?? false;
   }
 
-  // New folder dialog (Dialog ng bagong folder)
+  // New folder dialog
   Future<void> _showCreateFolderDialog() async {
     if (_isCreatingFolder) {
       return;
@@ -1409,7 +1408,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     await _createFolder(folderName);
   }
 
-  // Creates the folder (Gumagawa ng folder)
+  // Creates the folder
   Future<void> _createFolder(String name) async {
     setState(() {
       _isCreatingFolder = true;
@@ -1459,7 +1458,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     }
   }
 
-  // Text helpers for cards (Katulong sa text ng card)
+  // Text helpers for cards
   String _formatMaterialType(MaterialModel material) {
     if (_containsMath(material)) {
       return _MaterialText.mathNemethLabel;
@@ -1549,7 +1548,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     );
   }
 
-  // UI parts below: each _build... draws one part of the screen (Bawat _build... ay gumuguhit ng isang bahagi)
+  // UI parts below: each _build... draws one part of the screen
   Widget _buildPageHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -1845,7 +1844,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
   }
 }
 
-// Small widgets below: buttons, folder cards, material cards, skeletons (Maliliit na widget sa baba)
+// Small widgets below: buttons, folder cards, material cards, skeletons
 class _FilterButton extends StatelessWidget {
   const _FilterButton({
     required this.label,
@@ -1955,7 +1954,7 @@ class _AddFolderCard extends StatelessWidget {
   }
 }
 
-// One folder card (Isang folder card)
+// One folder card
 class _FolderCard extends StatelessWidget {
   const _FolderCard({
     required this.folder,
@@ -2058,7 +2057,7 @@ class _FolderCard extends StatelessWidget {
   }
 }
 
-// One material card (Isang material card)
+// One material card
 /// One material in the Recent Materials list and in a folder's contents.
 ///
 /// Tapping the card always opens the preview. The three-dot button opens

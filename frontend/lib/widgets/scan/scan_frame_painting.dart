@@ -1,5 +1,4 @@
 // GUIDE: Shared drawing helpers for scan frames.
-// TAGALOG: Pinagsasaluhang pang-drawing ng scan frame.
 
 import 'dart:ui' as ui;
 
@@ -7,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../styles/widgets/scan/scan_frame_styles.dart';
 
-// Rounded corners of the frame (Bilog na sulok)
+// Rounded corners of the frame
 /// Rounded corner brackets with a soft glow around [frame], shared by the
 /// camera frame and the crop frame.
 ///
@@ -96,7 +95,7 @@ void paintFriendlyCorners(
   canvas.drawPath(path, cornerPaint);
 }
 
-// Light border line (Manipis na gilid)
+// Light border line
 /// A thin, soft rounded border around [frame].
 void paintSoftBorder(Canvas canvas, Rect frame, {double opacity = 1}) {
   final Paint paint = Paint()
@@ -115,7 +114,7 @@ void paintSoftBorder(Canvas canvas, Rect frame, {double opacity = 1}) {
   );
 }
 
-// Darkens outside the frame (Pinapadilim ang labas)
+// Darkens outside the frame
 /// The darkened area outside [frame].
 void paintOutsideMask(Canvas canvas, Size size, Rect frame, Color color) {
   final Path mask = Path()
@@ -131,7 +130,7 @@ void paintOutsideMask(Canvas canvas, Size size, Rect frame, Color color) {
   canvas.drawPath(mask, Paint()..color = color);
 }
 
-// Draws one Braille cell (Iginuguhit ang isang Braille cell)
+// Draws one Braille cell
 /// The small gold Braille cell ("t", for TactileLens) with its top left at
 /// [origin]. [lit] (0..1) lights the raised dots one after another.
 void paintBrailleCell(Canvas canvas, Offset origin, {double lit = 1}) {

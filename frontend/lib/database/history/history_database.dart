@@ -1,5 +1,4 @@
 // GUIDE: Saves and reads History scans in the phone database (guest/offline).
-// TAGALOG: Nagse-save at nagbabasa ng History sa database ng phone.
 
 import 'dart:convert';
 import 'dart:io';
@@ -11,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../models/history/history_model.dart';
 import '../app_database.dart';
 
-// History table helper (Katulong para sa History table)
+// History table helper
 class HistoryDatabase {
   HistoryDatabase._();
 
@@ -21,7 +20,7 @@ class HistoryDatabase {
   static const String _historyImagesDirectoryName = 'history_images';
   static const int _guestUserId = 1;
 
-  // Saves a new scan + copies its image (Sine-save ang scan at kinokopya ang larawan)
+  // Saves a new scan + copies its image
   Future<HistoryRecord> insertHistory({
     required String title,
     required String recognizedContent,
@@ -80,7 +79,7 @@ class HistoryDatabase {
     }
   }
 
-  // Gets one page of scans (Isang page ng scan)
+  // Gets one page of scans
   Future<HistoryPage> getHistory({
     required int page,
     required int limit,
@@ -118,7 +117,7 @@ class HistoryDatabase {
     );
   }
 
-  // Gets one scan (Isang scan)
+  // Gets one scan
   Future<HistoryRecord?> getHistoryById(int historyId) async {
     final Database database = await AppDatabase.instance.database;
 
@@ -136,7 +135,7 @@ class HistoryDatabase {
     return _recordFromRow(rows.first);
   }
 
-  // Changes the title (Pinapalitan ang title)
+  // Changes the title
   Future<HistoryRecord?> renameHistory({
     required int historyId,
     required String title,
@@ -160,7 +159,7 @@ class HistoryDatabase {
     return getHistoryById(historyId);
   }
 
-  // Deletes a scan and its image (Binubura ang scan at larawan)
+  // Deletes a scan and its image
   Future<int> deleteHistory(int historyId) async {
     final Database database = await AppDatabase.instance.database;
     final HistoryRecord? record = await getHistoryById(historyId);
@@ -182,7 +181,7 @@ class HistoryDatabase {
     return affectedRows;
   }
 
-  // Deletes every scan (Binubura lahat)
+  // Deletes every scan
   Future<int> deleteAllHistory() async {
     final Database database = await AppDatabase.instance.database;
 
@@ -206,7 +205,7 @@ class HistoryDatabase {
     return affectedRows;
   }
 
-  // Folder where scan images are kept (Folder ng mga larawan)
+  // Folder where scan images are kept
   Future<Directory> _getHistoryImagesDirectory() async {
     final Directory appDirectory = await getApplicationDocumentsDirectory();
 
@@ -221,7 +220,7 @@ class HistoryDatabase {
     return historyImagesDirectory;
   }
 
-  // Copies the image into that folder (Kinokopya ang larawan)
+  // Copies the image into that folder
   Future<String?> _copyHistoryImage(String? sourceImagePath) async {
     final String? normalizedPath = _nullableText(sourceImagePath);
 
@@ -250,7 +249,7 @@ class HistoryDatabase {
     return storedFile.path;
   }
 
-  // Deletes the image file (Binubura ang larawan)
+  // Deletes the image file
   Future<void> _deleteHistoryImage(String? sourceImagePath) async {
     final String? normalizedPath = _nullableText(sourceImagePath);
 
@@ -281,12 +280,12 @@ class HistoryDatabase {
     }
   }
 
-  // Database row -> HistoryRecord (Row papuntang HistoryRecord)
+  // Database row -> HistoryRecord
   HistoryRecord _recordFromRow(Map<String, Object?> row) {
     return HistoryRecord.fromJson(Map<String, dynamic>.from(row));
   }
 
-  // Empty text becomes null (Null kapag blangko)
+  // Empty text becomes null
   String? _nullableText(String? value) {
     final String normalizedValue = value?.trim() ?? '';
 

@@ -1,5 +1,4 @@
 # GUIDE: Safety check: holds back Braille for math that might be translated wrong.
-# TAGALOG: Pang-ligtas: hindi ipinapakita ang Braille ng math na baka mali ang salin.
 
 """Decide whether a formula block is safe to translate into Braille.
 
@@ -65,7 +64,7 @@ _WORD = re.compile(r"[A-Za-z]+")
 _WORDS_IN_REASON: Final[int] = 4
 
 
-# Result: ok or held, with reasons (Resulta: ok o naka-hold, may dahilan)
+# Result: ok or held, with reasons
 @dataclass(frozen=True)
 class FormulaReview:
     needs_review: bool = False
@@ -76,7 +75,7 @@ class FormulaReview:
 NO_REVIEW: Final[FormulaReview] = FormulaReview()
 
 
-# Checks one formula before showing Braille (Sinusuri ang formula bago ipakita ang Braille)
+# Checks one formula before showing Braille
 def review_formula(raw_content: str, braille_input: str) -> FormulaReview:
     """Check one formula block before it is sent to Liblouis.
 
@@ -134,7 +133,7 @@ def review_formula(raw_content: str, braille_input: str) -> FormulaReview:
     )
 
 
-# Checks a table (Sinusuri ang table)
+# Checks a table
 def review_table(table_text: str) -> FormulaReview:
     """Check a table's row text, which is also translated with Nemeth."""
 
@@ -144,19 +143,19 @@ def review_table(table_text: str) -> FormulaReview:
     return FormulaReview(needs_review=True, categories=(ROOT,), reason=ROOT_REASON)
 
 
-# True if there is a root (sqrt) (Totoo kung may root)
+# True if there is a root (sqrt)
 def contains_root(content: str) -> bool:
     return any(symbol in content for symbol in ROOT_SYMBOLS)
 
 
-# True if Liblouis wrote an unknown-symbol mark (Totoo kung may hindi kilalang simbolo)
+# True if Liblouis wrote an unknown-symbol mark
 def contains_braille_escape(braille: str) -> bool:
     """Whether Liblouis output contains a cell with dot 7 or 8."""
 
     return any(_EIGHT_DOT_FIRST <= ord(cell) <= _EIGHT_DOT_LAST for cell in braille)
 
 
-# Checks the final Braille (Sinusuri ang huling Braille)
+# Checks the final Braille
 def review_braille_output(braille: str) -> FormulaReview:
     """Check any block's Braille after translation (text, formula, table)."""
 
@@ -170,7 +169,7 @@ def review_braille_output(braille: str) -> FormulaReview:
     )
 
 
-# Lists LaTeX commands we cannot translate safely (Listahan ng command na hindi kaya)
+# Lists LaTeX commands we cannot translate safely
 def _unsupported_latex(structure: str) -> list[str]:
     # Remove row breaks first so "\\x" is not read as the command "\x".
     text = _ROW_BREAK.sub(" ", structure)
@@ -193,7 +192,7 @@ def _unsupported_latex(structure: str) -> list[str]:
     )
 
 
-# True if math uses alignment we cannot show (Totoo kung may alignment na hindi kaya)
+# True if math uses alignment we cannot show
 def _has_unsupported_alignment(structure: str) -> bool:
     if not _ROW_BREAK.search(structure) and not _COLUMN.search(structure):
         return False
@@ -205,7 +204,7 @@ def _has_unsupported_alignment(structure: str) -> bool:
     )
 
 
-# Finds English words inside math (Hinahanap ang salita sa loob ng math)
+# Finds English words inside math
 def _english_words(structure: str) -> list[str]:
     """Words that look like English, outside then inside text wrappers.
 
@@ -241,7 +240,7 @@ def _english_words(structure: str) -> list[str]:
     return []
 
 
-# Separates \text{...} from the math (Hinihiwalay ang \text sa math)
+# Separates \text{...} from the math
 def _split_text_wrappers(structure: str) -> tuple[str, str]:
     """Split LaTeX into the parts outside and inside \\text{...} groups."""
 

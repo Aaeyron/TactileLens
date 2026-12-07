@@ -1,5 +1,4 @@
 // GUIDE: Automatic tests for ocr source route. Run with: npm test (in backend).
-// TAGALOG: Awtomatikong test para sa ocr source route. Tinitiyak na tama pa rin ang code.
 
 const { test, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");

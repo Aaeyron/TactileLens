@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for runtime check. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa runtime check. Tinitiyak na tama pa rin ang code.
 
 """runtime_check.py against the Liblouis this machine uses."""
 

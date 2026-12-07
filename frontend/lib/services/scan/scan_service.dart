@@ -1,5 +1,4 @@
 // GUIDE: Lets the user pick an image file to scan.
-// TAGALOG: Pumili ng larawan na i-scan.
 
 import 'dart:io';
 
@@ -8,7 +7,7 @@ import 'package:file_picker/file_picker.dart';
 class ScanService {
   ScanService();
 
-  // Opens the file picker (Binubuksan ang file picker)
+  // Opens the file picker
   Future<File?> pickFile() async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,

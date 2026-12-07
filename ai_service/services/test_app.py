@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for app. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa app. Tinitiyak na tama pa rin ang code.
 
 """app.py through FastAPI's test client.
 

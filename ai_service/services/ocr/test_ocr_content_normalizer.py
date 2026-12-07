@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for ocr content normalizer. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa ocr content normalizer. Tinitiyak na tama pa rin ang code.
 
 import unittest
 

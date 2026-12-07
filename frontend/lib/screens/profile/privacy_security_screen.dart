@@ -1,5 +1,4 @@
 // GUIDE: Privacy & Security screen: how data is kept and account security info.
-// TAGALOG: Privacy & Security: paano iniingatan ang data at seguridad ng account.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,10 +8,10 @@ import '../../utils/session_manager.dart';
 import 'change_password_screen.dart';
 import '../../widgets/common/header_braille_dots.dart';
 
-// Kind of account: guest, password, Google (Uri ng account)
+// Kind of account: guest, password, Google
 enum _AccountSecurityType { guest, password, google, unknown }
 
-// Privacy widget (Widget ng privacy)
+// Privacy widget
 class PrivacySecurityScreen extends StatelessWidget {
   const PrivacySecurityScreen({super.key});
 
@@ -112,7 +111,7 @@ class PrivacySecurityScreen extends StatelessWidget {
     ),
   ];
 
-  // Go to Change password (Punta sa Change password)
+  // Go to Change password
   void _openChangePassword(BuildContext context) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -189,7 +188,7 @@ class PrivacySecurityScreen extends StatelessWidget {
     );
   }
 
-  // Top header (Header sa taas)
+  // Top header
   Widget _buildHeader(BuildContext context) {
     final double statusBarHeight = MediaQuery.paddingOf(context).top;
 
@@ -260,7 +259,7 @@ class PrivacySecurityScreen extends StatelessWidget {
   }
 }
 
-// Cards and small widgets below (Mga card at maliliit na widget)
+// Cards and small widgets below
 class _SecurityStatusCard extends StatelessWidget {
   const _SecurityStatusCard();
 
@@ -373,7 +372,7 @@ class _RegisteredAccountSecurity extends StatelessWidget {
 
   final VoidCallback onChangePassword;
 
-  // Finds the account kind (Inaalam ang uri ng account)
+  // Finds the account kind
   Future<_AccountSecurityType> _loadAccountSecurityType() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -859,7 +858,7 @@ class _PrivacyIcon extends StatelessWidget {
   }
 }
 
-// Simple data holders (Lalagyan ng data)
+// Simple data holders
 class _PrivacyTopicData {
   const _PrivacyTopicData({
     required this.icon,

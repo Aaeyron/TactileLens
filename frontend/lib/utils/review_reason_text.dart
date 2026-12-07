@@ -1,6 +1,5 @@
-// Whole reason -> plain text (Buong dahilan papuntang simpleng text)
+// Whole reason -> plain text
 // GUIDE: Turns technical "held for review" reasons into plain words.
-// TAGALOG: Ginagawang simpleng salita ang dahilan ng hold.
 
 /// Plain words for a "Needs review" reason, for a teacher.
 ///
@@ -24,7 +23,7 @@ final RegExp _englishWords = RegExp(
   r'^contains English text \(\d+ words?: (.*)\)$',
 );
 
-// One part of the reason (Isang bahagi)
+// One part of the reason
 String _plainPart(String part) {
   if (part.startsWith('unsupported LaTeX:')) {
     return 'uses math notation that cannot be put into Braille yet';

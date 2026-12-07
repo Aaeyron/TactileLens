@@ -1,5 +1,4 @@
 // GUIDE: Handles login, sign up, Google sign-in, change password and forgot password requests.
-// TAGALOG: Dito pinoproseso ang login, sign up, Google sign-in, pagpalit at pag-reset ng password.
 
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
@@ -41,7 +40,7 @@ const PASSWORD_MAXIMUM_LENGTH = 128;
 const PASSWORD_RESET_CODE_LENGTH = 6;
 const PASSWORD_RESET_MINIMUM_RESPONSE_TIME_MS = 750;
 
-// Reads a number setting from .env, uses default if missing (Kinukuha ang numero sa .env, default kung wala)
+// Reads a number setting from .env, uses default if missing
 const readPositiveIntegerEnvironment = (
   name, 
   fallbackValue,
@@ -72,7 +71,7 @@ const readPositiveIntegerEnvironment = (
 // Helpers
 // ==========================
 
-// Gets the secret key used to sign login tokens (Kinukuha ang secret key para sa login token)
+// Gets the secret key used to sign login tokens
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET;
 
@@ -83,7 +82,7 @@ const getJwtSecret = () => {
   return secret;
 };
 
-// Makes the JWT login token for the user (Gumagawa ng JWT login token para sa user)
+// Makes the JWT login token for the user
 const createAccessToken = (user) => {
   return jwt.sign(
     {
@@ -97,7 +96,7 @@ const createAccessToken = (user) => {
   );
 };
 
-// Removes private fields like password before sending user data (Tinatanggal ang password bago ipadala ang user data)
+// Removes private fields like password before sending user data
 const sanitizeUser = (user) => {
   return {
     id: user.id,
@@ -109,7 +108,7 @@ const sanitizeUser = (user) => {
   };
 };
 
-// Builds the reply after login/sign up: token + user (Binubuo ang sagot pagkatapos mag-login: token + user)
+// Builds the reply after login/sign up: token + user
 const createAuthenticationResponse = (user, message, isNewUser) => {
   return {
     success: true,
@@ -122,7 +121,7 @@ const createAuthenticationResponse = (user, message, isNewUser) => {
   };
 };
 
-// Cleans the role value (Inaayos ang value ng role)
+// Cleans the role value
 const normalizeRole = (role) => {
   if (typeof role !== "string") {
     return "";
@@ -133,7 +132,7 @@ const normalizeRole = (role) => {
   return ALLOWED_ROLES.has(normalizedRole) ? normalizedRole : "";
 };
 
-// Secret key used to hash reset codes (Secret key para i-hash ang reset code)
+// Secret key used to hash reset codes
 const getPasswordResetSecret = () => {
   const secret = process.env.PASSWORD_RESET_SECRET?.trim();
 
@@ -146,7 +145,7 @@ const getPasswordResetSecret = () => {
   return secret;
 };
 
-// Makes a random 6-digit reset code (Gumagawa ng random na 6-digit reset code)
+// Makes a random 6-digit reset code
 const generatePasswordResetCode = () => {
   const maximumValue = 10 ** PASSWORD_RESET_CODE_LENGTH;
 
@@ -155,7 +154,7 @@ const generatePasswordResetCode = () => {
   ).padStart(PASSWORD_RESET_CODE_LENGTH, "0");
 };
 
-// Cleans the code the user typed (spaces, etc.) (Nililinis ang code na tinype ng user)
+// Cleans the code the user typed (spaces, etc.)
 const normalizePasswordResetCode = (value) => {
   if (typeof value !== "string") {
     return "";
@@ -164,7 +163,7 @@ const normalizePasswordResetCode = (value) => {
   return value.replace(/\s+/g, "");
 };
 
-// Hashes the reset code so the real code is not saved (Hina-hash ang code para hindi mismong code ang naka-save)
+// Hashes the reset code so the real code is not saved
 const createPasswordResetTokenHash = ({
   userId,
   resetCode,
@@ -182,7 +181,7 @@ const createPasswordResetTokenHash = ({
     .digest("hex");
 };
 
-// Safely compares two hashes (Ligtas na pinaghahambing ang dalawang hash)
+// Safely compares two hashes
 const passwordResetTokenHashesMatch = (
   expectedHash,
   receivedHash,
@@ -206,7 +205,7 @@ const passwordResetTokenHashesMatch = (
   );
 };
 
-// Waits a fixed time so attackers cannot guess by speed (Naghihintay para hindi mahulaan sa bilis ng sagot)
+// Waits a fixed time so attackers cannot guess by speed
 const waitForMinimumPasswordResetResponseTime = async (
   startedAt,
 ) => {
@@ -227,7 +226,7 @@ const waitForMinimumPasswordResetResponseTime = async (
 // Register Local User
 // ==========================
 
-// POST /register: creates a new email account (Gumagawa ng bagong account gamit ang email)
+// POST /register: creates a new email account
 const register = async (req, res) => {
   try {
     const { first_name, last_name, email, password, role } = req.body;
@@ -299,7 +298,7 @@ const register = async (req, res) => {
 // Login Local User
 // ==========================
 
-// POST /login: checks email + password then gives a token (Sinusuri ang email at password tapos nagbibigay ng token)
+// POST /login: checks email + password then gives a token
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -358,7 +357,7 @@ const login = async (req, res) => {
 // Change Password
 // ==========================
 
-// PATCH /password: changes password of a logged-in user (Pinapalitan ang password ng naka-login na user)
+// PATCH /password: changes password of a logged-in user
 const changePassword = async (req, res) => {
   try {
     const userId = req.user?.id;
@@ -470,7 +469,7 @@ const changePassword = async (req, res) => {
 // Request Password Reset
 // ==========================
 
-// POST /forgot-password: emails a reset code (Nagpapadala ng reset code sa email)
+// POST /forgot-password: emails a reset code
 const requestPasswordReset = async (req, res) => {
   const startedAt = Date.now();
 
@@ -588,7 +587,7 @@ const requestPasswordReset = async (req, res) => {
 // Reset Forgotten Password
 // ==========================
 
-// POST /reset-password: checks the code and saves the new password (Sinusuri ang code at sine-save ang bagong password)
+// POST /reset-password: checks the code and saves the new password
 const resetPassword = async (req, res) => {
   try {
     const {
@@ -753,7 +752,7 @@ const resetPassword = async (req, res) => {
 // Google Authentication Error Handler
 // ==========================
 
-// Turns Google sign-in errors into clear replies (Ginagawang malinaw na sagot ang error ng Google sign-in)
+// Turns Google sign-in errors into clear replies
 const handleGoogleAuthenticationError = (error, res, fallbackMessage) => {
   console.error("Google authentication failed:", error);
 
@@ -800,7 +799,7 @@ const handleGoogleAuthenticationError = (error, res, fallbackMessage) => {
 // Register With Google
 // ==========================
 
-// POST /google/register: sign up using a Google account (Mag-sign up gamit ang Google account)
+// POST /google/register: sign up using a Google account
 const registerWithGoogle = async (req, res) => {
   try {
     const { id_token, role } = req.body;
@@ -879,7 +878,7 @@ const registerWithGoogle = async (req, res) => {
 // Sign In With Google
 // ==========================
 
-// POST /google/login: log in using a Google account (Mag-login gamit ang Google account)
+// POST /google/login: log in using a Google account
 const loginWithGoogle = async (req, res) => {
   try {
     const { id_token } = req.body;
@@ -936,7 +935,7 @@ const loginWithGoogle = async (req, res) => {
   }
 };
 
-// Functions used by auth_routes.js (Mga function na ginagamit ng auth_routes.js)
+// Functions used by auth_routes.js
 module.exports = {
   register,
   login,

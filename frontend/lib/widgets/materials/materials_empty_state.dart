@@ -1,5 +1,4 @@
 // GUIDE: Message shown when there are no materials yet.
-// TAGALOG: Mensahe kapag wala pang materials.
 
 import 'package:flutter/material.dart';
 import '../../styles/widgets/materials/material_widget_styles.dart';

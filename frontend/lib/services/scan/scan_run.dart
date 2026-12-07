@@ -1,5 +1,4 @@
 // GUIDE: Tracks the current scan so an old or cancelled scan is ignored.
-// TAGALOG: Sinusundan ang kasalukuyang scan para hindi pansinin ang luma o kinansela.
 
 /// Which scan the scan screen is waiting for.
 ///
@@ -23,20 +22,20 @@ class ScanRun {
   int _current = 0;
   bool _cancelled = false;
 
-  // New scan number (Bagong numero ng scan)
+  // New scan number
   /// Starts waiting for a new scan and returns its id.
   int start() {
     _cancelled = false;
     return ++_current;
   }
 
-  // Cancel the scan (Kanselahin)
+  // Cancel the scan
   /// Stops waiting for the current scan.
   void cancel() {
     _cancelled = true;
   }
 
-  // True if this scan is still the active one (Totoo kung ito pa ang aktibo)
+  // True if this scan is still the active one
   /// Whether scan [id] is still the one being waited for.
   bool isCurrent(int id) => id == _current && !_cancelled;
 }

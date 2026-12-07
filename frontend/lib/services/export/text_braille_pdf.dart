@@ -1,5 +1,4 @@
 // GUIDE: Builds the PDF that shows text and Braille side by side.
-// TAGALOG: Gumagawa ng PDF na may text at Braille.
 
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -14,7 +13,7 @@ import '../../utils/review_reason_text.dart';
 import '../../widgets/document/document_layout_view.dart';
 import 'formula_image_renderer.dart';
 
-// Fonts used in the PDF (Mga font sa PDF)
+// Fonts used in the PDF
 /// The fonts the PDF embeds, so it looks the same on every device and
 /// needs no network: Noto Sans for text, Noto Sans Math for math symbols
 /// in readable text, Noto Sans Symbols 2 for the Braille cells.
@@ -74,7 +73,7 @@ abstract final class TextBraillePdfText {
       '$createdWith  ·  page $page of $pages';
 }
 
-// Makes the PDF file name (Pangalan ng PDF file)
+// Makes the PDF file name
 /// A file name for [title] made at [createdAt]: letters, digits, dashes
 /// and underscores, then the date and time so two PDFs never share a name.
 String textBraillePdfFileName(String title, DateTime createdAt) {
@@ -95,13 +94,13 @@ String textBraillePdfFileName(String title, DateTime createdAt) {
   return '${base.substring(0, math.min(base.length, 60))}_$stamp.pdf';
 }
 
-// Makes blank Braille cells print as spaces (Ginagawang espasyo ang blankong cell)
+// Makes blank Braille cells print as spaces
 /// Braille ready for the PDF. Liblouis writes the space between words as
 /// the blank cell U+2800; the PDF only wraps lines at real spaces, so each
 /// blank cell becomes a space and a line never breaks inside a word.
 String brailleForPdf(String braille) => braille.replaceAll('⠀', ' ');
 
-// Main: builds the PDF bytes (Pangunahing paggawa ng PDF)
+// Main: builds the PDF bytes
 /// The Text and Braille view of [pages] as a PDF: every block laid out as
 /// on screen ([TextBrailleBlockLayout]), with Braille in [mode].
 ///
@@ -227,7 +226,7 @@ Future<Uint8List> buildTextBraillePdf({
   return document.save();
 }
 
-// Date text for the PDF (Petsa sa PDF)
+// Date text for the PDF
 String _date(DateTime value) {
   const List<String> months = <String>[
     'January',
@@ -465,7 +464,7 @@ pw.Widget _reviewNote(String note, String reason, _PdfStyles styles) {
   );
 }
 
-// Text styles of the PDF (Estilo ng text sa PDF)
+// Text styles of the PDF
 class _PdfStyles {
   _PdfStyles(TextBraillePdfFonts fonts)
     : title = pw.TextStyle(font: fonts.bold, fontSize: 18, color: ink),

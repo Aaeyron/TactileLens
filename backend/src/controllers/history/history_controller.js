@@ -1,5 +1,4 @@
 // GUIDE: Handles History requests: save, list, open, rename and delete scans.
-// TAGALOG: Dito pinoproseso ang History: pag-save, paglista, pagbukas, pagpalit ng pangalan at pagbura ng scan.
 
 const historyService = require("../../services/history/history_service");
 const {
@@ -13,7 +12,7 @@ const historyIdempotency = new HistoryIdempotencyStore();
 // Create History
 // ==========================
 
-// POST /api/history: saves a scan (uses Idempotency-Key so no double save) (Sine-save ang scan, hindi nadodoble dahil sa Idempotency-Key)
+// POST /api/history: saves a scan (uses Idempotency-Key so no double save)
 const createHistory = async (req, res) => {
   const userId = req.user.id;
   const key = req.get ? req.get("Idempotency-Key") : undefined;
@@ -79,7 +78,7 @@ const createHistory = async (req, res) => {
 // List Authenticated User's History
 // ==========================
 
-// GET /api/history: list of the user's scans, by page (Listahan ng scan ng user, kada page)
+// GET /api/history: list of the user's scans, by page
 const listHistory = async (req, res) => {
   try {
     const result = await historyService.listHistory({
@@ -102,7 +101,7 @@ const listHistory = async (req, res) => {
 // Get One History Record
 // ==========================
 
-// GET /api/history/:id: one full scan (Isang buong scan)
+// GET /api/history/:id: one full scan
 const getHistory = async (req, res) => {
   try {
     const record = await historyService.getHistory({
@@ -127,7 +126,7 @@ const getHistory = async (req, res) => {
 // Rename History
 // ==========================
 
-// PATCH /api/history/:id: changes the title (Pinapalitan ang title)
+// PATCH /api/history/:id: changes the title
 const renameHistory = async (req, res) => {
   try {
     const record = await historyService.renameHistory({
@@ -154,7 +153,7 @@ const renameHistory = async (req, res) => {
 // Delete History
 // ==========================
 
-// DELETE /api/history/:id: removes the scan (Binubura ang scan)
+// DELETE /api/history/:id: removes the scan
 const deleteHistory = async (req, res) => {
   try {
     const deletedRecord = await historyService.removeHistory({
@@ -180,7 +179,7 @@ const deleteHistory = async (req, res) => {
 // Error Handler
 // ==========================
 
-// Sends the right error code (400/404/500) (Ipinapadala ang tamang error code)
+// Sends the right error code (400/404/500)
 const handleHistoryError = (error, res, fallbackMessage) => {
   if (
     error instanceof historyService.HistoryValidationError ||
@@ -204,7 +203,7 @@ const handleHistoryError = (error, res, fallbackMessage) => {
 // Export
 // ==========================
 
-// Functions used by history_routes.js (Ginagamit ng history_routes.js)
+// Functions used by history_routes.js
 module.exports = {
   historyIdempotency,
   createHistory,

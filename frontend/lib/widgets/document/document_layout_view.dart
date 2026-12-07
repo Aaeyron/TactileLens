@@ -1,5 +1,4 @@
 // GUIDE: Shows the scan result: text, formulas, tables and Braille under each word/line.
-// TAGALOG: Ipinapakita ang resulta: text, formula, table at Braille sa ilalim.
 
 import 'dart:math' as math;
 
@@ -12,7 +11,7 @@ import '../../utils/braille_display.dart';
 import '../../utils/math_text_formatter.dart';
 import '../../utils/review_reason_text.dart';
 
-// LaTeX -> readable text (LaTeX papuntang madaling basahin)
+// LaTeX -> readable text
 /// Plain or mixed text: converts only the LaTeX parts, keeps normal text.
 String _toReadableMathText(String value) {
   return MathTextFormatter.ensureReadable(value);
@@ -24,7 +23,7 @@ String _formulaToReadable(String formula) {
   return MathTextFormatter.latexToReadable(formula);
 }
 
-// Main result view (Pangunahing view ng resulta)
+// Main result view
 class DocumentLayoutView extends StatelessWidget {
   const DocumentLayoutView({
     super.key,
@@ -85,7 +84,7 @@ class DocumentLayoutView extends StatelessWidget {
     );
   }
 
-  // Braille-only view (Braille lang)
+  // Braille-only view
   Widget _buildBrailleReadingView() {
     String content = fallbackBraille.trim();
 
@@ -126,7 +125,7 @@ class DocumentLayoutView extends StatelessWidget {
     );
   }
 
-  // Plain text when no blocks (Simpleng text kapag walang block)
+  // Plain text when no blocks
   Widget _buildPlainTextFallback() {
     final String content = _normalizeProse(fallbackText);
 
@@ -167,7 +166,7 @@ final RegExp _wordSeparator = RegExp(r'\s+');
 // Liblouis writes each space between words as one blank Braille cell.
 final RegExp _brailleWordSeparator = RegExp('[⠀\\s]+');
 
-// Matches each word with its Braille (Ipinapares ang salita sa Braille)
+// Matches each word with its Braille
 /// Pairs each word of [text] with the Braille group at the same position
 /// in [braille], keeping the lines of [text].
 ///
@@ -213,7 +212,7 @@ List<List<WordBraillePair>>? pairWordsWithBraille(String text, String braille) {
   ];
 }
 
-// Kind of block to draw (Uri ng block)
+// Kind of block to draw
 /// How the Text and Braille view shows a block.
 enum TextBrailleBlockKind {
   /// No Braille was produced: readable text with a "Needs review" note.
@@ -232,7 +231,7 @@ enum TextBrailleBlockKind {
   mixedText,
 }
 
-// How to draw one block (Paano iguguhit ang block)
+// How to draw one block
 /// The layout of one block in the Text and Braille view. The screen and
 /// the PDF export both use it, so a block is laid out the same way in both.
 class TextBrailleBlockLayout {
@@ -329,7 +328,7 @@ class TextBrailleBlockLayout {
   String get formula => prepareDisplayFormula(content);
 }
 
-// Pages that have something to show (Page na may laman)
+// Pages that have something to show
 /// The pages the Text and Braille view shows: those with any content.
 List<DocumentPage> textBrailleVisiblePages(List<DocumentPage> pages) {
   return pages
@@ -343,7 +342,7 @@ List<DocumentPage> textBrailleVisiblePages(List<DocumentPage> pages) {
 /// inline.
 typedef MixedMathSegment = ({String text, bool isFormula});
 
-// Splits text and math parts (Hinahati ang text at math)
+// Splits text and math parts
 /// The lines of mixed [content], each split into text and inline formulas,
 /// as the Text and Braille view draws them. Text pieces are already
 /// readable; empty formulas are dropped.
@@ -364,7 +363,7 @@ List<List<MixedMathSegment>> splitMixedMathContent(String content) {
       .toList(growable: false);
 }
 
-// Cleans a formula for display (Nililinis ang formula)
+// Cleans a formula for display
 /// A display formula without code fences or math delimiters.
 String prepareDisplayFormula(String value) {
   String formula = value.trim();
@@ -395,7 +394,7 @@ String prepareDisplayFormula(String value) {
 /// A formula as readable symbols, for when it cannot be drawn.
 String readableFormulaText(String formula) => _formulaToReadable(formula);
 
-// Text + Braille side view (Text at Braille)
+// Text + Braille side view
 /// Text and its Braille in one preview.
 ///
 /// UEB text blocks show each word in its own column with its Braille
@@ -461,7 +460,7 @@ class TextBrailleLayoutView extends StatelessWidget {
     );
   }
 
-  // Widgets for all blocks (Widget ng lahat ng block)
+  // Widgets for all blocks
   List<Widget> _buildBlocks(DocumentPage page) {
     final List<Widget> widgets = <Widget>[];
 
@@ -483,7 +482,7 @@ class TextBrailleLayoutView extends StatelessWidget {
   }
 }
 
-// One block (Isang block)
+// One block
 class _TextBrailleBlock extends StatelessWidget {
   const _TextBrailleBlock({required this.block});
 
@@ -532,7 +531,7 @@ class _TextBrailleBlock extends StatelessWidget {
   }
 }
 
-// Words with Braille under them (Salita na may Braille sa ilalim)
+// Words with Braille under them
 /// Lines of word columns. A column moves to the next row as a whole, so a
 /// word never separates from its Braille.
 class _WordBrailleLines extends StatelessWidget {
@@ -607,7 +606,7 @@ const String showOriginalLabel = 'Show original';
 @visibleForTesting
 const String hideOriginalLabel = 'Hide original';
 
-// Block whose Braille is held (Block na naka-hold)
+// Block whose Braille is held
 class _HeldForReviewBlock extends StatefulWidget {
   const _HeldForReviewBlock({required this.block});
 
@@ -668,7 +667,7 @@ class _HeldForReviewBlockState extends State<_HeldForReviewBlock> {
   }
 }
 
-// Block marked to check (Block na dapat suriin)
+// Block marked to check
 /// A block shown as one unit with its full Braille beneath it.
 /// [child] as usual, with the "Needs review" note and its reason under it.
 class _FlaggedForReviewBlock extends StatelessWidget {
@@ -690,7 +689,7 @@ class _FlaggedForReviewBlock extends StatelessWidget {
   }
 }
 
-// Small note explaining the hold (Paliwanag ng hold)
+// Small note explaining the hold
 /// The "Needs review" box: an icon, [note] and the reason.
 class _ReviewNote extends StatelessWidget {
   const _ReviewNote({required this.note, required this.reason});
@@ -734,7 +733,7 @@ class _ReviewNote extends StatelessWidget {
   }
 }
 
-// Block + its Braille (Block at Braille)
+// Block + its Braille
 class _BlockWithBraille extends StatelessWidget {
   const _BlockWithBraille({required this.child, required this.braille});
 
@@ -762,7 +761,7 @@ class _BlockWithBraille extends StatelessWidget {
   }
 }
 
-// Reading view of one page (Pagbasa ng isang page)
+// Reading view of one page
 class _ReadableDocumentPage extends StatelessWidget {
   const _ReadableDocumentPage({
     required this.page,
@@ -964,14 +963,14 @@ class _ReadableDocumentPage extends StatelessWidget {
     widgets.add(child);
   }
 
-  // True if the block is only a formula (Totoo kung formula lang)
+  // True if the block is only a formula
   static bool isStandaloneFormula(DocumentBlock block) {
     // Keep explicitly identified display equations separate.
     // An inline formula should remain with its surrounding text.
     return block.type == 'display_formula';
   }
 
-  // Text to show for a block (Text na ipapakita)
+  // Text to show for a block
   /// The content shown for [block]: readable text, or LaTeX marked for
   /// rendering when the block contains math.
   static String readableBlockContent(DocumentBlock block) {
@@ -1078,7 +1077,7 @@ class _ReadableDocumentPage extends StatelessWidget {
   }
 }
 
-// Text with math inside (Text na may math)
+// Text with math inside
 class _ReadableMixedMathContent extends StatelessWidget {
   const _ReadableMixedMathContent({required this.content});
 
@@ -1215,7 +1214,7 @@ class _ReadableMixedMathContent extends StatelessWidget {
   }
 }
 
-// Draws a formula (Iginuguhit ang formula)
+// Draws a formula
 class _ReadableFormula extends StatelessWidget {
   const _ReadableFormula({required this.content});
 
@@ -1253,7 +1252,7 @@ class _ReadableFormula extends StatelessWidget {
   }
 }
 
-// Draws a table (Iginuguhit ang table)
+// Draws a table
 class _ReadableDocumentTable extends StatelessWidget {
   const _ReadableDocumentTable({
     required this.block,

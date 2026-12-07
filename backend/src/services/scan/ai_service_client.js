@@ -1,5 +1,4 @@
 // GUIDE: Sends the scan image from Node to the Python AI service and reads the answer.
-// TAGALOG: Ipinapadala ang litrato mula Node papunta sa Python AI service at binabasa ang sagot.
 
 // ==========================
 // Call the TactileLens AI service (FastAPI)
@@ -29,7 +28,7 @@ const ERROR_CODES = {
   invalid_image: { status: 400, fallback: false },
 };
 
-// Error type for scan problems (Uri ng error sa scan)
+// Error type for scan problems
 class ScanServiceError extends Error {
   constructor(message, statusCode, code, fallbackRecommended) {
     super(message);
@@ -40,7 +39,7 @@ class ScanServiceError extends Error {
   }
 }
 
-// Shortcut to make a ScanServiceError (Mabilis na paggawa ng error)
+// Shortcut to make a ScanServiceError
 const scanError = (code, message, statusCode) => {
   const known = ERROR_CODES[code];
 
@@ -56,7 +55,7 @@ const scanError = (code, message, statusCode) => {
 // Configuration
 // ==========================
 
-// Reads AI_SERVICE_URL from .env (Kinukuha ang URL ng AI service)
+// Reads AI_SERVICE_URL from .env
 const getAiServiceUrl = () => {
   const url = (process.env.AI_SERVICE_URL || "").trim().replace(/\/+$/, "");
 
@@ -67,7 +66,7 @@ const getAiServiceUrl = () => {
   return url;
 };
 
-// How long to wait for the AI service (Gaano katagal maghihintay)
+// How long to wait for the AI service
 const getTimeoutMs = () => {
   const value = Number(process.env.AI_SCAN_TIMEOUT_MS);
 
@@ -75,7 +74,7 @@ const getTimeoutMs = () => {
 };
 
 // Called once at startup.
-// Prints a warning if settings are missing (Nagbababala kapag kulang ang settings)
+// Prints a warning if settings are missing
 const warnAboutConfiguration = () => {
   if (!(process.env.AI_SERVICE_SECRET || "").trim()) {
     console.warn(
@@ -96,7 +95,7 @@ const warnAboutConfiguration = () => {
 // Request
 // ==========================
 
-// Calls the AI service with the image (Tinatawag ang AI service kasama ang larawan)
+// Calls the AI service with the image
 const requestDocumentScan = async ({ buffer, mimeType, fileName }) => {
   const baseUrl = getAiServiceUrl();
 
@@ -154,7 +153,7 @@ const requestDocumentScan = async ({ buffer, mimeType, fileName }) => {
   return payload;
 };
 
-// Turns an AI service error into a ScanServiceError (Ginagawang ScanServiceError ang error)
+// Turns an AI service error into a ScanServiceError
 const errorFromResponse = (status, payload, bodyText) => {
   const detail = payload?.detail ?? payload?.message;
 
@@ -194,7 +193,7 @@ const errorFromResponse = (status, payload, bodyText) => {
   return scanError("ai_failed", "The AI service failed to process the document.");
 };
 
-// Used by scan_service.js and server.js (Ginagamit ng scan_service.js at server.js)
+// Used by scan_service.js and server.js
 module.exports = {
   APP_TIMEOUT_MS,
   DEFAULT_TIMEOUT_MS,

@@ -1,9 +1,8 @@
 // GUIDE: Look of the scan camera preview widget: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
-// TAGALOG: Itsura ng scan camera preview: kulay, laki, espasyo, font. Dito binabago ang disenyo.
 
 import 'package:flutter/material.dart';
 
-// All style values for this widget (Lahat ng style value)
+// All style values for this widget
 abstract final class ScanCameraPreviewStyles {
   // Colors
   static const Color primaryColor = Color(0xFF003797);

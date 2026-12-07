@@ -1,5 +1,4 @@
 # GUIDE: Startup check that Liblouis and Braille tables are installed (used in Docker build).
-# TAGALOG: Sinusuri kung naka-install ang Liblouis at Braille tables.
 
 """Checks that the installed Liblouis produces the Braille the app expects.
 
@@ -29,7 +28,7 @@ EXPECTED_FORMULAS = {
 }
 
 
-# Returns a list of what is missing (Listahan ng kulang)
+# Returns a list of what is missing
 def problems() -> list[str]:
     """Each mismatch or error, empty when Liblouis is right."""
 
@@ -61,7 +60,7 @@ def problems() -> list[str]:
     return found
 
 
-# Prints problems and exits with error if any (Nagpi-print ng problema at nag-e-error kung meron)
+# Prints problems and exits with error if any
 def main() -> int:
     found = problems()
 

@@ -1,5 +1,4 @@
 // GUIDE: Calls the backend /api/history (for signed-in users).
-// TAGALOG: Tumatawag sa backend para sa History (naka-sign in).
 
 import 'dart:async';
 import 'dart:convert';
@@ -12,7 +11,7 @@ import '../../models/history/history_model.dart';
 import '../../utils/session_manager.dart';
 import '../auth/auth_service.dart';
 
-// History API client (Client ng History API)
+// History API client
 class HistoryService {
   HistoryService({
     http.Client? client,
@@ -29,7 +28,7 @@ class HistoryService {
   // Create History
   // ==========================
 
-  // Save a scan (I-save ang scan)
+  // Save a scan
   Future<HistoryRecord> createHistory({
     required String title,
     required String recognizedContent,
@@ -99,7 +98,7 @@ class HistoryService {
   // List History
   // ==========================
 
-  // Get one page of scans (Isang page ng scan)
+  // Get one page of scans
   Future<HistoryPage> getHistory({
     int page = defaultPage,
     int limit = defaultLimit,
@@ -142,7 +141,7 @@ class HistoryService {
   // Get One History Record
   // ==========================
 
-  // Get one scan (Isang scan)
+  // Get one scan
   Future<HistoryRecord> getHistoryById(int historyId) async {
     _validateHistoryId(historyId);
 
@@ -177,7 +176,7 @@ class HistoryService {
   // Rename History
   // ==========================
 
-  // Rename (Palitan ang pangalan)
+  // Rename
   Future<HistoryRecord> renameHistory({
     required int historyId,
     required String title,
@@ -227,7 +226,7 @@ class HistoryService {
   // Delete History
   // ==========================
 
-  // Delete (Burahin)
+  // Delete
   Future<void> deleteHistory(int historyId) async {
     _validateHistoryId(historyId);
 
@@ -261,7 +260,7 @@ class HistoryService {
   // Authentication Headers
   // ==========================
 
-  // Adds the login token (Nilalagay ang login token)
+  // Adds the login token
   Future<Map<String, String>> _authorizedHeaders() async {
     final String? accessToken = await SessionManager.getAccessToken();
 
@@ -282,7 +281,7 @@ class HistoryService {
   // Request Handling
   // ==========================
 
-  // Sends with time limit and network error handling (May time limit at error handling)
+  // Sends with time limit and network error handling
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
       return await request().timeout(_requestTimeout);
@@ -307,7 +306,7 @@ class HistoryService {
     }
   }
 
-  // Checks status and reads JSON (Sinusuri ang status at binabasa ang JSON)
+  // Checks status and reads JSON
   Map<String, dynamic> _decodeResponse(http.Response response) {
     final Map<String, dynamic> payload = _decodePayload(response.body);
 
@@ -405,7 +404,7 @@ class HistoryService {
   }
 }
 
-// History error (Error ng History)
+// History error
 class HistoryServiceException implements Exception {
   const HistoryServiceException(this.message, {this.statusCode});
 
@@ -416,7 +415,7 @@ class HistoryServiceException implements Exception {
   String toString() => message;
 }
 
-// Login expired (401) (Expired ang login)
+// Login expired (401)
 class HistoryAuthenticationException extends HistoryServiceException {
   const HistoryAuthenticationException(super.message) : super(statusCode: 401);
 }

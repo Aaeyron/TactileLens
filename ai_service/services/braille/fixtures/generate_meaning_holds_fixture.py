@@ -1,5 +1,4 @@
 # GUIDE: Tool that makes the shared test cases for meaning holds.
-# TAGALOG: Gumagawa ng test cases para sa meaning holds.
 
 """Regenerate meaning_holds_shared.json from the Python rules.
 
@@ -32,7 +31,7 @@ CASES = [
 ]
 
 
-# Writes the fixture JSON file (Isinusulat ang JSON file)
+# Writes the fixture JSON file
 def main() -> None:
     cases = []
 

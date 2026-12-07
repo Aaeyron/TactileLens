@@ -1,5 +1,4 @@
 // GUIDE: Automatic tests for scan guard store. Run with: npm test (in backend).
-// TAGALOG: Awtomatikong test para sa scan guard store. Tinitiyak na tama pa rin ang code.
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");

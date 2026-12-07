@@ -1,5 +1,4 @@
 // GUIDE: Folders for Materials: server for signed-in users, phone database for guests.
-// TAGALOG: Folder ng Materials: server kapag naka-sign in, phone kapag guest.
 
 import 'dart:async';
 import 'dart:convert';
@@ -14,7 +13,7 @@ import '../../models/materials/material_folder_model.dart';
 import '../../utils/session_manager.dart';
 import '../auth/auth_service.dart';
 
-// Folder service (Serbisyo ng folder)
+// Folder service
 class MaterialFolderService {
   MaterialFolderService({
     http.Client? client,
@@ -32,7 +31,7 @@ class MaterialFolderService {
   // Get Folders
   // ==========================
 
-  // List folders (Listahan ng folder)
+  // List folders
   Future<List<MaterialFolderModel>> getFolders() async {
     final bool isGuest = await SessionManager.isGuest();
 
@@ -68,7 +67,7 @@ class MaterialFolderService {
   // Create Folder
   // ==========================
 
-  // New folder (Bagong folder)
+  // New folder
   Future<MaterialFolderModel> createFolder(String name) async {
     final String normalizedName = _validateFolderName(name);
 
@@ -108,7 +107,7 @@ class MaterialFolderService {
   // Rename Folder
   // ==========================
 
-  // Rename folder (Palitan ang pangalan)
+  // Rename folder
   Future<MaterialFolderModel> renameFolder({
     required int folderId,
     required String name,
@@ -162,7 +161,7 @@ class MaterialFolderService {
   // Delete Folder
   // ==========================
 
-  // Delete folder (Burahin ang folder)
+  // Delete folder
   Future<void> deleteFolder(int folderId) async {
     _validatePositiveId(folderId, message: 'The folder ID is invalid.');
 
@@ -197,7 +196,7 @@ class MaterialFolderService {
   // Move Material
   // ==========================
 
-  // Move a material (Ilipat ang material)
+  // Move a material
   Future<void> moveMaterialToFolder({
     required int materialId,
     required int? folderId,
@@ -252,7 +251,7 @@ class MaterialFolderService {
   // Response Helpers
   // ==========================
 
-  // Helpers below: checks, headers, sending, reading replies (Mga katulong: pagsuri, header, pagpapadala, pagbasa)
+  // Helpers below: checks, headers, sending, reading replies
   MaterialFolderModel _readFolderResponse(http.Response response) {
     final Map<String, dynamic> payload = _decodePayload(response);
 
@@ -391,13 +390,13 @@ class MaterialFolderService {
     return null;
   }
 
-  // Closes the network client (Isinasara ang client)
+  // Closes the network client
   void dispose() {
     _client.close();
   }
 }
 
-// Folder error (Error ng folder)
+// Folder error
 class MaterialFolderServiceException implements Exception {
   const MaterialFolderServiceException(this.message, {this.statusCode});
 

@@ -1,5 +1,4 @@
 // GUIDE: Handles folder requests for Materials: create, list, open, rename, delete, move a material.
-// TAGALOG: Para sa mga folder ng Materials: gumawa, maglista, magbukas, magpalit ng pangalan, magbura, maglipat.
 
 const materialFolderModel = require("../../models/materials/material_folder_model");
 
@@ -9,12 +8,12 @@ const MAXIMUM_FOLDER_NAME_LENGTH = 80;
 // Helpers
 // ==========================
 
-// Reads the folder name from the request (Kinukuha ang pangalan ng folder)
+// Reads the folder name from the request
 const readFolderName = (value) => {
   return typeof value === "string" ? value.trim() : "";
 };
 
-// Reads an id and checks it is a positive number (Kinukuha ang id at sinusuring positibong numero)
+// Reads an id and checks it is a positive number
 const readPositiveId = (value) => {
   const id = Number(value);
 
@@ -25,7 +24,7 @@ const readPositiveId = (value) => {
   return id;
 };
 
-// Checks the name is not empty or too long (Sinusuri kung hindi blangko o masyadong mahaba)
+// Checks the name is not empty or too long
 const validateFolderName = (name) => {
   if (!name) {
     return "A folder name is required.";
@@ -38,7 +37,7 @@ const validateFolderName = (name) => {
   return null;
 };
 
-// True if a folder with the same name exists (Totoo kung may kaparehong pangalan na)
+// True if a folder with the same name exists
 const isDuplicateFolderError = (error) => {
   return (
     error?.code === "23505" &&
@@ -50,7 +49,7 @@ const isDuplicateFolderError = (error) => {
 // Create Folder
 // ==========================
 
-// POST: makes a new folder (Gumagawa ng bagong folder)
+// POST: makes a new folder
 const createFolder = async (req, res) => {
   try {
     const name = readFolderName(req.body.name);
@@ -109,7 +108,7 @@ const createFolder = async (req, res) => {
 // Get All Owned Folders
 // ==========================
 
-// GET: list of the user's folders (Listahan ng folder ng user)
+// GET: list of the user's folders
 const getFolders = async (req, res) => {
   try {
     const folders = await materialFolderModel.getFoldersByUser(req.user.id);
@@ -132,7 +131,7 @@ const getFolders = async (req, res) => {
 // Get One Owned Folder
 // ==========================
 
-// GET /:id: one folder with its materials (Isang folder at laman nito)
+// GET /:id: one folder with its materials
 const getFolderById = async (req, res) => {
   try {
     const folderId = readPositiveId(req.params.id);
@@ -176,7 +175,7 @@ const getFolderById = async (req, res) => {
 // Rename Owned Folder
 // ==========================
 
-// PATCH /:id: renames a folder (Pinapalitan ang pangalan ng folder)
+// PATCH /:id: renames a folder
 const renameFolder = async (req, res) => {
   try {
     const folderId = readPositiveId(req.params.id);
@@ -260,7 +259,7 @@ const renameFolder = async (req, res) => {
 // Delete Owned Folder
 // ==========================
 
-// DELETE /:id: deletes a folder (Binubura ang folder)
+// DELETE /:id: deletes a folder
 const deleteFolder = async (req, res) => {
   try {
     const folderId = readPositiveId(req.params.id);
@@ -305,7 +304,7 @@ const deleteFolder = async (req, res) => {
 // Move Material to Folder
 // ==========================
 
-// PATCH /materials/:materialId: moves a material into a folder (Inililipat ang material sa folder)
+// PATCH /materials/:materialId: moves a material into a folder
 const moveMaterialToFolder = async (req, res) => {
   try {
     const materialId = readPositiveId(req.params.materialId);
@@ -391,7 +390,7 @@ const moveMaterialToFolder = async (req, res) => {
 // Export
 // ==========================
 
-// Functions used by material_folder_routes.js (Ginagamit ng material_folder_routes.js)
+// Functions used by material_folder_routes.js
 module.exports = {
   createFolder,
   getFolders,

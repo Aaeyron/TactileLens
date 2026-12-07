@@ -1,5 +1,4 @@
 // GUIDE: Main scan service: sends the photo to the server (online) or reads it on the phone (offline).
-// TAGALOG: Pangunahing scan service: ipinapadala sa server (online) o binabasa sa phone (offline).
 
 import 'dart:async';
 import 'dart:convert';
@@ -17,7 +16,7 @@ import '../../utils/session_manager.dart';
 import 'offline_ocr_service.dart';
 import 'paddle_onnx_native_service.dart';
 
-// Picks online or offline scanning (Pumipili ng online o offline na scan)
+// Picks online or offline scanning
 class AIService {
   AIService({
     http.Client? client,
@@ -84,7 +83,7 @@ class AIService {
 
   bool _disposed = false;
 
-  // Main scan call used by the Scan screen (Pangunahing tawag ng Scan screen)
+  // Main scan call used by the Scan screen
   /// Scans [imageFile]: online for signed-in teachers, on the device for
   /// guests, never both. Each call is one scan the teacher started, sent to
   /// the server at most once with its own Idempotency-Key.
@@ -142,13 +141,13 @@ class AIService {
     }
   }
 
-  // Checks if offline models are on the phone (Sinusuri kung nasa phone ang offline model)
+  // Checks if offline models are on the phone
   /// Quick check of the on-device models (see [OfflineOcrService.checkModels]).
   Future<OfflineModelStatus?> checkOnDeviceModels() {
     return _offlineOcrService.checkModels();
   }
 
-  // Scans on the phone, no internet (Scan sa phone, walang internet)
+  // Scans on the phone, no internet
   Future<ScanDocumentResult> _scanOffline(File imageFile) async {
     debugPrint('Using bundled offline text recognition.');
 
@@ -165,7 +164,7 @@ class AIService {
 
   static final Random _keyRandom = Random.secure();
 
-  // New random key so a retry is not counted twice (Bagong random key para hindi madoble)
+  // New random key so a retry is not counted twice
   /// A new random key for one scan, so a repeated request gets the saved
   /// answer instead of starting a second online job.
   static String newIdempotencyKey() {
@@ -175,7 +174,7 @@ class AIService {
     ).join();
   }
 
-  // Scans on the server (Scan sa server)
+  // Scans on the server
   Future<ScanDocumentResult> _scanRemotely(File imageFile) async {
     stage.value = ScanStage.readingOnline;
     final int imageSize = await imageFile.length();
@@ -222,7 +221,7 @@ class AIService {
     }
   }
 
-  // Makes the photo smaller before upload (Pinapaliit ang larawan bago i-upload)
+  // Makes the photo smaller before upload
   /// [imageFile] scaled so its longest side is at most
   /// [onlineUploadMaxDimension], as a lossless PNG in a temporary file, or
   /// [imageFile] itself when it is already within the cap or cannot be
@@ -239,7 +238,7 @@ class AIService {
     return cappedPath == null ? imageFile : File(cappedPath);
   }
 
-  // Sends the photo and reads the reply (Ipinapadala ang larawan at binabasa ang sagot)
+  // Sends the photo and reads the reply
   Future<ScanDocumentResult> _sendScanRequest(
     Uri uri,
     String token,
@@ -359,7 +358,7 @@ class AIService {
     }
   }
 
-  // Helpers below read the server reply (Mga katulong sa pagbasa ng sagot ng server)
+  // Helpers below read the server reply
   Map<String, dynamic>? _tryDecodePayload(String responseBody) {
     if (responseBody.trim().isEmpty) {
       return null;
@@ -429,7 +428,7 @@ class AIService {
     return null;
   }
 
-  // Stops if the service was closed (Hihinto kapag sarado na)
+  // Stops if the service was closed
   void _ensureAvailable() {
     if (_disposed) {
       throw const AIServiceException(
@@ -438,7 +437,7 @@ class AIService {
     }
   }
 
-  // Cleans the scan mode text (Nililinis ang mode)
+  // Cleans the scan mode text
   static String _normalizeScanMode(String value) {
     final String normalized = value.trim().toLowerCase();
 
@@ -457,7 +456,7 @@ class AIService {
     }
   }
 
-  // Removes the last / of the URL (Tinatanggal ang / sa dulo)
+  // Removes the last / of the URL
   static String _normalizeBaseUrl(String value) {
     final String normalized = value.trim();
 
@@ -468,7 +467,7 @@ class AIService {
     return normalized;
   }
 
-  // Shows bytes as KB/MB (Ipinapakita bilang KB/MB)
+  // Shows bytes as KB/MB
   static String _formatBytes(int bytes) {
     const int megabyte = 1024 * 1024;
 
@@ -479,7 +478,7 @@ class AIService {
     return '${(bytes / 1024).toStringAsFixed(1)} KB';
   }
 
-  // Closes the network client (Isinasara ang network client)
+  // Closes the network client
   void dispose() {
     if (_disposed) {
       return;
@@ -493,7 +492,7 @@ class AIService {
   }
 }
 
-// Runs in background: resizes the image file (Sa background: pinapaliit ang larawan)
+// Runs in background: resizes the image file
 /// Runs in a background isolate. Writes the scaled image and returns its
 /// path, or null when no scaling is needed or the image cannot be read.
 String? _writeCappedUpload(
@@ -529,7 +528,7 @@ String? _writeCappedUpload(
   return job.outputPath;
 }
 
-// Scan error with a code (Error ng scan na may code)
+// Scan error with a code
 class AIServiceException implements Exception {
   const AIServiceException(
     this.message, {
@@ -562,7 +561,7 @@ class AIServiceException implements Exception {
   String toString() => message;
 }
 
-// No internet / server not reached (Walang internet o hindi maabot ang server)
+// No internet / server not reached
 /// The server could not be reached, or answered 502/503.
 class AIServiceConnectionException extends AIServiceException {
   const AIServiceConnectionException(

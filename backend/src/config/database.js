@@ -1,14 +1,13 @@
 // GUIDE: Connects the backend to the PostgreSQL database (Supabase online, local PC in dev).
-// TAGALOG: Ikinokonekta ang backend sa PostgreSQL database (Supabase kapag online, sa PC kapag local).
 
 const { Pool } = require("pg");
 require("dotenv").config();
 
-// Checks if the database is on this computer (Tinitingnan kung nasa sariling PC ang database)
+// Checks if the database is on this computer
 const isLocalHost = (host) =>
   !host || host === "localhost" || host === "127.0.0.1";
 
-// Turns on SSL (secure connection) only for online databases (Bubuksan ang SSL o secure na koneksyon kapag online ang database)
+// Turns on SSL (secure connection) only for online databases
 const getSslConfig = () => {
   if (process.env.DB_SSL === "false") {
     return false;
@@ -63,5 +62,5 @@ pool
     console.error("❌ PostgreSQL Connection Error:", err.message);
   });
 
-// Share one connection pool to all files (Iisang pool ng koneksyon ang gagamitin ng lahat ng file)
+// Share one connection pool to all files
 module.exports = pool;

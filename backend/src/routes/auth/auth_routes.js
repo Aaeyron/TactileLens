@@ -1,5 +1,4 @@
 // GUIDE: URL list for /api/auth (login, sign up, passwords, Google).
-// TAGALOG: Listahan ng URL para sa /api/auth.
 
 const express = require("express");
 const rateLimit = require("express-rate-limit");
@@ -40,49 +39,49 @@ const authLimiter = rateLimit({
 // Register Local User
 // ==========================
 
-// Sign up with email (Mag-sign up gamit ang email)
+// Sign up with email
 router.post("/register", authLimiter, register);
 
 // ==========================
 // Login Local User
 // ==========================
 
-// Log in with email (Mag-login gamit ang email)
+// Log in with email
 router.post("/login", authLimiter, login);
 
 // ==========================
 // Request Password Reset
 // ==========================
 
-// Send reset code (Magpadala ng reset code)
+// Send reset code
 router.post("/forgot-password", authLimiter, requestPasswordReset);
 
 // ==========================
 // Reset Forgotten Password
 // ==========================
 
-// Set new password using code (Bagong password gamit ang code)
+// Set new password using code
 router.post("/reset-password", authLimiter, resetPassword);
 
 // ==========================
 // Change Password
 // ==========================
 
-// Change password, must be logged in (Palitan ang password, dapat naka-login)
+// Change password, must be logged in
 router.patch("/password", authenticateToken, changePassword);
 
 // ==========================
 // Register With Google
 // ==========================
 
-// Sign up with Google (Mag-sign up gamit ang Google)
+// Sign up with Google
 router.post("/google/register", authLimiter, registerWithGoogle);
 
 // ==========================
 // Sign In With Google
 // ==========================
 
-// Log in with Google (Mag-login gamit ang Google)
+// Log in with Google
 router.post("/google/login", authLimiter, loginWithGoogle);
 
 module.exports = router;

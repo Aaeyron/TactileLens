@@ -1,5 +1,4 @@
 // GUIDE: URL list for /api/material-folders. All need login.
-// TAGALOG: Listahan ng URL para sa /api/material-folders. Kailangan naka-login.
 
 const express = require("express");
 
@@ -17,7 +16,7 @@ const {
 const router = express.Router();
 
 // Every folder endpoint requires an authenticated user.
-// Every route below needs a valid token (Kailangan ng token sa lahat ng route sa baba)
+// Every route below needs a valid token
 router.use(authenticateToken);
 
 // ==========================

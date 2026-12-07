@@ -1,5 +1,4 @@
 // GUIDE: Automatic tests for scan guard route. Run with: npm test (in backend).
-// TAGALOG: Awtomatikong test para sa scan guard route. Tinitiyak na tama pa rin ang code.
 
 // The real scan guard and controller over HTTP, with the scan service
 // replaced, so no database or AI service is needed.

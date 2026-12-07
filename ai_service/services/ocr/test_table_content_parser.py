@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for table content parser. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa table content parser. Tinitiyak na tama pa rin ang code.
 
 import unittest
 

@@ -1,5 +1,4 @@
 // GUIDE: URL list for /api/history. All need login.
-// TAGALOG: Listahan ng URL para sa /api/history. Kailangan naka-login.
 
 const express = require("express");
 
@@ -10,7 +9,7 @@ const { authenticateToken } = require("../../middleware/auth/auth_middleware");
 const router = express.Router();
 
 // Every history endpoint requires a valid login token.
-// Every route below needs a valid token (Kailangan ng token sa lahat ng route sa baba)
+// Every route below needs a valid token
 router.use(authenticateToken);
 
 // Create a history record
