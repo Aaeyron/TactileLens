@@ -20,12 +20,18 @@ from services.braille.braille_translation_service import (
 )
 from services.braille.formula_braille_guard import (
     NO_REVIEW,
+    ROOT,
+    UNSUPPORTED_SYMBOL,
+    FormulaReview,
     review_braille_output,
     review_formula,
     review_table,
 )
 from services.braille.meaning_holds import (
     review_meaning,
+)
+from services.braille.syntax_holds import (
+    review_syntax,
 )
 from services.ocr.official_api_client import (
     OfficialApiClient,
@@ -39,6 +45,11 @@ from services.ocr.ocr_content_normalizer import (
 from services.ocr.table_content_parser import (
     TableContentParser,
 )
+
+
+#: Findings whose Braille is withheld instead of shown with a note: a root
+#: and a symbol the tables do not define both come out as escape cells.
+WITHHELD_CATEGORIES = frozenset({ROOT, UNSUPPORTED_SYMBOL})
 
 
 class PaddleOcrVlService:
@@ -524,11 +535,23 @@ class PaddleOcrVlService:
                 normalized_content if is_table else raw_content
             )
 
-        if review.needs_review:
-            # Never produce Braille that may be wrong. Show readable text
-            # with the reason; the original LaTeX stays in raw_content so a
-            # teacher can still check exactly what OCR returned. A table
-            # keeps its row text; its raw content is HTML.
+        # Online only: malformed math, math outside General Algebra, and a
+        # text block that is only math (it would get UEB, not Nemeth).
+        if not is_table and not review.needs_review:
+            review = review_syntax(raw_content, is_formula=is_formula)
+
+        # A root is withheld: the Nemeth table has no radical, so its Braille
+        # would be escape cells, not real Braille. Every other finding is a
+        # flag: the Braille is produced and shown with the reason as a note,
+        # so the teacher checks that part against the page.
+        withhold = review.needs_review and any(
+            category in WITHHELD_CATEGORIES for category in review.categories
+        )
+
+        if withhold:
+            # Show readable text with the reason; the original LaTeX stays in
+            # raw_content so a teacher can still check exactly what OCR
+            # returned. A table keeps its row text; its raw content is HTML.
             if not is_table:
                 normalized_content = (
                     readable_with_prose(raw_content) or raw_content
@@ -536,7 +559,11 @@ class PaddleOcrVlService:
 
             braille_result = {
                 "success": False,
-                "code": BrailleTranslationService.NEMETH_CODE,
+                "code": (
+                    BrailleTranslationService.NEMETH_CODE
+                    if is_formula or is_table
+                    else BrailleTranslationService.UEB_CODE
+                ),
                 "content": "",
                 "error": f"Needs review: {review.reason}",
             }
@@ -556,7 +583,16 @@ class PaddleOcrVlService:
             )
 
             if output_review.needs_review:
-                review = output_review
+                # Escape cells are never shown, even on a flagged block.
+                review = (
+                    FormulaReview(
+                        needs_review=True,
+                        categories=review.categories + output_review.categories,
+                        reason=f"{review.reason}; {output_review.reason}",
+                    )
+                    if review.needs_review
+                    else output_review
+                )
 
                 if is_formula:
                     normalized_content = (
