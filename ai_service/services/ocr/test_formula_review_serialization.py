@@ -46,6 +46,8 @@ def _block(label, content):
     }
 
 
+ROOT_LATEX = r" $$ \sqrt{x}=3 $$ "
+
 HELD_LATEX = (
     r" $$ \begin{aligned}&2y+3\quad&Add three\\&5\quad&Answer"
     r"\end{aligned} $$ "
@@ -53,9 +55,9 @@ HELD_LATEX = (
 
 
 class FormulaReviewSerializationTests(unittest.TestCase):
-    def test_flagged_formula_keeps_its_braille_and_reason(self):
-        # English text in a formula is a flag, not a hold: the Braille is
-        # produced and shown with the reason as a note.
+    def test_formula_with_english_text_gets_braille_and_no_note(self):
+        # Online output has no review notes: English text in a formula is
+        # translated as the rules give it.
         service = _service()
 
         block = service._serialize_block(
@@ -65,8 +67,8 @@ class FormulaReviewSerializationTests(unittest.TestCase):
         )
 
         self.assertEqual(len(service._braille_translator.calls), 1)
-        self.assertTrue(block["needs_review"])
-        self.assertIn("English text", block["review_reason"])
+        self.assertFalse(block["needs_review"])
+        self.assertEqual(block["review_reason"], "")
         self.assertTrue(block["braille_success"])
         self.assertEqual(block["braille_content"], "BRAILLE")
         self.assertEqual(block["braille_code"], "nemeth")
@@ -98,6 +100,39 @@ class FormulaReviewSerializationTests(unittest.TestCase):
 
     # Add the teacher's real held block here when available:
     # def test_reported_block(self): ...
+
+    def test_online_output_has_no_review_notes(self):
+        # Malformed math, math outside General Algebra, unsupported LaTeX
+        # and math read as text all get the Braille the rules give.
+        service = _service()
+
+        for label, content in (
+            ("display_formula", " $$ 3x+=5 $$ "),
+            ("display_formula", r" $$ \int_{0}^{1} x^{2} dx $$ "),
+            ("display_formula", r" $$ \boxed{x=2} $$ "),
+            ("text", " $ 3x + 5 = 20 $ "),
+        ):
+            with self.subTest(content=content):
+                block = service._serialize_block(
+                    _block(label, content), fallback_id=0, fallback_order=0
+                )
+                self.assertFalse(block["needs_review"])
+                self.assertEqual(block["review_reason"], "")
+                self.assertEqual(block["braille_content"], "BRAILLE")
+
+    def test_a_root_keeps_only_the_root_reason(self):
+        service = _service()
+
+        block = service._serialize_block(
+            _block("display_formula", r" $$ \boxed{\sqrt{x}} $$ "),
+            fallback_id=0,
+            fallback_order=0,
+        )
+
+        self.assertTrue(block["needs_review"])
+        self.assertEqual(block["review_reason"], ROOT_REASON)
+        self.assertEqual(block["braille_content"], "")
+        self.assertEqual(service._braille_translator.calls, [])
 
     def test_supported_formula_is_translated(self):
         service = _service()
@@ -206,7 +241,7 @@ class FormulaReviewSerializationTests(unittest.TestCase):
                 fallback_id=index,
                 fallback_order=index,
             )
-            for index, latex in enumerate((HELD_LATEX, " $$ x-5=12 $$ "))
+            for index, latex in enumerate((ROOT_LATEX, " $$ x-5=12 $$ "))
         ]
 
         service._log_formula_reviews(blocks)
@@ -225,7 +260,7 @@ class FormulaReviewSerializationTests(unittest.TestCase):
             service._serialize_block(_block(label, content), fallback_id=i, fallback_order=i)
             for i, (label, content) in enumerate(
                 (
-                    ("display_formula", HELD_LATEX),
+                    ("display_formula", ROOT_LATEX),
                     ("display_formula", " $$ x-5=12 $$ "),
                     ("table", ROOT_TABLE),
                     ("table", "<table><tr><td>a</td></tr></table>"),

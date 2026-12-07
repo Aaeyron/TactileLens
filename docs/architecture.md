@@ -254,8 +254,8 @@ kept in a local SQLite database.
 | recogniser | PaddleOCR-VL-1.6 through the hosted API (production) or a local GPU | PP-DocLayoutV3 + PP-OCRv6 + PP-FormulaNet_plus-S |
 | needs | internet; Render and Baidu reachable | nothing (models on the phone) |
 | tables | parsed into rows, Braille per row (Nemeth) | read as text |
-| held for review (no Braille) | roots (the Nemeth table has no radical) and any block whose Braille contains an undefined-symbol escape (a dot-7/8 cell) | roots, unsupported LaTeX, alignment markup, English words in formulas, the meaning holds, escapes; same rules and reason text as the server's checks, kept in sync by `ai_service/services/braille/fixtures/formula_guard_shared.json` |
-| flagged for a check (Braille kept, note shown) | unsupported LaTeX, alignment markup, English words in formulas, leftover markup, the meaning holds (≠ ≤ ≥ ≈, exponent grouping, set braces), and (`ai_service/services/braille/syntax_holds.py`) malformed math (unbalanced brackets, doubled or dangling operators), math outside General Algebra (integrals, sums, products, limits, ∇, ∂), a text block that is only math (it gets UEB, not Nemeth) | low OCR confidence, a formula that failed or did not finish, fallback blocks |
+| held for review (no Braille) | only roots (the Nemeth table has no radical) and any block whose Braille contains an undefined-symbol escape (a dot-7/8 cell): there is no Braille for them that follows the rules. Everything else gets the Braille the rules give (UEB text, Nemeth math), with no review note | roots, unsupported LaTeX, alignment markup, English words in formulas, the meaning holds, escapes; same rules and reason text as the server's guard, kept in sync by `ai_service/services/braille/fixtures/formula_guard_shared.json` |
+| flagged for a check (Braille kept, note shown) | none | low OCR confidence, a formula that failed or did not finish, fallback blocks |
 | where the image goes | backend, AI service and Baidu (by link, only while the job runs) | nowhere |
 | history | PostgreSQL, per account | SQLite on the phone |
 

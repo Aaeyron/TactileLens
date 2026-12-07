@@ -21,17 +21,11 @@ from services.braille.braille_translation_service import (
 from services.braille.formula_braille_guard import (
     NO_REVIEW,
     ROOT,
-    UNSUPPORTED_SYMBOL,
+    ROOT_REASON,
     FormulaReview,
     review_braille_output,
     review_formula,
     review_table,
-)
-from services.braille.meaning_holds import (
-    review_meaning,
-)
-from services.braille.syntax_holds import (
-    review_syntax,
 )
 from services.ocr.official_api_client import (
     OfficialApiClient,
@@ -45,11 +39,6 @@ from services.ocr.ocr_content_normalizer import (
 from services.ocr.table_content_parser import (
     TableContentParser,
 )
-
-
-#: Findings whose Braille is withheld instead of shown with a note: a root
-#: and a symbol the tables do not define both come out as escape cells.
-WITHHELD_CATEGORIES = frozenset({ROOT, UNSUPPORTED_SYMBOL})
 
 
 class PaddleOcrVlService:
@@ -527,25 +516,15 @@ class PaddleOcrVlService:
         else:
             braille_source_content = normalized_content
 
-        # Same as on the device: math whose Braille would read as another
-        # formula (≠ ≤ ≥ ≈, lost exponent braces, set braces). Tables are
-        # checked too: their rows also go through the Nemeth rewrite.
-        if (is_table or is_formula) and not review.needs_review:
-            review = review_meaning(
-                normalized_content if is_table else raw_content
-            )
-
-        # Online only: malformed math, math outside General Algebra, and a
-        # text block that is only math (it would get UEB, not Nemeth).
-        if not is_table and not review.needs_review:
-            review = review_syntax(raw_content, is_formula=is_formula)
-
-        # A root is withheld: the Nemeth table has no radical, so its Braille
-        # would be escape cells, not real Braille. Every other finding is a
-        # flag: the Braille is produced and shown with the reason as a note,
-        # so the teacher checks that part against the page.
-        withhold = review.needs_review and any(
-            category in WITHHELD_CATEGORIES for category in review.categories
+        # Online output is the Braille the rules give (UEB for text, Nemeth
+        # for math), with no review notes. The one exception is a root: the
+        # Nemeth table has no radical, so there is no Braille for it that
+        # follows the rules, and the block keeps only that reason.
+        withhold = review.needs_review and ROOT in review.categories
+        review = (
+            FormulaReview(needs_review=True, categories=(ROOT,), reason=ROOT_REASON)
+            if withhold
+            else NO_REVIEW
         )
 
         if withhold:
@@ -575,7 +554,8 @@ class PaddleOcrVlService:
             )
 
             # Catch-all for any block: a symbol the Braille tables do not
-            # define comes out as an escape, never shown as Braille.
+            # define comes out as an escape (a dot-7/8 cell), which is not
+            # Braille, so it is never shown.
             output_review = (
                 review_braille_output(braille_result["content"] or "")
                 if braille_result["success"]
@@ -583,16 +563,7 @@ class PaddleOcrVlService:
             )
 
             if output_review.needs_review:
-                # Escape cells are never shown, even on a flagged block.
-                review = (
-                    FormulaReview(
-                        needs_review=True,
-                        categories=review.categories + output_review.categories,
-                        reason=f"{review.reason}; {output_review.reason}",
-                    )
-                    if review.needs_review
-                    else output_review
-                )
+                review = output_review
 
                 if is_formula:
                     normalized_content = (
