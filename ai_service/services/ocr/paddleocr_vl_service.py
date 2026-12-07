@@ -27,6 +27,9 @@ from services.braille.formula_braille_guard import (
 from services.braille.meaning_holds import (
     review_meaning,
 )
+from services.braille.syntax_holds import (
+    review_syntax,
+)
 from services.ocr.official_api_client import (
     OfficialApiClient,
 )
@@ -524,6 +527,11 @@ class PaddleOcrVlService:
                 normalized_content if is_table else raw_content
             )
 
+        # Online only: malformed math, math outside General Algebra, and a
+        # text block that is only math (it would get UEB, not Nemeth).
+        if not is_table and not review.needs_review:
+            review = review_syntax(raw_content, is_formula=is_formula)
+
         if review.needs_review:
             # Never produce Braille that may be wrong. Show readable text
             # with the reason; the original LaTeX stays in raw_content so a
@@ -536,7 +544,11 @@ class PaddleOcrVlService:
 
             braille_result = {
                 "success": False,
-                "code": BrailleTranslationService.NEMETH_CODE,
+                "code": (
+                    BrailleTranslationService.NEMETH_CODE
+                    if is_formula or is_table
+                    else BrailleTranslationService.UEB_CODE
+                ),
                 "content": "",
                 "error": f"Needs review: {review.reason}",
             }

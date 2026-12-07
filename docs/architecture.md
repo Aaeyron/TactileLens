@@ -254,7 +254,7 @@ kept in a local SQLite database.
 | recogniser | PaddleOCR-VL-1.6 through the hosted API (production) or a local GPU | PP-DocLayoutV3 + PP-OCRv6 + PP-FormulaNet_plus-S |
 | needs | internet; Render and Baidu reachable | nothing (models on the phone) |
 | tables | parsed into rows, Braille per row (Nemeth) | read as text |
-| held for review (no Braille) | roots, unsupported LaTeX, alignment markup, English words in formulas, leftover markup; any block whose Braille contains an undefined-symbol escape (a dot-7/8 cell) | the same, except leftover markup (the app does not see the server's normalized text); same rules and reason text, kept in sync by `ai_service/services/braille/fixtures/formula_guard_shared.json` |
+| held for review (no Braille) | roots, unsupported LaTeX, alignment markup, English words in formulas, leftover markup; any block whose Braille contains an undefined-symbol escape (a dot-7/8 cell). Online only (`ai_service/services/braille/syntax_holds.py`): malformed math (unbalanced brackets, doubled or dangling operators), math outside General Algebra (integrals, sums, products, limits, ∇, ∂), and a text block that is only math (it would get UEB, not Nemeth) | the same, except leftover markup (the app does not see the server's normalized text); same rules and reason text, kept in sync by `ai_service/services/braille/fixtures/formula_guard_shared.json`. The online-only holds are not on the device yet |
 | flagged for a check (Braille kept) | — | low OCR confidence, a formula that failed or did not finish, fallback blocks |
 | where the image goes | backend, AI service and Baidu (by link, only while the job runs) | nowhere |
 | history | PostgreSQL, per account | SQLite on the phone |
