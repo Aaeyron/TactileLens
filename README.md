@@ -12,6 +12,7 @@
 ![FastAPI](https://img.shields.io/badge/AI%20service-FastAPI-0A6CFF)
 ![Evaluated by 2 Braille experts](https://img.shields.io/badge/validated%20by-2%20Braille%20experts-FFB524)
 
+[Official website](https://tactile-lens-website.vercel.app/) ·
 [Watch the demo](https://youtu.be/2ZMoN7G_SWo) ·
 [Defense slides](docs/presentation/TactileLens-Final-Defense.pdf) ·
 [Download the Android app](https://github.com/Aaeyron/TactileLens/releases/latest) ·
@@ -25,6 +26,20 @@ TactileLens helps **teachers** turn printed General Algebra pages into
 Braille. Take a photo of a page and the app gives you **Unified English
 Braille (UEB)** for the words and **Nemeth Braille** for the math, next to
 the text and equations it read, so you can check them before use.
+
+## Official website
+
+<div align="center">
+
+<a href="https://tactile-lens-website.vercel.app/"><img src="docs/images/website-preview.jpg" alt="The TactileLens website home page" width="720"></a>
+
+**[Visit the TactileLens website](https://tactile-lens-website.vercel.app/)** ·
+[Website source code on GitHub](https://github.com/Aaeyron/TactileLens-Website)
+
+</div>
+
+The website explains what TactileLens does, shows how it works, and links to
+the Android app download.
 
 ## Product demo
 
@@ -59,6 +74,7 @@ demo slide links to the YouTube video above.
 
 ## Contents
 
+[Website](#official-website) ·
 [Product demo](#product-demo) ·
 [Defense slides](#final-defense-presentation) ·
 [Objectives](#objectives) ·
