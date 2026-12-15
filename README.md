@@ -12,6 +12,7 @@
 ![FastAPI](https://img.shields.io/badge/AI%20service-FastAPI-0A6CFF)
 ![Evaluated by 2 Braille experts](https://img.shields.io/badge/validated%20by-2%20Braille%20experts-FFB524)
 
+[Watch the demo](https://youtu.be/2ZMoN7G_SWo) ·
 [Download the Android app](https://github.com/Aaeyron/TactileLens/releases/latest) ·
 [Architecture](#system-architecture) ·
 [Privacy and safety](#privacy-and-safety) ·
@@ -24,12 +25,25 @@ Braille. Take a photo of a page and the app gives you **Unified English
 Braille (UEB)** for the words and **Nemeth Braille** for the math, next to
 the text and equations it read, so you can check them before use.
 
+## Product demo
+
+<div align="center">
+
+<a href="https://youtu.be/2ZMoN7G_SWo"><img src="docs/images/demo-thumbnail.jpg" alt="TactileLens product demo video on YouTube" width="720"></a>
+
+**[Watch the TactileLens product demo on YouTube](https://youtu.be/2ZMoN7G_SWo)** (4 minutes)
+
+</div>
+
+## Screens
+
 <div align="center">
 <img src="docs/images/screens.png" alt="Four app screens: scanning a page, the scan result, the text in Braille 1, and the same text in Braille 2" width="820">
 </div>
 
 ## Contents
 
+[Product demo](#product-demo) ·
 [Objectives](#objectives) ·
 [Scope and limitations](#scope-and-limitations) ·
 [Features](#features) ·
