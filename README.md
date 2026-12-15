@@ -196,29 +196,9 @@ The app never switches between them.
 
 ### From page to Braille
 
-```mermaid
-flowchart LR
-    IMG["Page photo<br/>rotated, cropped,<br/>EXIF removed"] --> MODE{Signed in?}
-
-    MODE -->|Yes| VL["PaddleOCR-VL-1.6<br/>layout, text, LaTeX, tables"]
-    MODE -->|No| LAY["PP-DocLayoutV3<br/>regions and order"]
-    LAY --> TXT["PP-OCRv6<br/>text lines"]
-    LAY --> F1["PP-FormulaNet_plus-S<br/>original model"]
-    LAY --> F2["PP-FormulaNet_plus-S<br/>our fine-tuned model"]
-    F1 --> AG{Same reading?}
-    F2 --> AG
-
-    VL -->|math| CHK["Formula guard"]
-    AG -->|Yes| CHK
-    AG -->|No| HOLD["Held for review<br/>no Braille shown"]
-    CHK -->|cannot be translated| HOLD
-    CHK -->|math| NEM["Liblouis<br/>Nemeth"]
-    VL -->|text| UEB["Liblouis<br/>UEB"]
-    TXT --> UEB
-    NEM --> OUT["Preview for<br/>teacher checking"]
-    UEB --> OUT
-    HOLD --> OUT
-```
+<div align="center">
+<img src="docs/images/page-to-braille.png" alt="From page to Braille: the page photo goes to PaddleOCR-VL-1.6 if the user is signed in, or to PP-DocLayoutV3, PP-OCRv6 and two PP-FormulaNet_plus-S models on the phone for guests. Text goes to Liblouis UEB. Math passes the formula guard to Liblouis Nemeth; if the two phone models disagree or the formula cannot be translated, it is held for review with no Braille shown. Everything ends in the preview for checking." width="820">
+</div>
 
 ### The two paths compared
 
