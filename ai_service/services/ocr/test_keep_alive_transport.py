@@ -1,4 +1,4 @@
-# GUIDE: Automatic tests for keep alive transport. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
+# GUIDE: Automatic tests for reusing the same connection to the online OCR. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
 
 """KeepAliveTransport against a real local HTTP/1.1 server."""
 

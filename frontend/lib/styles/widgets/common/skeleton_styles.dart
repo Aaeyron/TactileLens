@@ -1,4 +1,4 @@
-// GUIDE: Look of the skeleton widget: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
+// GUIDE: Look of the grey loading boxes (skeleton widget): colors, sizes, spacing, fonts. Change the design here, not in the screen file.
 
 import 'package:flutter/material.dart';
 

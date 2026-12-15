@@ -1,4 +1,4 @@
-// GUIDE: Automatic tests for history idempotency. Run with: npm test (in backend).
+// GUIDE: Automatic tests that check the same scan is saved to History only once. Run with: npm test (in backend).
 
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
