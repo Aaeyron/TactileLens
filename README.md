@@ -190,28 +190,9 @@ TactileLens has two separate scanning paths. **How the teacher enters the app
 decides the path**: signed-in users scan online, and guests scan on the phone.
 The app never switches between them.
 
-```mermaid
-flowchart TB
-    T([Teacher]) --> APP
-
-    subgraph PHONE["Android phone"]
-        APP["Flutter app<br/>camera, crop, preview, Braille 1 / 2"]
-        KOT["On-device pipeline (Kotlin)<br/>ONNX Runtime + Liblouis"]
-        SQL[("SQLite<br/>guest History and Materials")]
-        APP -->|Guest Mode| KOT
-        KOT --> SQL
-    end
-
-    subgraph RENDER["Render: one Docker container"]
-        NODE["Node.js / Express 5<br/>accounts, scan limits, History, Materials"]
-        AI["FastAPI AI service<br/>127.0.0.1 only<br/>OCR client, formula guard, Liblouis"]
-        NODE -->|X-Service-Key| AI
-    end
-
-    APP -->|"Signed in: HTTPS + JWT"| NODE
-    NODE -->|SSL| PG[("PostgreSQL<br/>Supabase")]
-    AI -->|page image| VL["PaddleOCR-VL-1.6<br/>hosted by Baidu AI Studio"]
-```
+<div align="center">
+<img src="docs/images/architecture.png" alt="System architecture: a signed-in teacher's photo goes from the Flutter app over HTTPS to Node.js and the FastAPI AI service on Render, then to PaddleOCR-VL-1.6, with accounts saved in PostgreSQL on Supabase. In Guest Mode the photo stays on the phone: the Kotlin pipeline with ONNX Runtime and Liblouis, saved in SQLite." width="760">
+</div>
 
 ### From page to Braille
 
