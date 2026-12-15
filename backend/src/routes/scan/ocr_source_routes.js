@@ -1,5 +1,4 @@
 // GUIDE: Public link where the online OCR (Baidu) downloads the scan image.
-// TAGALOG: Link kung saan dina-download ng online OCR ang litrato ng scan.
 
 // ==========================
 // Images for the hosted OCR to download
@@ -18,11 +17,11 @@ const RELAY_TIMEOUT_MS = 20000;
 // Same form as the AI service's names: 32 random bytes, URL-safe base64.
 const SOURCE_NAME = /^[A-Za-z0-9_-]{43}\.jpg$/;
 
-// Reply 404 Not found (Sumagot ng 404)
+// Reply 404 Not found
 const notFound = (res) =>
   res.status(404).json({ success: false, message: "Not found." });
 
-// Gets the image from the AI service and passes it on (Kinukuha ang larawan sa AI service at ipinapasa)
+// Gets the image from the AI service and passes it on
 const relayOcrSource = async (req, res) => {
   const { name } = req.params;
   const baseUrl = (process.env.AI_SERVICE_URL || "").trim().replace(/\/+$/, "");

@@ -1,5 +1,4 @@
 // GUIDE: Keeps scans on the phone when saving to the server fails, then sends them later (sync).
-// TAGALOG: Itinatago sa phone ang scan kapag hindi ma-save sa server, tapos ipapadala mamaya.
 
 import 'dart:async';
 import 'dart:convert';
@@ -13,7 +12,7 @@ import '../../models/history/history_model.dart';
 import '../../utils/session_manager.dart';
 import 'history_service.dart';
 
-// A scan waiting to be sent (Scan na naghihintay maipadala)
+// A scan waiting to be sent
 /// A scan of a signed-in user whose History save did not reach the server
 /// (no connection, server error, expired session). Kept on this phone until
 /// it syncs. The scanned image is not kept: signed-in History has no image.
@@ -113,7 +112,7 @@ class PendingHistoryScan {
     );
   }
 
-  // Shows it like a normal History card (Ipinapakita na parang normal na card)
+  // Shows it like a normal History card
   /// For the History list. [displayId] is negative, so it never matches a
   /// server record; History marks these cards "Not synced yet".
   HistoryRecord toRecord(int displayId) {
@@ -134,7 +133,7 @@ class PendingHistoryScan {
   }
 }
 
-// Saved, kept on phone, or failed (Na-save, naitago, o pumalya)
+// Saved, kept on phone, or failed
 /// How a History save ended.
 enum HistorySaveOutcome {
   /// On the server (signed in) or in the phone's History (guest).
@@ -144,7 +143,7 @@ enum HistorySaveOutcome {
   savedOnPhone,
 }
 
-// The waiting list (Listahan ng naghihintay)
+// The waiting list
 /// Signed-in scans that could not be saved to the server, kept as JSON files
 /// in the app's private storage until they sync. Guests never use it: their
 /// History is already on the phone.
@@ -169,7 +168,7 @@ class HistoryOutbox {
 
   HistoryService get _service => _historyService ?? HistoryService();
 
-  // New random key for one save (Bagong random key)
+  // New random key for one save
   static String newKey() {
     final Random random = Random.secure();
     return List<String>.generate(
@@ -178,7 +177,7 @@ class HistoryOutbox {
     ).join();
   }
 
-  // True if the error means "try again later" (Totoo kung susubukan ulit)
+  // True if the error means "try again later"
   /// Whether a failed save is worth keeping for later: the server was not
   /// reached, failed, or the session expired. A refusal of the content
   /// (400, 413, 422) would fail again, so it is not queued.
@@ -194,7 +193,7 @@ class HistoryOutbox {
         status >= 500;
   }
 
-  // Tries to save; keeps it on the phone if offline (Sinusubukang i-save; itinatago kapag offline)
+  // Tries to save; keeps it on the phone if offline
   /// Saves a scan to History. For a signed-in user whose save does not reach
   /// the server, keeps it on this phone instead ([HistorySaveOutcome.savedOnPhone]).
   /// Other errors are passed on, as before.
@@ -252,7 +251,7 @@ class HistoryOutbox {
     }
   }
 
-  // Scans still waiting (Mga naghihintay pa)
+  // Scans still waiting
   /// The signed-in user's scans waiting to sync, oldest first. Empty for guests.
   Future<List<PendingHistoryScan>> pending() async {
     final int? userId = await SessionManager.getUserId();
@@ -287,7 +286,7 @@ class HistoryOutbox {
     return items;
   }
 
-  // Removes a waiting scan (Tinatanggal ang naghihintay)
+  // Removes a waiting scan
   Future<void> remove(String id) async {
     final File f = await _file(id);
     if (await f.exists()) {
@@ -295,7 +294,7 @@ class HistoryOutbox {
     }
   }
 
-  // Renames a waiting scan (Pinapalitan ang pangalan)
+  // Renames a waiting scan
   Future<void> rename(String id, String title) async {
     final File f = await _file(id);
     if (!await f.exists()) {
@@ -307,7 +306,7 @@ class HistoryOutbox {
     await _write(item.copyWith(title: title.trim()));
   }
 
-  // Sends all waiting scans now (Ipinapadala lahat ngayon)
+  // Sends all waiting scans now
   /// Sends the user's pending scans to the server, oldest first, each with
   /// its own key (a repeat is not stored twice). Stops at the first failure
   /// and tries again next time. Only one sync runs at a time. Returns how many
@@ -343,13 +342,13 @@ class HistoryOutbox {
     return synced;
   }
 
-  // File of one waiting scan (File ng isang naghihintay)
+  // File of one waiting scan
   Future<File> _file(String id) async {
     final Directory dir = await _directory();
     return File('${dir.path}${Platform.pathSeparator}$id.json');
   }
 
-  // Saves it to a file (Sine-save sa file)
+  // Saves it to a file
   Future<void> _write(PendingHistoryScan item) async {
     final Directory dir = await _directory();
     await dir.create(recursive: true);

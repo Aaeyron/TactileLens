@@ -1,9 +1,8 @@
 // GUIDE: Look of the about tactilelens screen: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
-// TAGALOG: Itsura ng about tactilelens screen: kulay, laki, espasyo, font. Dito binabago ang disenyo.
 
 import 'package:flutter/material.dart';
 
-// All style values for this screen (Lahat ng style value)
+// All style values for this screen
 abstract final class AboutTactileLensScreenStyles {
   // ============================================================
   // CONTENT

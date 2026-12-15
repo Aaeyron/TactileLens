@@ -1,5 +1,4 @@
 // GUIDE: Shows the original scanned photo in History.
-// TAGALOG: Ipinapakita ang orihinal na litrato sa History.
 
 import 'package:flutter/material.dart';
 

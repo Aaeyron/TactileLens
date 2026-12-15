@@ -1,5 +1,4 @@
 // GUIDE: Draws a math formula as a picture (for the PDF export).
-// TAGALOG: Ginagawang larawan ang formula para sa PDF.
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -8,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 
-// The picture and its size (Larawan at laki nito)
+// The picture and its size
 /// A formula drawn as a PNG, with its size in PDF points.
 class FormulaImage {
   const FormulaImage({
@@ -33,7 +32,7 @@ typedef FormulaImageRenderer =
       required double fontSize,
     });
 
-// Renders LaTeX to an image (Ginagawang larawan ang LaTeX)
+// Renders LaTeX to an image
 /// Renders formulas with the same Math.tex renderer as the screen, off
 /// screen, so the PDF shows the math the user saw.
 class MathTexImageRenderer {
@@ -100,7 +99,7 @@ class MathTexImageRenderer {
     }
   }
 
-  // Paints the widget off-screen (Pinipinta sa labas ng screen)
+  // Paints the widget off-screen
   Future<ui.Image?> _render(Widget child) async {
     final RenderRepaintBoundary boundary = RenderRepaintBoundary();
 

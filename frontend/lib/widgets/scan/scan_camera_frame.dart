@@ -1,5 +1,4 @@
 // GUIDE: Animated frame drawn over the camera.
-// TAGALOG: Gumagalaw na frame sa ibabaw ng camera.
 
 import 'package:flutter/material.dart';
 
@@ -68,7 +67,7 @@ class _ScanCameraFrameState extends State<ScanCameraFrame>
   }
 }
 
-// Paints the frame corners (Pinipinta ang mga sulok)
+// Paints the frame corners
 /// Paints the camera frame at [progress] of the opening animation (1 is
 /// the resting frame).
 @visibleForTesting
@@ -94,7 +93,7 @@ class ScanCameraFramePainter extends CustomPainter {
     curve: Curves.easeInOut,
   );
 
-  // Size and place of the frame (Laki at puwesto ng frame)
+  // Size and place of the frame
   /// The frame for a preview of [size]; the same place as before the
   /// redesign, so the crop the teacher sees does not move.
   static Rect frameFor(Size size) {

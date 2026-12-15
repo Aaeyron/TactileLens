@@ -1,9 +1,8 @@
 // GUIDE: Look of the scan frame widget: colors, sizes, spacing, fonts. Change the design here, not in the screen file.
-// TAGALOG: Itsura ng scan frame: kulay, laki, espasyo, font. Dito binabago ang disenyo.
 
 import 'package:flutter/material.dart';
 
-// All style values for this widget (Lahat ng style value)
+// All style values for this widget
 /// The look shared by the camera frame and the crop frame: soft rounded
 /// corners with a light glow, bubble handles, and a small gold Braille
 /// cell as the TactileLens touch.

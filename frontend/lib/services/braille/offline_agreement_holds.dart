@@ -1,5 +1,4 @@
 // GUIDE: Offline: compares two models' readings; holds Braille when they disagree.
-// TAGALOG: Offline: pinaghahambing ang basa ng dalawang model; hold kapag hindi magkatugma.
 
 import 'formula_braille_guard.dart';
 
@@ -78,7 +77,7 @@ abstract final class OfflineAgreementHolds {
     r'(?<![\\A-Za-z])([A-Za-z])((?:[ ~]+[A-Za-z]){2,})(?![A-Za-z])',
   );
 
-  // Words that disappeared from \text (Mga salitang nawala)
+  // Words that disappeared from \text
   /// The words in [latex] that lost their \text marking ("a n d" -> "and").
   /// A run of four or more letters always counts; three letters only when
   /// they spell a common word, so products such as "x y z" are not held.
@@ -98,7 +97,7 @@ abstract final class OfflineAgreementHolds {
     return words;
   }
 
-  // Main check (Pangunahing pagsuri)
+  // Main check
   /// Whether a formula block must be held. [readingsAgree] is the
   /// pipeline's agreement result; null means the check did not run, which
   /// does not hold the block on its own.

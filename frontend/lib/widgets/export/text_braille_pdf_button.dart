@@ -1,5 +1,4 @@
 // GUIDE: Button to share or print the text + Braille PDF.
-// TAGALOG: Button para i-share o i-print ang PDF.
 
 import 'dart:typed_data';
 
@@ -12,7 +11,7 @@ import '../../services/export/formula_image_renderer.dart';
 import '../../services/export/text_braille_pdf.dart';
 import '../../styles/widgets/export/text_braille_pdf_button_styles.dart';
 
-// What goes into the PDF (Laman ng PDF)
+// What goes into the PDF
 /// What the PDF shows: the pages and Braille mode on screen.
 class TextBraillePdfContent {
   const TextBraillePdfContent({
@@ -33,7 +32,7 @@ class TextBraillePdfContent {
 /// Hands a finished PDF to the user.
 typedef PdfDelivery = Future<void> Function(Uint8List bytes, String fileName);
 
-// The PDF button (Ang PDF button)
+// The PDF button
 /// "Save as PDF": makes a PDF of the Text and Braille view and lets the
 /// user share it or print it (Android's print screen can also save it as
 /// a PDF file).
@@ -64,12 +63,12 @@ class TextBraillePdfButton extends StatefulWidget {
   final PdfDelivery share;
   final PdfDelivery print;
 
-  // Share the PDF (I-share)
+  // Share the PDF
   static Future<void> _sharePdf(Uint8List bytes, String fileName) async {
     await Printing.sharePdf(bytes: bytes, filename: fileName);
   }
 
-  // Print the PDF (I-print)
+  // Print the PDF
   static Future<void> _printPdf(Uint8List bytes, String fileName) async {
     await Printing.layoutPdf(onLayout: (_) async => bytes, name: fileName);
   }
@@ -83,7 +82,7 @@ enum _PdfAction { share, print }
 class _TextBraillePdfButtonState extends State<TextBraillePdfButton> {
   bool _isPreparing = false;
 
-  // Asks share or print, then builds the PDF (Tanong kung share o print, tapos gagawa ng PDF)
+  // Asks share or print, then builds the PDF
   Future<void> _start() async {
     if (_isPreparing) {
       return;
@@ -193,7 +192,7 @@ class _TextBraillePdfButtonState extends State<TextBraillePdfButton> {
   }
 }
 
-// Share / Print choice sheet (Pagpipilian)
+// Share / Print choice sheet
 class _PdfActionSheet extends StatelessWidget {
   const _PdfActionSheet();
 

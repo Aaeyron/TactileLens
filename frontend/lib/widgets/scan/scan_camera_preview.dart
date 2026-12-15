@@ -1,5 +1,4 @@
 // GUIDE: Live camera view with tap-to-focus and phone tilt detection.
-// TAGALOG: Live na camera na may tap-to-focus at pagtukoy ng tagilid ng phone.
 
 import 'dart:async';
 
@@ -52,7 +51,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
     _initializeCamera();
   }
 
-  // Starts reading the phone tilt sensor (Binabasa ang sensor ng tagilid)
+  // Starts reading the phone tilt sensor
   void _startPhysicalOrientationDetection() {
     _orientationSubscription?.cancel();
 
@@ -68,7 +67,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
         );
   }
 
-  // Works out portrait or landscape (Inaalam kung patayo o pahiga)
+  // Works out portrait or landscape
   void _handleAccelerometerEvent(AccelerometerEvent event) {
     if (!mounted) {
       return;
@@ -109,7 +108,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
     widget.onOrientationChanged?.call(orientation);
   }
 
-  // Opens the camera (Binubuksan ang camera)
+  // Opens the camera
   Future<void> _initializeCamera() async {
     try {
       await widget.cameraService.initialize();
@@ -157,7 +156,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
     return _buildCameraPreview(cameraController);
   }
 
-  // Shown while camera opens (Habang nagbubukas)
+  // Shown while camera opens
   Widget _buildLoadingState() {
     return const ColoredBox(
       color: ScanCameraPreviewStyles.backgroundColor,
@@ -173,7 +172,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
     );
   }
 
-  // Shown if camera fails (Kapag pumalya ang camera)
+  // Shown if camera fails
   Widget _buildErrorState() {
     return const ColoredBox(
       color: ScanCameraPreviewStyles.backgroundColor,
@@ -187,7 +186,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
     );
   }
 
-  // The live camera picture (Ang live na camera)
+  // The live camera picture
   Widget _buildCameraPreview(CameraController cameraController) {
     final Size? rawPreviewSize = cameraController.value.previewSize;
 
@@ -269,7 +268,7 @@ class _ScanCameraPreviewState extends State<ScanCameraPreview> {
     );
   }
 
-  // Tap to focus (Pindutin para mag-focus)
+  // Tap to focus
   Future<void> _handleFocus(TapDownDetails details) async {
     final RenderObject? renderObject = context.findRenderObject();
 

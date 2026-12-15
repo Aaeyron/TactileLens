@@ -1,5 +1,4 @@
 // GUIDE: Braille codes: UEB (literary) or Nemeth (math).
-// TAGALOG: Uri ng Braille: UEB o Nemeth.
 
 /// How UEB text is written in Braille. Nemeth math is never affected.
 enum BrailleMode {
@@ -17,7 +16,7 @@ enum BrailleMode {
 
   static const BrailleMode defaultMode = BrailleMode.contracted;
 
-  // Reads the mode from saved text (Binabasa mula sa text)
+  // Reads the mode from saved text
   /// Reads a stored name. Anything missing or unknown means Braille 2, so
   /// records saved before modes existed keep working.
   static BrailleMode fromWireName(Object? value) {

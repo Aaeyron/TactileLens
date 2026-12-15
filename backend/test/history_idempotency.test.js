@@ -1,5 +1,4 @@
-// GUIDE: Automatic tests for history idempotency. Run with: npm test (in backend).
-// TAGALOG: Awtomatikong test para sa history idempotency. Tinitiyak na tama pa rin ang code.
+// GUIDE: Automatic tests that check the same scan is saved to History only once. Run with: npm test (in backend).
 
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");

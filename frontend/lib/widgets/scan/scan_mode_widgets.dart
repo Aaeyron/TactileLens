@@ -1,5 +1,4 @@
 // GUIDE: Small widgets and dialogs about online/offline scan mode.
-// TAGALOG: Maliliit na widget at dialog tungkol sa online/offline mode.
 
 import 'package:flutter/material.dart';
 
@@ -61,7 +60,7 @@ abstract final class ScanModeText {
       'then try again.';
 }
 
-// Text like "Read online" or "Read on this phone" (Label kung saan binasa)
+// Text like "Read online" or "Read on this phone"
 /// Which mode produced [result], shown on every result. The two fallback
 /// labels only appear with AIService's `hybrid` build mode; the Scan screen
 /// uses `session`, where a signed-in scan never falls back to the device.
@@ -105,7 +104,7 @@ String _minutes(Duration wait) {
   return minutes == 1 ? '1 minute' : '$minutes minutes';
 }
 
-// Dialog when the online scan fails (Dialog kapag pumalya ang online)
+// Dialog when the online scan fails
 /// Says why an online scan failed. The page is never scanned on the device
 /// instead: signed-in teachers scan online only.
 Future<void> showOnlineFailedDialog(
@@ -137,7 +136,7 @@ Future<void> showOnlineFailedDialog(
   );
 }
 
-// Shows the current mode (Ipinapakita ang mode)
+// Shows the current mode
 /// Where this scan will be processed, read-only: online when signed in, on
 /// the device for guests. One label for screen readers.
 class ScanModeLabel extends StatelessWidget {
@@ -192,7 +191,7 @@ class ScanModeLabel extends StatelessWidget {
   }
 }
 
-// Privacy notice before the first online scan (Paalala bago ang unang online scan)
+// Privacy notice before the first online scan
 /// Shown before the first online scan. True only if the teacher chose
 /// Continue online; Not now, or closing it, cancels this scan.
 Future<bool> showOnlinePrivacyNotice(BuildContext context) async {
@@ -232,7 +231,7 @@ Future<bool> showOnlinePrivacyNotice(BuildContext context) async {
   return accepted ?? false;
 }
 
-// Message when offline models are missing (Mensahe kapag walang offline model)
+// Message when offline models are missing
 /// Shown under the Scan header when an on-device model is missing or
 /// damaged: what is wrong and what to do, instead of a failed scan later.
 /// Screen readers announce it when it appears.

@@ -1,5 +1,4 @@
 // GUIDE: Database queries for Materials.
-// TAGALOG: Mga query sa database para sa Materials.
 
 const db = require("../../config/database");
 
@@ -7,7 +6,7 @@ const db = require("../../config/database");
 // Create Material
 // ==========================
 
-// INSERT: saves a new material (Nagse-save ng bagong material)
+// INSERT: saves a new material
 const createMaterial = async (materialData) => {
   const {
     user_id,
@@ -96,7 +95,7 @@ const createMaterial = async (materialData) => {
 // Get All Owned Materials
 // ==========================
 
-// SELECT: all materials of the user (Lahat ng material ng user)
+// SELECT: all materials of the user
 const getAllMaterials = async (userId) => {
   const query = `
     SELECT *
@@ -114,7 +113,7 @@ const getAllMaterials = async (userId) => {
 // Get One Owned Material
 // ==========================
 
-// SELECT: one material (Isang material)
+// SELECT: one material
 const getMaterialById = async ({ materialId, userId }) => {
   const query = `
     SELECT *
@@ -132,7 +131,7 @@ const getMaterialById = async ({ materialId, userId }) => {
 // Delete One Owned Material
 // ==========================
 
-// DELETE: removes a material (Binubura ang material)
+// DELETE: removes a material
 const deleteMaterial = async ({ materialId, userId }) => {
   const query = `
     DELETE FROM materials
@@ -150,7 +149,7 @@ const deleteMaterial = async ({ materialId, userId }) => {
 // Export
 // ==========================
 
-// Used by material_service.js (Ginagamit ng material_service.js)
+// Used by material_service.js
 module.exports = {
   createMaterial,
   getAllMaterials,

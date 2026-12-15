@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for braille math normalizer. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa braille math normalizer. Tinitiyak na tama pa rin ang code.
 
 import unittest
 

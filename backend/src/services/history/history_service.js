@@ -1,5 +1,4 @@
 // GUIDE: History rules: checks and cleans data before using the database.
-// TAGALOG: Mga patakaran ng History: sinusuri at nililinis ang data bago gamitin ang database.
 
 const historyModel = require("../../models/history/history_model");
 
@@ -17,7 +16,7 @@ const MAX_DOCUMENT_PAGES = 100;
 // Custom Service Errors
 // ==========================
 
-// Error when the sent data is wrong (400) (Error kapag mali ang data)
+// Error when the sent data is wrong (400)
 class HistoryValidationError extends Error {
   constructor(message) {
     super(message);
@@ -26,7 +25,7 @@ class HistoryValidationError extends Error {
   }
 }
 
-// Error when the scan is not found (404) (Error kapag walang nahanap)
+// Error when the scan is not found (404)
 class HistoryNotFoundError extends Error {
   constructor(message = "History record not found.") {
     super(message);
@@ -39,7 +38,7 @@ class HistoryNotFoundError extends Error {
 // Create History
 // ==========================
 
-// Cleans the data then saves the scan (Nililinis tapos sine-save)
+// Cleans the data then saves the scan
 const createHistory = async ({
   userId,
   title,
@@ -105,7 +104,7 @@ const createHistory = async ({
 // List User History
 // ==========================
 
-// Gets one page of scans + total count (Isang page ng scan at kabuuang bilang)
+// Gets one page of scans + total count
 const listHistory = async ({
   userId,
   page = DEFAULT_PAGE,
@@ -153,7 +152,7 @@ const listHistory = async ({
 // Get One History Record
 // ==========================
 
-// Gets one scan or throws not found (Isang scan o error kung wala)
+// Gets one scan or throws not found
 const getHistory = async ({ historyId, userId }) => {
   const validHistoryId = parsePositiveInteger(historyId, "History ID");
 
@@ -175,7 +174,7 @@ const getHistory = async ({ historyId, userId }) => {
 // Rename History
 // ==========================
 
-// Checks the title then renames (Sinusuri ang title tapos pinapalitan)
+// Checks the title then renames
 const renameHistory = async ({ historyId, userId, title }) => {
   const validHistoryId = parsePositiveInteger(historyId, "History ID");
 
@@ -200,7 +199,7 @@ const renameHistory = async ({ historyId, userId, title }) => {
 // Delete History
 // ==========================
 
-// Deletes one scan (Binubura ang scan)
+// Deletes one scan
 const removeHistory = async ({ historyId, userId }) => {
   const validHistoryId = parsePositiveInteger(historyId, "History ID");
 
@@ -222,7 +221,7 @@ const removeHistory = async ({ historyId, userId }) => {
 // Validation Helpers
 // ==========================
 
-// Turns a value into a positive number (Ginagawang positibong numero)
+// Turns a value into a positive number
 const parsePositiveInteger = (value, fieldName) => {
   const parsedValue = Number(value);
 
@@ -235,7 +234,7 @@ const parsePositiveInteger = (value, fieldName) => {
   return parsedValue;
 };
 
-// Trims text and checks it is not empty/too long (Inaayos ang text, bawal blangko o sobrang haba)
+// Trims text and checks it is not empty/too long
 const normalizeRequiredString = (value, maximumLength, fieldName) => {
   if (typeof value !== "string") {
     throw new HistoryValidationError(`${fieldName} is required.`);
@@ -256,7 +255,7 @@ const normalizeRequiredString = (value, maximumLength, fieldName) => {
   return cleanValue;
 };
 
-// Same but empty is allowed (Pareho pero puwedeng blangko)
+// Same but empty is allowed
 const normalizeOptionalString = (
   value,
   fallbackValue,
@@ -286,7 +285,7 @@ const normalizeOptionalString = (
   return cleanValue;
 };
 
-// Same but empty becomes null (Pareho pero null kapag blangko)
+// Same but empty becomes null
 const normalizeNullableString = (value, maximumLength, fieldName) => {
   if (value === undefined || value === null) {
     return null;
@@ -311,7 +310,7 @@ const normalizeNullableString = (value, maximumLength, fieldName) => {
   return cleanValue;
 };
 
-// Checks the list of scanned blocks (Sinusuri ang listahan ng block)
+// Checks the list of scanned blocks
 const normalizeDocumentBlocks = (value) => {
   if (value === undefined || value === null) {
     return [];
@@ -343,7 +342,7 @@ const normalizeDocumentBlocks = (value) => {
   }
 };
 
-// Checks the list of pages (Sinusuri ang listahan ng page)
+// Checks the list of pages
 const normalizeDocumentPages = (value) => {
   if (value === undefined || value === null) {
     return [];
@@ -386,7 +385,7 @@ const normalizeDocumentPages = (value) => {
   }
 };
 
-// Checks the scan time number (Sinusuri ang oras ng scan)
+// Checks the scan time number
 const normalizeProcessingTime = (value) => {
   if (value === undefined || value === null || value === "") {
     return null;
@@ -403,7 +402,7 @@ const normalizeProcessingTime = (value) => {
   return parsedValue;
 };
 
-// Checks page / limit numbers (Sinusuri ang page at limit)
+// Checks page / limit numbers
 const normalizePaginationNumber = (
   value,
   fallbackValue,
@@ -429,7 +428,7 @@ const normalizePaginationNumber = (
   return parsedValue;
 };
 
-// Used by history_controller.js (Ginagamit ng history_controller.js)
+// Used by history_controller.js
 module.exports = {
   createHistory,
   listHistory,

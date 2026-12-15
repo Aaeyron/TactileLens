@@ -1,5 +1,4 @@
 // GUIDE: The "Log out?" confirm dialog.
-// TAGALOG: Dialog na nagtatanong kung magla-log out.
 
 import 'package:flutter/material.dart';
 
@@ -8,7 +7,7 @@ import '../../services/auth/google_sign_in_service.dart';
 import '../../styles/widgets/profile/logout_dialog_styles.dart';
 import '../../utils/session_manager.dart';
 
-// Shows the dialog and logs out if confirmed (Ipinapakita at nagla-log out kapag pumayag)
+// Shows the dialog and logs out if confirmed
 Future<void> showLogoutDialog(BuildContext context) async {
   final BuildContext rootContext = context;
   bool isLoggingOut = false;

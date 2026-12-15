@@ -1,5 +1,4 @@
 // GUIDE: Keeps tab data in memory so tabs open fast.
-// TAGALOG: Itinatago ang data ng tab para mabilis magbukas.
 
 import '../../models/history/history_model.dart';
 import '../../models/materials/material_folder_model.dart';
@@ -39,7 +38,7 @@ class TabDataCache {
   MaterialsTabData? materials;
   ProfileTabData? profile;
 
-  // Forget all saved data (e.g. on logout) (Kalimutan lahat)
+  // Forget all saved data (e.g. on logout)
   void clear() {
     home = null;
     history = null;

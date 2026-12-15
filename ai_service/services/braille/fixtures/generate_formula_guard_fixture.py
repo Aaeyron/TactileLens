@@ -1,5 +1,4 @@
 # GUIDE: Tool that makes the shared test cases for the formula guard (Python + app use the same cases).
-# TAGALOG: Gumagawa ng test cases para sa formula guard.
 
 """Regenerate formula_guard_shared.json from the Python formula guard.
 
@@ -85,7 +84,7 @@ INPUTS = [
 ]
 
 
-# Writes the fixture JSON file (Isinusulat ang JSON file)
+# Writes the fixture JSON file
 def main() -> None:
     cases = []
 

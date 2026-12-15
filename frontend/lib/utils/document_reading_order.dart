@@ -1,5 +1,4 @@
 // GUIDE: Sorts scanned blocks in reading order (top to bottom, handles 2 columns).
-// TAGALOG: Inaayos ang block ayon sa pagbasa (taas pababa, may 2 column).
 
 abstract final class DocumentReadingOrder {
   static const double _minimumColumnSeparationRatio = 0.20;
@@ -8,7 +7,7 @@ abstract final class DocumentReadingOrder {
 
   static const double _fullWidthRatio = 0.72;
 
-  // Main sort function (Pangunahing pag-aayos)
+  // Main sort function
   static List<T> sort<T>({
     required Iterable<T> blocks,
     required List<double> Function(T block) boundingBoxOf,
@@ -90,7 +89,7 @@ abstract final class DocumentReadingOrder {
     return List<T>.unmodifiable(ordered);
   }
 
-  // Checks if the page has 2 columns (Sinusuri kung 2 column)
+  // Checks if the page has 2 columns
   static _ColumnSplit<T>? _detectTwoColumns<T>(
     List<_PositionedBlock<T>> candidates,
     double pageWidth,
@@ -201,7 +200,7 @@ abstract final class DocumentReadingOrder {
     );
   }
 
-  // Sorts a 2-column page (Inaayos ang 2-column na page)
+  // Sorts a 2-column page
   static List<T> _sortTwoColumnPage<T>({
     required List<_PositionedBlock<T>> positioned,
     required _ColumnSplit<T> split,
@@ -259,7 +258,7 @@ abstract final class DocumentReadingOrder {
         .toList(growable: true);
   }
 
-  // Adds left column first then right (Kaliwa muna bago kanan)
+  // Adds left column first then right
   static void _appendColumnMajor<T>(
     List<_PositionedBlock<T>> destination,
     List<_PositionedBlock<T>> blocks,
@@ -297,7 +296,7 @@ abstract final class DocumentReadingOrder {
     }
   }
 
-  // Small math helpers for positions (Katulong sa posisyon)
+  // Small math helpers for positions
   static double _averageCenter<T>(List<_PositionedBlock<T>> blocks) {
     final double total = blocks.fold<double>(
       0,
@@ -323,7 +322,7 @@ abstract final class DocumentReadingOrder {
         );
   }
 
-  // Compare: higher first, then more left (Mas mataas muna, tapos mas kaliwa)
+  // Compare: higher first, then more left
   static int _compareTopThenLeft<T>(
     _PositionedBlock<T> first,
     _PositionedBlock<T> second,
@@ -348,7 +347,7 @@ abstract final class DocumentReadingOrder {
   }
 }
 
-// Where the columns split (Hatian ng column)
+// Where the columns split
 class _ColumnSplit<T> {
   const _ColumnSplit({
     required this.leftCenter,
@@ -363,7 +362,7 @@ class _ColumnSplit<T> {
   final double gutterRight;
 }
 
-// Block with its position (Block at posisyon nito)
+// Block with its position
 class _PositionedBlock<T> {
   const _PositionedBlock({
     required this.value,
@@ -376,7 +375,7 @@ class _PositionedBlock<T> {
   final _BlockBounds bounds;
 }
 
-// Box edges of a block (Gilid ng box)
+// Box edges of a block
 class _BlockBounds {
   const _BlockBounds({
     required this.left,

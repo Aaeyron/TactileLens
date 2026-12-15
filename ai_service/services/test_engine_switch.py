@@ -1,5 +1,4 @@
 # GUIDE: Automatic tests for engine switch. Run with: python -m unittest discover -s . -p "test_*.py" (in ai_service).
-# TAGALOG: Awtomatikong test para sa engine switch. Tinitiyak na tama pa rin ang code.
 
 import json
 import os

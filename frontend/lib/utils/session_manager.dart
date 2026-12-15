@@ -1,5 +1,4 @@
 // GUIDE: Remembers who is using the app (signed-in user or guest) on the phone.
-// TAGALOG: Tinatandaan kung sino ang gumagamit (naka-sign in o guest).
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,7 +33,7 @@ class SessionManager {
 
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
-  // Saves user info after login (Sine-save ang user pagka-login)
+  // Saves user info after login
   static Future<void> saveUser({
     required int id,
     required String firstName,
@@ -64,7 +63,7 @@ class SessionManager {
     // The device Guest Profile must survive account sign-in.
   }
 
-  // Saves the login token (Sine-save ang token)
+  // Saves the login token
   static Future<void> saveAccessToken(String token) async {
     final String normalizedToken = token.trim();
 
@@ -75,7 +74,7 @@ class SessionManager {
     await _secureStorage.write(key: _accessTokenKey, value: normalizedToken);
   }
 
-  // Reads the login token (Binabasa ang token)
+  // Reads the login token
   static Future<String?> getAccessToken() async {
     final String? token = await _secureStorage.read(key: _accessTokenKey);
 
@@ -86,7 +85,7 @@ class SessionManager {
     return await getAccessToken() != null;
   }
 
-  // Saves guest nickname and role (Sine-save ang guest)
+  // Saves guest nickname and role
   static Future<void> saveGuest({
     required String nickname,
     required String role,
@@ -108,7 +107,7 @@ class SessionManager {
     await _secureStorage.delete(key: _accessTokenKey);
   }
 
-  // Edits guest profile (Ine-edit ang guest profile)
+  // Edits guest profile
   static Future<void> updateGuestProfile({
     required String nickname,
     required String role,
@@ -148,7 +147,7 @@ class SessionManager {
     ]);
   }
 
-  // True if a guest profile exists (Totoo kung may guest profile)
+  // True if a guest profile exists
   static Future<bool> hasGuestProfile() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -165,7 +164,7 @@ class SessionManager {
     return nickname != null && guestRole != null;
   }
 
-  // Continues as the saved guest (Ituloy bilang guest)
+  // Continues as the saved guest
   static Future<bool> activateSavedGuest() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -195,7 +194,7 @@ class SessionManager {
     return true;
   }
 
-  // Logs out (Mag-log out)
+  // Logs out
   static Future<void> logout() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -210,7 +209,7 @@ class SessionManager {
     await _secureStorage.delete(key: _accessTokenKey);
   }
 
-  // Removes the guest profile (Tinatanggal ang guest profile)
+  // Removes the guest profile
   static Future<void> resetGuestProfile() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -229,7 +228,7 @@ class SessionManager {
     }
   }
 
-  // True if signed in (Totoo kung naka-sign in)
+  // True if signed in
   static Future<bool> isLoggedIn() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -245,14 +244,14 @@ class SessionManager {
     return hasUser && hasToken;
   }
 
-  // True if guest (Totoo kung guest)
+  // True if guest
   static Future<bool> isGuest() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     return prefs.getBool(guestModeKey) ?? false;
   }
 
-  // Getters below read saved user info (Binabasa ang naka-save na info)
+  // Getters below read saved user info
   static Future<int?> getUserId() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -312,7 +311,7 @@ class SessionManager {
     return null;
   }
 
-  // Helpers below clean saved data (Katulong sa paglilinis ng data)
+  // Helpers below clean saved data
   static Future<void> _removeRegisteredUserPreferences(
     SharedPreferences prefs,
   ) async {

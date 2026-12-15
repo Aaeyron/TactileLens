@@ -1,12 +1,11 @@
 // GUIDE: Saves and reads Material folders in the phone database (guest mode).
-// TAGALOG: Folder ng Materials sa database ng phone.
 
 import 'package:sqflite/sqflite.dart';
 
 import '../../models/materials/material_folder_model.dart';
 import '../app_database.dart';
 
-// Folder table helper (Katulong para sa folder table)
+// Folder table helper
 class MaterialFolderDatabase {
   MaterialFolderDatabase._();
 
@@ -19,7 +18,7 @@ class MaterialFolderDatabase {
   // Create Folder
   // ==========================
 
-  // New folder (Bagong folder)
+  // New folder
   Future<MaterialFolderModel> createFolder(String name) async {
     final Database database = await AppDatabase.instance.database;
 
@@ -49,7 +48,7 @@ class MaterialFolderDatabase {
   // Get All Folders
   // ==========================
 
-  // All folders (Lahat ng folder)
+  // All folders
   Future<List<MaterialFolderModel>> getFolders() async {
     final Database database = await AppDatabase.instance.database;
 
@@ -84,7 +83,7 @@ class MaterialFolderDatabase {
   // Get Folder by ID
   // ==========================
 
-  // One folder (Isang folder)
+  // One folder
   Future<MaterialFolderModel?> getFolderById(int folderId) async {
     final Database database = await AppDatabase.instance.database;
 
@@ -123,7 +122,7 @@ class MaterialFolderDatabase {
   // Find Folder by Name
   // ==========================
 
-  // Finds same-name folder (Hinahanap ang kaparehong pangalan)
+  // Finds same-name folder
   Future<MaterialFolderModel?> findFolderByName(String name) async {
     final Database database = await AppDatabase.instance.database;
 
@@ -149,7 +148,7 @@ class MaterialFolderDatabase {
   // Rename Folder
   // ==========================
 
-  // Renames (Pinapalitan ang pangalan)
+  // Renames
   Future<MaterialFolderModel?> renameFolder({
     required int folderId,
     required String name,
@@ -186,7 +185,7 @@ class MaterialFolderDatabase {
   // Delete Folder
   // ==========================
 
-  // Deletes one (Binubura ang isa)
+  // Deletes one
   Future<bool> deleteFolder(int folderId) async {
     final Database database = await AppDatabase.instance.database;
 
@@ -203,7 +202,7 @@ class MaterialFolderDatabase {
   // Delete All Folders
   // ==========================
 
-  // Deletes all (Binubura lahat)
+  // Deletes all
   Future<int> deleteAllFolders() async {
     final Database database = await AppDatabase.instance.database;
 

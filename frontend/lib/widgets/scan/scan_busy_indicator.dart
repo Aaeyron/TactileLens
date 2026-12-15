@@ -1,5 +1,4 @@
 // GUIDE: Small loading spinner for the scan screen.
-// TAGALOG: Maliit na loading sa scan screen.
 
 import 'package:flutter/material.dart';
 
