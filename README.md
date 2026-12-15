@@ -13,6 +13,7 @@
 ![Evaluated by 2 Braille experts](https://img.shields.io/badge/validated%20by-2%20Braille%20experts-FFB524)
 
 [Watch the demo](https://youtu.be/2ZMoN7G_SWo) ·
+[Defense slides](docs/presentation/TactileLens-Final-Defense.pdf) ·
 [Download the Android app](https://github.com/Aaeyron/TactileLens/releases/latest) ·
 [Architecture](#system-architecture) ·
 [Privacy and safety](#privacy-and-safety) ·
@@ -35,6 +36,21 @@ the text and equations it read, so you can check them before use.
 
 </div>
 
+## Final defense presentation
+
+<div align="center">
+
+<a href="docs/presentation/TactileLens-Final-Defense.pdf"><img src="docs/images/defense-thumbnail.jpg" alt="TactileLens final defense presentation, 11 slides" width="720"></a>
+
+**[View the slides (PDF)](docs/presentation/TactileLens-Final-Defense.pdf)** ·
+[Download the PowerPoint](docs/presentation/TactileLens-Final-Defense.pptx)
+
+</div>
+
+The 11 slides cover the background of the study, the methodology, the results
+for each objective (including the expert evaluation), and the discussion. The
+demo slide links to the YouTube video above.
+
 ## Screens
 
 <div align="center">
@@ -44,6 +60,7 @@ the text and equations it read, so you can check them before use.
 ## Contents
 
 [Product demo](#product-demo) ·
+[Defense slides](#final-defense-presentation) ·
 [Objectives](#objectives) ·
 [Scope and limitations](#scope-and-limitations) ·
 [Features](#features) ·
