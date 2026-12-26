@@ -41,9 +41,28 @@ cd /app/backend
 node src/server.js &
 NODE_PID=$!
 
+# Keep Render Free awake by pinging the public external URL every 10 minutes
+# (below Render's 15-minute idle sleep limit). Only runs on Render where
+# RENDER_EXTERNAL_URL is automatically provided.
+KEEP_AWAKE_PID=""
+if [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
+  KEEP_AWAKE_INTERVAL="${KEEP_AWAKE_INTERVAL_SECONDS:-600}"
+  KEEP_AWAKE_URL="${RENDER_EXTERNAL_URL%/}/"
+  echo "-> Starting Render keep-awake ping every ${KEEP_AWAKE_INTERVAL}s..."
+  (
+    trap 'exit 0' TERM INT
+    while true; do
+      sleep "$KEEP_AWAKE_INTERVAL" &
+      wait $! || break
+      curl -fsS --max-time 15 -o /dev/null "$KEEP_AWAKE_URL" || true
+    done
+  ) &
+  KEEP_AWAKE_PID=$!
+fi
+
 shutdown() {
   echo "-> Gracefully shutting down services..."
-  kill -TERM "$NODE_PID" "$AI_PID" 2>/dev/null || true
+  kill -TERM "$NODE_PID" "$AI_PID" ${KEEP_AWAKE_PID:+"$KEEP_AWAKE_PID"} 2>/dev/null || true
   wait "$NODE_PID" 2>/dev/null || true
   wait "$AI_PID" 2>/dev/null || true
   echo "-> Services stopped."
