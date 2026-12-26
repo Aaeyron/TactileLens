@@ -1,14 +1,15 @@
 # Keeps the Render server awake. On the free plan it sleeps after 15
 # minutes without a request, and the next scan then waits 13-18 s for it to
-# start. Opening the public home page every 10 minutes prevents that; the
-# app's online scans and logins are not touched. GitHub may start a
-# scheduled run a few minutes late, which is why the gap is 10 and not 14.
-# Kept on all month this is about 744 h, inside Render's 750 free hours.
+# start. Opening the public home page every 5 minutes (staggered off :00/:05
+# to avoid GitHub Actions cron spikes) acts as an external wake-up net
+# alongside the container's own self-ping; the app's online scans and logins
+# are not touched. Kept on all month this is about 744 h, inside Render's
+# 750 free hours.
 name: Keep Render awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "2-57/5 * * * *"
   workflow_dispatch:
 
 permissions: {}
